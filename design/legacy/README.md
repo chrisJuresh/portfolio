@@ -22,4 +22,5 @@ The other two open through `run.bat` in the repository root, at
 **Do not paste what they print.** `plate-tuner.html` and `plinth-tuner.html` still
 print blocks of Python for the generators. The generators read their numbers from
 `design/bake/<name>/` now, so a pasted literal would replace a lookup. Read the
-pages for what they show and change the number in the Editor.
+pages for what they show and change the number in the Editor. The glass settings
+`plinth-tuner.html` exports were for `design/glass-tuner.html`, which is deleted.

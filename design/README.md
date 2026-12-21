@@ -28,7 +28,6 @@ design/
   og/                builds projects/og.jpg
   frame-glass/       the studio the Frame's Lens was chosen in
   legacy/            three of the tuners the Editor replaced. legacy/README.md
-  glass-tuner.html   the Frame's retired WebGL titlebar material, on sliders
   variants.css       the typographic comparison: eight variants of one type stack
   shots/             that comparison's committed renders
   reference/         pictures compositions were measured off. Ignored: they show
@@ -49,8 +48,6 @@ do not serve `design/`.
 `/portfolio` is an Astro build, so a page served from the repository root that
 frames `/portfolio` gets an empty frame:
 
-- `glass-tuner.html` draws its material on its own backdrops. Its photograph and
-  recording backdrops, which came from the hand-written page, are gone.
 - `legacy/plinth-tuner.html` and `legacy/plinth-studio.html` work apart from their
   framed preview.
 - `tools/render.mjs` cannot re-render `shots/`.
