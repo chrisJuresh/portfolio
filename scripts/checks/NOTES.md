@@ -120,7 +120,7 @@ to something else. A Check nobody has tried to break is a Check nobody knows the
 strength of.
 
 `projects-panel` follows it, and it is where that record is worth reading before
-touching either file: `src/sections/projects-panel/NOTES.md` lists the twelve
+touching either file: `src/sections/projects-panel/NOTES.md` lists the
 mutations it catches, the three Token moves it must not, and why its tolerance is
 three ten-thousandths of the Frame's width rather than something comfortable — at
 anything looser the one mutation it most exists for walked straight through it. It
