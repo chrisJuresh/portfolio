@@ -5,15 +5,10 @@ path of Friz Quadrata — turns into a sans-serif as the page scrolls. This
 directory is where the outlines and the correspondence between them are worked
 out.
 
-**IT IS NOT ON THE SITE.** It was, on the hand-written `/portfolio`, as
-`portfolio/cut-morph.js`; #141 deleted that tree and the Front Screen carries the
-cut title as one baked picture with no morph on it. What survives here is the
-whole lab — the outlines, the correspondence, the tuner and the shortlist — and
-`build-site.py --site <file>` writes the chosen face into a runtime whenever
-there is one to write into. **The face it turned into is Host Grotesk.**
-`design/legacy/morph-tuner.html` previews all twenty-four faces against the
-real page so a choice can be made by eye, and `build-site.py --face <slug>` makes
-one of them permanent. Host Grotesk is OFL, the same footing as Vollkorn and
+**The face it turns into is Host Grotesk**, and `src/sections/front-screen/`
+carries it: `assets/cut-morph.json` is the outlines and `cut-morph.ts` moves them.
+`specimen.html` shows all twenty-four faces so a choice can be made by eye, and
+the `morph` Bake (`build-site.py --face <slug>`) makes one of them permanent. Host Grotesk is OFL, the same footing as Vollkorn and
 Spectral in `/fonts`; the twelve Fontshare faces in the shortlist are free for
 commercial use but are **not** OFL, so choosing one of those reopens a licensing
 question this one does not.
@@ -33,13 +28,13 @@ Three pieces, and the split between them is about weight on the wire:
 
 | | |
 |---|---|
-| a runtime file | the mover, plus **one** face's outlines — ~40 KB. Nothing has one today |
-| `faces.json` | **all** of them — ~700 KB, fetched by the tuner and nothing else |
-| `morph-tuner.html` | iframes the real page and drives it through `window.__cutMorph` |
+| `cut-morph.ts` | the mover, on the site |
+| `cut-morph.json` | **one** face's outlines, on the site |
+| `faces.json` | **all** of them — ~700 KB. Nothing on the site fetches it |
 
 `build-site.py --face <slug> --repo <worktree> --site <file>` writes both of the
-first two from the same run, so they cannot disagree about geometry. Without
-`--site` it writes `faces.json` alone, which is all there is to write today.
+outline files from the same run, so they cannot disagree about geometry. Without
+`--site` it writes `faces.json` alone.
 
 The runtime takes effects.js's stance: **nothing on the page depends on it.** It
 is loaded last, and all it does is swap the single inline Friz path for the same
@@ -68,8 +63,7 @@ line the cut is taken from stays exactly where it is.
 built on — set as PROJECTS and compared to Friz Quadrata. `ranking.csv` is the
 full result.
 
-The cut title fixes two things (see the cut-title block in
-`portfolio/styles.css`): the word fills the measure, and it is cut at 0.62 of a
+The cut title fixes two things: the word fills the measure, and it is cut at 0.62 of a
 cap height. So every candidate is scaled to Friz's cap and its tracking *solved*
 so the ink spans the same width. What is left is proportion, and that residue is
 the distance the animation travels:
@@ -174,15 +168,13 @@ than punching holes through every overlap.
 | `curated.py` | the shortlist, its blurbs, and the weight-fit. Both builds read it |
 | `build-site.py` | → `faces.json` (all), and `--site <file>` (one face) |
 | `build-specimen.py` | → `specimen.html` |
-| `faces.json` | all 24, for the tuner. Generated; not hand-edited |
+| `faces.json` | all 24. Generated; not hand-edited |
 | `rank.py` | the whole-pool sweep → `ranking.csv` |
 | `kerncheck.py` | diffs the layout against HarfBuzz, pair by pair |
 | `specimen.tpl.html` | the page, with `__DATA__` / `__DISP__` / `__BODY__` slots |
 | `specimen.html` | the built page. Self-contained; just open it |
 | `raster.py` | nonzero-winding rasteriser, for checking frames by eye |
 | `candidates-google*.txt` | the `google/fonts` slugs the sweep pulled |
-
-`../morph-tuner.html` sits one level up, beside the other tuners.
 
 ## Running it
 
@@ -218,8 +210,8 @@ whichever page takes it next.
   Either way no font binary reaches the wire; the word is geometry, and the
   licence question is about redistributing the outlines it was traced from.
 - **The J changes meaning.** Friz's J drops 0.349 cap below the baseline and dies
-  in the cut, so the word reads PRO|ECTS — `portfolio/styles.css` calls that a
-  property of the drawing rather than a number to tune. Every sans here sits the
+  in the cut, so the word reads PRO|ECTS, which is a property of the drawing
+  rather than a number to tune. Every sans here sits the
   J on the baseline, so the morph raises it into view. That is a change to the
   cut title's conceit and should be a decision, not a side effect.
 - **Tracking is per face.** `--cue-track`'s 0.02em holds for Friz only; each

@@ -10,11 +10,11 @@ rem edit. `pnpm editor` - or editor.bat, the same thing double-clicked - is how
 rem Content, Tokens and a Bake's parameters get changed. README.md's "Running
 rem locally" and "Editing the site" say which is for what.
 rem
-rem What still needs this: the instruments under design/ - the type lab and the
-rem tuners beside it, and the five the Editor replaced, now in design/legacy/.
-rem They are plain HTML reaching for ../portfolio/img/ and the rest by relative
-rem path, and `pnpm dev` does not serve design/ at all, so only a server rooted
-rem here resolves them - which is why the browser is opened at /design/ and not
+rem What still needs this: the instruments under design/ - the glass tuner, the
+rem type comparison's contact sheet, and the tuners in design/legacy/. They are
+rem plain HTML reaching for ../portfolio/img/ and the rest by relative path, and
+rem `pnpm dev` does not serve design/ at all, so only a server rooted here
+rem resolves them - which is why the browser is opened at /design/ and not
 rem at the portal. Close the window or press Ctrl+C to stop.
 
 setlocal EnableDelayedExpansion

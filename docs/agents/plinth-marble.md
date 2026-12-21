@@ -477,50 +477,17 @@ that is still made by eye, here.
 
 ## Still open
 
-- ~~**Nothing ships yet.**~~ **`gemini-noir` ships.** It is named once, by
-  `--projects-panel-plinth-src` in `src/sections/projects-panel/tokens.css` —
-  the user's pick, made in the tuner. It was `--panel-plinth-src` in
-  `portfolio/styles.css` at the time, with a `?v=` that had drifted while nothing
-  shipped:
-  the stylesheet still carried `de287c12` from #106 while two further bakes (#108
-  and #114) had moved `slab.json`'s `version` to `912aa827`, so every plate URL
-  on the deployment was a day-stale name for a file that had changed twice. All
-  five are now stamped with the digest `slab.json` actually holds. The capture
-  contract passes at the new stone; `nero` is kept as a `data-marble` candidate
-  because every proportion in the `.panel` block was measured against it.
-  **Every photo plate was re-baked at the arris fix**, so each one is a different
-  crop of its photograph than the one it was picked as — same stone, same scale,
-  the window moved half a block-height. Worth a second look at any stone chosen
-  before it, `gemini-noir` included.
-- **`plinth-tuner.html`'s PREVIZ is stale; the rest of the page is not.** The
-  page is now the Panel's variant tuner and covers all four of the things #57
-  left to be chosen by eye — the stone, the subheading's wording, what sits
-  behind the titlebar's glass, and the glass itself — plus #74's exit
-  treatments, which are the fifth. All of those are
-  driven over the real `/portfolio` in the iframe and are exact: the stone is a
-  `data-marble` attribute, the wording is the two text nodes `.panel-sub` already
-  carries, the glass is `portfolio/frame-glass.js`'s own uniforms moved
-  through the seam at the foot of that file, and the exit is three attributes and
-  one signed custom property on the section — `--exit`, which is 0 on the
-  shipping page and only a crossing between Panels moves. What is stale is only the GLSL
-  material previz, which still draws the pre-bedding level sets and cannot
-  preview a photo-backed stone at all — `slab.json` carries `photo_candidates`
-  so the tuner can list them and say it cannot draw them. **The studio does not
-  replace it and does not try to**: the tuner previews a PROCEDURAL stone without
-  rendering it, which is the thing it is for, and the studio bakes a
-  PHOTOGRAPHIC one and shows the render. Neither can do the other's job — a
-  photograph cannot be previewed in GLSL without the photograph, and a
-  procedural stone has no photograph to drop on the studio.
-- **The three behind-the-glass treatments are in the shipping file, and `dark`
-  ships.** `paintScene()` in `frame-glass.js` branches three ways and the default
-  is what #66 settled, so the page still renders once and nothing a reader does
-  can move it. Measured off the glass's own canvas at `--dark 1`: `dark`
-  (44,38,49), which is the design render's chrome body to the integer, `marble`
-  (27,19,28), `clip` (65,65,85). **The first two are the SAME colour at the top
-  of the page** — both tokens are a `color-mix` against the page's own ground, so
-  they only separate as `--dark` crosses. Choosing between them on what can be
-  seen is choosing nothing; `clip` is the only one that is visibly not the render,
-  and the only one that costs a redraw per frame forever.
+- **`gemini-noir` ships.** It is named once, by `--projects-panel-plinth-src` in
+  `src/sections/projects-panel/tokens.css`, and it is the author's pick. **Every
+  photo plate was re-baked at the arris fix**, so each one is a different crop of
+  its photograph than the one it was picked as: same stone, same scale, the window
+  moved half a block-height. Worth a second look at any stone chosen before it,
+  `gemini-noir` included.
+- **`plinth-tuner.html`'s previz is stale.** It still draws the pre-bedding level
+  sets, and it cannot preview a photo-backed stone at all: `slab.json` carries
+  `photo_candidates` so the tuner can list them and say so. The studio does not
+  replace it. The tuner previews a procedural stone without rendering it, and the
+  studio bakes a photographic one and shows the render.
 - **The top face is still the weak face.** In the dark room it is dark, which is
   correct for polished black stone in a dark room, but it leans entirely on the
   CSS reflection for interest.

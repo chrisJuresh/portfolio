@@ -56,9 +56,9 @@ than described. It is one document, served statically from Vercel.
   token is there; two ship on. Add `?fx=film paper` to the URL to see any
   combination, or `?fx=` for the page underneath. Almost all of it is CSS — the
   layers are composited quads, and the only things that animate are off by
-  default. The textures are baked by `design/effects/build-textures.py` and tuned
-  in `design/legacy/effects-tuner.html`; `src/kernel/effect-stack/` is what
-  paints them, and carries the one rule that cannot be written as a comment.
+  default. The textures are baked by `design/effects/build-textures.py` and tuned in
+  the Editor; `src/kernel/effect-stack/` is what paints them, and carries the one
+  rule that cannot be written as a comment.
 - **Flash-free dark mode.** An inline script applies the saved or OS theme
   before first paint — the one blocking script on the page, and the reason it is
   blocking. The site follows OS theme changes until you make an explicit choice
@@ -96,12 +96,11 @@ than described. It is one document, served statically from Vercel.
 │   │   └── tex/        # the baked textures — see its README
 │   └── video/          # the Projects Panel's recording — see design/censor/README.md
 ├── projects/           # no page here any more — /projects 308s to /portfolio#projects
-│   ├── entries.json    # the eleven cards the retired wall carried, kept as data
 │   └── og.jpg          # the retired page's social card — generated, see design/og/
 ├── fonts/              # the self-hosted faces — see its README
 └── design/             # dev-only: the labs and the generators — never deployed
     ├── bake/           # what each generator is run with — read by the Editor AND by it
-    └── legacy/         # the five HTML tuners the Editor replaced, kept working
+    └── legacy/         # tuners the Editor replaced
 ```
 
 A **Section** owns its markup, styles, Tokens, Content, Timeline and assets in one
@@ -125,10 +124,8 @@ not hand-edited — `design/og/README.md` covers how to change its wording.
 was retired for the Projects Panel, which shows one project as a composition
 instead of eleven as summaries. `/projects` now redirects to
 `/portfolio#projects` — the redirect is in `vercel.json`, so every link ever made
-to the old URL still lands somewhere real. The eleven entries are kept verbatim
-in `projects/entries.json`; nothing renders that file yet, and it is there so
-that the eight projects with no Panel of their own can be brought back without
-digging them out of git history. `og.jpg` is the retired page's social card and
+to the old URL still lands somewhere real. The projects without a Showcase are the
+Catalogue's now. `og.jpg` is the retired page's social card and
 is now unreferenced — a crawler following `/projects` reads `/portfolio`'s tags
 instead — but it is what `design/og/` builds, so it stays until that pipeline is
 either repointed or removed.
@@ -313,14 +310,12 @@ textures, the Projects Panel's marble — is baked by a Python generator under
 `design/`, and every number those generators are run with is a **Bake**:
 `design/bake/<name>/`, reachable from the Editor and read by the generator itself,
 so a run from a shell and a re-bake from the Editor are given the same values.
-`design/legacy/README.md` is where the five separate tuners this replaced went.
 
-How that was decided lives in `design/` — a dev-only lab that previews the real
-page under any typeface variant, plus a tuner for arriving at one, and committed
-Playwright renders of the whole matrix. It is kept out of deploys by
-`.vercelignore`. `fonts/README.md` records why Computer Modern lost, measured
-rather than asserted. Neither folder affects a visitor; see
-[`design/README.md`](design/README.md) and [`fonts/README.md`](fonts/README.md).
+The first comparison is recorded in `design/`: the variants, and committed
+renders of the whole matrix. It is kept out of deploys by `.vercelignore`.
+`fonts/README.md` records why Computer Modern lost, measured rather than asserted.
+Neither folder affects a visitor; see [`design/README.md`](design/README.md) and
+[`fonts/README.md`](fonts/README.md).
 
 ## The build
 

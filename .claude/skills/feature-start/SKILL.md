@@ -20,7 +20,7 @@ Panel"`. It is slugged into the branch name, and a name already taken gets a
 numeric suffix rather than an error.
 
 Nothing else needs doing first, and in particular **do not call `EnterWorktree`**.
-`CLAUDE.md` has the whole of why: it turns on Claude Code's own worktree
+It turns on Claude Code's own worktree
 isolation, which is a second gate on top of the vendored guard, buys nothing here,
 and refuses every compound shell command it cannot statically verify — five
 refusals across three entries in `docs/friction-log.md`. Do not create the

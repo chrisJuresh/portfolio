@@ -3,8 +3,7 @@
 # starts the static server from, and the four directories Claude Code reads project
 # skills, subagents, commands and scripts from. A worktree only gets a file if git puts
 # it there, so anything ignored here is missing from the tree every change is made in —
-# which is why the config directories have to be listed even while they are empty. See
-# docs/agents/claude-code-and-opus-5.md.
+# which is why the config directories have to be listed even while they are empty.
 .claude/*
 !.claude/settings.json
 !.claude/worktree-per-change.json

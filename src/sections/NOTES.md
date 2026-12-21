@@ -3,14 +3,6 @@
 What a Section folder holds, where its boundaries actually are, and which of them
 the build enforces rather than hopes for. **Read this before adding a Section.**
 
-It used to be `stub/NOTES.md`, and the stub was a whole Section that existed only
-to make the convention real rather than described — a folder to copy, and
-something for `scripts/check-source.mjs` to pass against. It was written to be
-deleted by whichever ticket landed the Section that made it redundant, which is
-#175: with three Sections on the page there are two real ones a selector could
-try to reach out of, and the argument for a fourth that draws nothing was
-finished. The convention outlived it and lives here.
-
 A Section is defined in `CONTEXT.md`: *one self-contained part of the Portfolio's
 scroll, owning its own markup, styles, Tokens, Content, Timeline and assets. A
 Section may read the Kernel and nothing else.*

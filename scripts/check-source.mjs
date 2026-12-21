@@ -16,6 +16,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseOverrides } from './editor/lib/overrides.mjs';
 import { tokens as tokensIn } from './editor/lib/tokens.mjs';
+import { importsIn } from './imports.mjs';
 import { VARIANT_GATE, compounds, outsideAnyRule, rules } from './variant-sheet.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -46,14 +47,6 @@ function filesUnder(dir) {
     if (entry.isDirectory()) found.push(...filesUnder(path));
     else found.push(path);
   }
-  return found;
-}
-
-/** Every module specifier in a source file, from either import form. */
-function imports(code) {
-  const found = [];
-  for (const [, specifier] of code.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)) found.push(specifier);
-  for (const [, specifier] of code.matchAll(/\bimport\s+['"]([^'"]+)['"]/g)) found.push(specifier);
   return found;
 }
 
@@ -181,7 +174,7 @@ for (const section of sections) {
     }
 
     const alsoAllowed = ALLOWED_PER_SECTION[section];
-    for (const specifier of imports(code)) {
+    for (const specifier of importsIn(file, source)) {
       // Reaching another Section, whether by relative path or by alias.
       if (!ALLOWED_IMPORT.test(specifier) && !alsoAllowed?.test(specifier)) {
         fail(file, `imports "${specifier}" — a Section may read its own folder and src/kernel/ only`);

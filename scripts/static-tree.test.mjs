@@ -65,7 +65,7 @@ test("Astro's internal 404 route does not claim the portal", () => {
 test('isStaticPath is the whitelist and nothing more', () => {
   assert.equal(isStaticPath('/'), true);
   assert.equal(isStaticPath('/portfolio/img/tex/paper-512.webp'), true);
-  assert.equal(isStaticPath('/docs/agents/domain.md'), false);
+  assert.equal(isStaticPath('/docs/agents/contract.md'), false);
   assert.equal(isStaticPath('/README.md'), false);
 });
 

@@ -13,9 +13,9 @@ looked at.
 
 ## Consequences
 
-This is the seam `/to-spec` should nominate for any Section with motion, and it
-is why a Check can assert "this element is at this coordinate at t=340ms" rather
-than asserting nothing about motion at all.
+This is where any Section's motion is verified, and it is why a Check can assert
+"this element is at this coordinate at t=340ms" rather than asserting nothing
+about motion at all.
 
 Cheap ambient motion may still be native CSS scroll-driven animation where no
 Check needs to see it. Browser parity is explicitly not required.
