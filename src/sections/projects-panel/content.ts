@@ -27,7 +27,7 @@ const schema = z.object({
    * this is authored.
    */
   frame: z.object({ address: z.string().min(1) }),
-  /** In the Career Record's own ranking, which is why the markup is an <ol>. */
+  /** Read in order, which is why the markup is an <ol>. */
   points: z
     .array(
       z.object({
@@ -45,29 +45,28 @@ export const content = defineContent(schema, {
   subheading: ['Self-stacking', 'photo gallery'],
   frame: { address: '127.0.0.1:8770' },
   copy: [
-    'Twenty years of photographs had turned into 1,374,328 file paths across ' +
-      'overlapping backups. I built the system that reduced them to one library ' +
-      'holding a single copy of every file, and a website that browses it and ' +
-      'stacks repeat shots of the same moment into one. The rule for what counts ' +
-      'as a repeat was tuned against my own judgements, and changed when the ' +
-      'results stopped matching what I wanted.',
+    'My photos were spread across years of old computer and phone backups. Those held ' +
+      'about 1.4 million files, and most of them were duplicates or weren’t photos at ' +
+      'all. I built a tool that found the real ones, kept one copy of each and put them ' +
+      'all on one page. I tend to take the same picture four or five times, so it piles ' +
+      'the repeats into a stack and shows me just one.',
   ],
   points: [
     {
-      title: 'Tuned on my own labels',
-      figure: 'Stacking set from photos I sorted by hand: 97.0% precision, 93.2% recall',
+      title: 'Grouping by time',
+      figure: 'Didn’t work, because some repeats were taken minutes apart',
     },
     {
-      title: 'Two-pass duplicate matcher',
-      figure: 'Screens 3,632,211 pairs fast, then checks 566,522 point by point',
+      title: 'Comparing pictures',
+      figure: 'A change of light or a small move of the camera still matches',
     },
     {
-      title: 'Safe, verified deletion',
-      figure: 'Each delete logged first, then all 435.6 GB re-hashed to check',
+      title: 'Tuned by hand',
+      figure: 'I sorted 153 groups of photos to set and test how strict it is',
     },
     {
-      title: 'Instant triage rules',
-      figure: '1,374,328 paths re-checked in 220 ms',
+      title: 'Deleting safely',
+      figure: 'Every deletion was logged and every file I kept was checked',
     },
   ],
 });

@@ -11,16 +11,18 @@ with one composition for all of them (`CONTEXT.md`, ADR 0008).
 
 **The Entries are real now, and their source is `chrisJuresh/career-record`.**
 Each one is written from that repository's `projects/<name>.md` or
-`university/<name>.md` profile — the figures, and the do-not-say rules each
-profile carries, which is why the RCR Entry says nothing about adoption and the
-CNN one says *implemented* rather than *designed*. Photo Vault and the Eater Map
-are not here because they are the two Showcases; `which` is not here because its
+`university/<name>.md` profile for the facts and the do-not-say rules each
+profile carries, which is why the NHS recruitment Entry calls itself a prototype
+and says nothing about adoption, and the CNN one never claims the design. The
+wording is the page's own, for somebody who has not heard of the project, and a
+claim is checked against the project's repository because the profiles go stale. Photo Vault and
+the Eater Map are not here because they are the two Showcases; `which` is not here because its
 profile gates public use on the author's decision. An Entry whose project has no
 public screen to capture — a3watch sits behind Cloudflare Access, paperWiz is a
 desktop app, the worktree guard is a hook — keeps the placeholder until the
 author supplies a picture. The Record Engine's Still is its own interface
 previewing a made-up example page, because its one configured Project is the
-photo vault and that Project's clips are of real photographs; the RCR Still is
+photo vault and that Project's clips are of real photographs; the recruitment Still is
 cropped to the review form because every other screen of the demo names a seed
 reviewer who could be a real person. Every word is Content, changed in the Editor rather
 than here, and a figure changed in the profile is a figure to change here too.

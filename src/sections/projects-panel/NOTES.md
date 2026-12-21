@@ -506,20 +506,16 @@ composition, and there is no such column any more.
 All of them are Content. The two the Rail speaks and never prints are no longer
 among them — one Rail, one Content file, and it is the Kernel's (#192).
 
-The copy is the Career Record's `projects/photos.md`, "Page intro" — its first
-sentence, the head of its second, and its last. **Cut, and cut rather than
-re-written**: every word is the record's own, in the record's own order, with the
-tail of the second sentence and the whole of the third lifted out. What went is
-what the four engineering points already carry — the 220 ms triage, the resumable
-build, the stacking rule and the threshold behind it are each a point with its
-figure attached, and saying them twice cost the paragraph three lines it does not
-have. The design render's own copy is generated filler and appears nowhere in the
-record.
+The copy is written for a visitor who has never heard of the project. The Career
+Record's `projects/photos.md` is where the facts start and not where the wording
+comes from: its figures (precision, recall, pairs screened) mean nothing without
+the paragraph that explains them, and there is no room for that here. The
+recording beside the words shows its own photo and stack counts, so a count in the
+copy has to agree with the picture.
 
-The points are the four the record ranks strongest, in its order, each carrying
-the figure that makes it checkable rather than atmospheric. An `<ol>`, because
-the order *is* the ranking; the markers are off, because the figures are the
-numbers the column is about.
+The points are read in order, which is why the markup is an `<ol>`: what was tried
+first, what replaced it, how it was set, and how the deleting was kept safe. The
+markers are off. A title has two short lines and an explanation about two more.
 
 The subheading is **two authored lines, not one string left to wrap**. The second
 is the one the Frame will pass in front of, so where it breaks is part of the
