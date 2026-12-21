@@ -135,11 +135,11 @@ export const content = defineContent(schema, {
         'listed if it adds another line.',
     },
     {
-      title: 'All the write-ups together',
+      title: 'What each guide said',
       part: 'details',
       figure:
         'Quality Chop House is in more than twenty guides, including one about sausages. ' +
-        'You can read them all here.',
+        'The write-ups are all kept together.',
     },
   ],
 });

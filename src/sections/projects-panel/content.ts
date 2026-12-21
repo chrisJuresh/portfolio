@@ -54,19 +54,19 @@ export const content = defineContent(schema, {
   points: [
     {
       title: 'Grouping by time',
-      figure: 'Didn’t work. Some repeats were taken minutes apart',
+      figure: 'Didn’t work, because some repeats were taken minutes apart',
     },
     {
       title: 'Comparing pictures',
-      figure: 'A change of light or a slight move still matches',
+      figure: 'A change of light or a small move of the camera still matches',
     },
     {
       title: 'Tuned by hand',
-      figure: 'I sorted 153 groups to set and test how strict it is',
+      figure: 'I sorted 153 groups of photos to set and test how strict it is',
     },
     {
       title: 'Deleting safely',
-      figure: 'Every deletion was logged and every kept file checked',
+      figure: 'Every deletion was logged and every file I kept was checked',
     },
   ],
 });
