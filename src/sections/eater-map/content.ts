@@ -103,44 +103,43 @@ export const content = defineContent(schema, {
   title: ['Every Eater', 'guide in', 'London on', 'one map'],
   stage: {
     slabAlt:
-      'The Eater map over Soho and Covent Garden, restaurants marked across it and the ' +
-      'rail network drawn over the streets in the lines’ own colours.',
+      'The Eater map centred on Soho, with restaurants marked as dots and the Tube and ' +
+      'Elizabeth lines drawn over the streets in their own colours.',
   },
   copy: [
-    "Eater's London guides are superb but scattered across hundreds of articles, " +
-      'each with its own small map. This collects all of them, merges the duplicates ' +
-      'into one entry per restaurant, and puts them all on one map you can install ' +
-      'on your phone. Put it in airplane mode on the Underground and it all ' +
-      'still works.',
+    'Eater has published hundreds of guides to eating in London, and each one is a ' +
+      'separate article with its own little map. I put them together on one map, where a ' +
+      'restaurant appears once however many guides it’s in. Once it has saved itself to ' +
+      'your phone, it works with no signal.',
   ],
   points: [
     {
       title: 'Search',
       part: 'search',
       figure:
-        'Find any of 2,336 restaurants by name, guide, address or description, or ' +
-        'jump straight to a place in London.',
+        'Type in a restaurant or a dish. It looks through what the guides say as well as ' +
+        'the names.',
     },
     {
       title: 'It works on the Tube',
       part: 'offline',
       figure:
-        'About 90 MB of map is stored on the phone. Browsers cannot serve part of a ' +
-        'stored file, so the app’s service worker slices out the pieces itself.',
+        'The first visit downloads about 90 MB of streets, rail lines and write-ups. After ' +
+        'that you can search and browse offline.',
     },
     {
-      title: 'Every rail line',
+      title: 'Stations nearby',
       part: 'lines',
       figure:
-        'The whole rail network in each line’s official colour. Where lines share ' +
-        'track they are drawn side by side, so none hides another.',
+        'Pick a restaurant to see how far you’d walk to a station. One further off is only ' +
+        'listed if it adds another line.',
     },
     {
-      title: 'One record per restaurant',
+      title: 'All the write-ups together',
       part: 'details',
       figure:
-        '4,043 guide entries merged into 2,336 restaurants; 665 of them carry write-ups ' +
-        'from more than one guide.',
+        'Quality Chop House is in more than twenty guides, including one about sausages. ' +
+        'You can read them all here.',
     },
   ],
 });

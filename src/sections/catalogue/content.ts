@@ -60,27 +60,25 @@ export type CatalogueContent = z.output<typeof schema>;
 
 export const content = defineContent(schema, {
   masthead: 'Other work',
-  standfirst:
-    'Tools for the home server, tools for the way I work, and two pieces of coursework.',
-  placeholder: 'Screenshot to follow',
+  standfirst: 'Things I’ve made, mostly for my own use, and two university projects.',
+  placeholder: 'No screenshot yet',
   entries: [
     {
       title: 'Record Engine',
       year: '2026',
       made: 'TypeScript · Chrome DevTools Protocol · ffmpeg',
       note:
-        'A screen recording of a website cannot be taken twice: the next time the page ' +
-        'changes, so do the scroll, the timing and the take. Here the motion is committed ' +
-        'as TypeScript and the capture is deterministic. Chromium is stepped one ' +
-        'compositor frame at a time over the raw DevTools socket, since Playwright cannot ' +
-        'pass the flag that needs, and ffmpeg encodes the frames. 23,600 lines, one ' +
-        'dependency.',
+        'If you record a clip of your website and then change the site, you have to record ' +
+        'it all over again. Here the scrolling and the pauses are written as code, and a ' +
+        'new clip just means running it again. It doesn’t film the screen as it plays. It ' +
+        'has Chrome draw one frame at a time and saves each one, which keeps the video ' +
+        'smooth even when the computer is busy.',
       link: { text: 'Source', href: 'https://github.com/chrisJuresh/record' },
       still: {
         file: 'record-engine.webp',
         alt:
           'The Record Engine’s dark interface previewing a scroll of an example page, with a ' +
-          'frame scrubber underneath and sliders for the motion’s timings on the right.',
+          'slider underneath for stepping through the frames and more on the right for the timings.',
       },
     },
     {
@@ -88,19 +86,19 @@ export const content = defineContent(schema, {
       year: '2026',
       made: 'SvelteKit · SQLite · Rust · Tauri',
       note:
-        'They Shoot Pictures, Don’t They? ranks 26,552 films, and no streaming service ' +
-        'carries more than a fraction of them. Film Index turns the list into a private ' +
-        'cinema: browse and filter the ranking, track what each of us has watched, send a ' +
-        'film to the home library in one click, and play it in the browser through the ' +
-        'server’s GPU or natively in mpv. The public demo is the catalogue half, with the ' +
-        'home server switched off.',
+        'They Shoot Pictures, Don’t They? is a site that combines thousands of critics’ ' +
+        'polls into one ranking of 26,552 films. You won’t find them all on one streaming ' +
+        'service, so I built an app for working through the list at home. It keeps track ' +
+        'of who has seen what and plays films from my own server. If your browser can’t ' +
+        'play a file, the server converts it while you watch. The public demo has the ' +
+        'ranking and the lists, but doesn’t play films.',
       link: { text: 'Live demo', href: 'https://demo.films.chrisj.uk' },
       still: {
         file: 'film-index.webp',
         alt:
-          'Film Index in dark mode: a filter sidebar of decades, colour and genre beside a ' +
-          'grid of posters with gold rank badges, led by Citizen Kane, Vertigo, 2001: A ' +
-          'Space Odyssey and Tokyo Story.',
+          'Film Index in dark mode, with filters for decade, colour and genre beside a grid of ' +
+          'numbered film posters that starts with Citizen Kane, Vertigo, 2001: A Space Odyssey ' +
+          'and Tokyo Story.',
       },
     },
     {
@@ -108,32 +106,32 @@ export const content = defineContent(schema, {
       year: '2026',
       made: 'Next.js · Blender · Cloudflare Workers',
       note:
-        'Every Team Fortress 2 cosmetic, worn on a class, with its trade price in dollars ' +
-        'and in keys. The wiki’s pictures stay on the wiki, so it renders its own in ' +
-        'Blender, from the game’s own models. Paste a Steam profile and it shows only what ' +
-        'you own, through a Worker that holds no API key. A non-commercial fan project, ' +
-        'built in two days by agents working its own issue board.',
+        'Team Fortress 2 has a huge number of hats, and players trade them with each ' +
+        'other. The site shows them on the characters who can wear them, with prices ' +
+        'from September 2026. If your Steam inventory is public, you can paste in your profile ' +
+        'and see which ones you own. I couldn’t reuse the wiki’s pictures, so these are ' +
+        'made in Blender from the game’s own models. AI agents wrote the code from a list ' +
+        'of tasks. It’s a fan project and makes no money.',
       link: { text: 'Live site', href: 'https://tf2-cosm.vercel.app' },
       still: {
         file: 'tf2-cosmetics.webp',
         alt:
-          'The TF2 Cosmetics Catalogue: a grid of Team Fortress 2 characters rendered wearing ' +
-          'hats and cosmetics, each priced in keys, refined metal and dollars, beside filters ' +
-          'for class, slot, price and sort order.',
+          'The TF2 Cosmetics Catalogue, a grid of Team Fortress 2 characters in hats, masks and ' +
+          'shoes, each with a price, beside a box for your Steam profile and some search filters.',
       },
     },
     {
-      title: 'RCR Job-Plan Automation',
+      title: 'NHS Consultant Recruitment',
       year: '2024',
       made: 'Django · SvelteKit · TypeScript',
       note:
-        'Before an NHS Trust can advertise a consultant radiologist’s post, the Royal ' +
-        'College of Radiologists reviews its job description. That ran on a 44-column ' +
-        'spreadsheet, Word forms and email across more than a hundred Trusts, and I was ' +
-        'the one running it while I studied. My dissertation automated the job: a portal ' +
-        'for each role, a state machine that draws its own diagram so everyone can see ' +
-        'where a post stands, and checklists edited without code. 92.7%, and the EECS ' +
-        'Final Year Project Prize.',
+        'While I was at university I also worked at the Royal College of Radiologists. ' +
+        'Before most hospitals can advertise for a consultant radiologist, the College ' +
+        'checks the job description, and later it helps put together the interview panel. ' +
+        'I handled that on my own, with a 44-column spreadsheet and a lot of email. My ' +
+        'final-year project was a prototype app for doing the same work, with a diagram ' +
+        'showing how far each job description has got. It got 92.7% and won the project ' +
+        'prize.',
       link: {
         text: 'Source',
         href: 'https://github.com/chrisJuresh/qmul-coursework/tree/main/final-year-project',
@@ -141,9 +139,8 @@ export const content = defineContent(schema, {
       still: {
         file: 'rcr-job-plan.webp',
         alt:
-          'The JD Review Form: a checklist of a job description’s requirements, each with a ' +
-          'tick for present, a page reference, the Trust’s evidence note and a box for the ' +
-          'College’s comments.',
+          'A review form listing questions about a job description, each with a tick if it’s ' +
+          'covered, the page it’s on, the hospital’s comments and a box for the College’s.',
       },
     },
     {
@@ -151,38 +148,39 @@ export const content = defineContent(schema, {
       year: '2026',
       made: 'Python · SvelteKit',
       note:
-        'Home-server monitoring that never wakes a sleeping disk. SMART pollers spin ' +
-        'drives up and resident agents burn watts, so this is a standard-library sampler ' +
-        'with a command allowlist that makes waking a disk impossible by construction. ' +
-        'Every spin-up and every rise in power is traced to the process behind it, with a ' +
-        'confidence and the evidence, and the dashboard prices its own electricity.',
+        'The hard drives in my home server are supposed to be asleep most of the time, but ' +
+        'ordinary monitoring software can wake them up just by checking on them. a3watch ' +
+        'reads the counters Linux already keeps, and leaves a sleeping drive alone. When ' +
+        'one does spin up, it gives the likely cause and how sure it is, or says it can’t ' +
+        'tell. It reckons it costs me 2p a year in electricity at most.',
       link: { text: 'Source', href: 'https://github.com/chrisJuresh/dashboard' },
-      still: { alt: 'A placeholder where a screenshot of a3watch will go.' },
+      still: { alt: 'There’s no screenshot of a3watch yet.' },
     },
     {
-      title: 'One change, one worktree',
+      title: 'Worktree Guard',
       year: '2026',
-      made: 'Python · Node · Claude Code',
+      made: 'Python · Git · Claude Code',
       note:
-        'A rule that asks an agent whether a change is small enough to make in place ' +
-        'fails at once, because every change is small while it is being made. So this ' +
-        'one does not ask. A hook checks a single fact — .git is a file in a worktree and ' +
-        'a directory in the main checkout — and refuses every write and every ' +
-        'history-changing git command on the wrong side of it. This site is built under ' +
-        'it.',
+        'If two AI coding agents work in the same folder, one can overwrite what the other ' +
+        'just did and neither will notice. Git can give each task its own copy of the ' +
+        'folder, called a worktree, but an agent that’s only asked to use one may decide ' +
+        'its change is too small to bother. This checks each edit before it happens and ' +
+        'blocks any that would land in the main copy. An agent could still find a way ' +
+        'round it, but it stops the usual accidents. I use it on this site.',
       link: { text: 'Source', href: 'https://github.com/chrisJuresh/skills' },
-      still: { alt: 'A placeholder where a screenshot of the worktree guard will go.' },
+      still: { alt: 'There’s no screenshot of this one yet.' },
     },
     {
-      title: 'A gated CNN on CIFAR-10',
+      title: 'Image Classifier',
       year: '2024',
       made: 'Python · PyTorch',
       note:
-        'The brief set an unusual block, in which every convolution is several parallel ' +
-        'ones blended by a small learned gate, and a bar of 94% on CIFAR-10. I implemented ' +
-        'it from scratch and then worked on the training: a fourth stage, SGD with ' +
-        'momentum and cosine annealing in place of Adam, and Cutout. That took a 91.07% ' +
-        'baseline to 95.03% test accuracy. Graded 100%.',
+        'This was a university assignment to sort tiny photos into ten kinds of thing, ' +
+        'like ships, frogs and lorries. We were given an unusual design to build, where ' +
+        'each layer has more than one set of filters and learns how much to trust each for ' +
+        'the picture it’s looking at. The target was 94%. An early version of mine got ' +
+        '91%. Making the network deeper, changing the optimiser and training for three ' +
+        'times as long got it to 95%.',
       link: {
         text: 'Source',
         href: 'https://github.com/chrisJuresh/qmul-coursework/tree/main/neural-networks',
@@ -190,9 +188,8 @@ export const content = defineContent(schema, {
       still: {
         file: 'cifar-cnn.webp',
         alt:
-          'Training curves over 150 epochs: test accuracy rises unevenly from about 21% to ' +
-          '95.03%, past the brief’s 94% target, while train accuracy reaches 97.63% and ' +
-          'both losses fall towards zero.',
+          'Two graphs over 150 rounds of training. Accuracy climbs unevenly from about 21% to ' +
+          '95%, just past the 94% target, while the error falls towards zero.',
       },
     },
     {
@@ -200,14 +197,13 @@ export const content = defineContent(schema, {
       year: '2021–2026',
       made: 'C# · WPF · Bash',
       note:
-        'One wallpaper never fits every screen. paperWiz takes the dominant colour of the ' +
-        'picture you choose, paints your other monitors with it, and frames small or ' +
-        'portrait pictures so they look intended on a wide display. It began as a Bash ' +
-        'script over feh and pywal and is now a native Windows app that talks straight to ' +
-        'the wallpaper COM API, puts your setup back after you sign in, and installs ' +
-        'without admin rights.',
+        'One wallpaper rarely suits every screen. With paperWiz you pick a picture for one ' +
+        'monitor and it fills the others with the most common colour in it. If the picture ' +
+        'is small or tall, it gets a border in the same colour instead of being stretched. ' +
+        'I started it in 2021 as a Linux script. The Windows app came later, and puts your ' +
+        'wallpapers back when you sign in.',
       link: { text: 'Source', href: 'https://github.com/chrisJuresh/paperWiz' },
-      still: { alt: 'A placeholder where a screenshot of paperWiz will go.' },
+      still: { alt: 'There’s no screenshot of paperWiz yet.' },
     },
   ],
   colophon: { text: 'The rest is on GitHub', href: 'https://github.com/chrisJuresh' },

@@ -2962,12 +2962,18 @@ page, it is the Kernel's, and this Section held the second copy of its words unt
 #192 — along with a second copy of its four Tokens, at a size that did not even
 agree with the Panel's.
 
-The copy is the Career Record's `projects/eater-map-site.md`, "Page intro" — its
-first two sentences and its last. **Cut, and cut rather than re-written**: every
-word is the record's own, in the record's own order. What went is the middle,
-which is a list of the same three engineering claims the four points carry with
-their figures attached, and saying them twice would cost the paragraph lines it
-does not have. Same cut, for the same reason, as the Panel's.
+The copy is written for a visitor who has never heard of the project. The Career
+Record's `projects/eater-map-site.md` is where the facts start and not where the
+wording comes from, and a claim is checked against the app's own repository, since
+the profile's restaurant counts were out of date within weeks. That is why no
+count is printed here.
+
+**Offline is something the reader waits for, and the words have to say so.** The
+map saves itself on the first visit, but only once about 90 MB has arrived.
+
+**A point describes the surface its line ends on.** `lines` ends on the card of
+nearby stations, so its words are about reaching the restaurant and not about how
+the rail lines are drawn.
 
 The four points are the ticket's own four, one per part of the Exploded View, and
 each carries the `part` its leader line is drawn to. That field is Content and the
