@@ -103,7 +103,7 @@ export const content = defineContent(schema, {
   title: ['Every Eater', 'guide in', 'London on', 'one map'],
   stage: {
     slabAlt:
-      'The Eater map centred on Soho, with restaurants marked as dots and the Tube and ' +
+      'The Eater map centred on the West End, with restaurants marked as dots and the Tube and ' +
       'Elizabeth lines drawn over the streets in their own colours.',
   },
   copy: [
