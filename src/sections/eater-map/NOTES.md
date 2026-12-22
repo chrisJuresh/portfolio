@@ -58,8 +58,8 @@ the Slab's drawn width  /  393, the width of the phone Eater was captured at
 
 `slab.ts` holds the capture's geometry, and the composition takes it from there:
 393x852 (the file is 786x1704, proportion 2.17). The Cards carry the app's own
-frozen pixel sizes: search 366x48, results 366x112, lines 260x176, details
-390x366. At any other scale a Card is a sticker over a map of the wrong size. The
+frozen pixel sizes: search 366x48, results 366x112, lines 260x132, details
+390x377. At any other scale a Card is a sticker over a map of the wrong size. The
 scale is a `transform` and never a width, because a width reflows the vendored
 markup.
 
@@ -259,7 +259,7 @@ root's inline style. Without the restatement on `.eater-map__hang` (2, read from
 `-lines-x` 0.055 lines the popup up with the bar.
 
 **The dropdown refuses the pointer, and it alone does.** It is a scroll container
-with 81 rows and `overscroll-behavior: contain`, so a finger dragging the page
+with every match in it and `overscroll-behavior: contain`, so a finger dragging the page
 over it would scroll restaurants instead. `cards.ts` writes the refusal inline,
 because `cards.css` gives the panel `pointer-events: auto`. Refusing it on every
 surface would make the details paragraph unselectable.
@@ -272,6 +272,8 @@ lets a re-vendoring carry the theme.
 
 - Set them on the Card and not on the host, where they would tie with the host's
   own rule.
+- **A re-vendoring can bring a new colour.** `--green-text` and `--blue-fill` arrived
+  that way. Look for names in `cards.css` whose light value would be unreadable here.
 - There are four tints: `--eater-map-glass`, `-glass-sheet`, `-glass-float` and
   `-glass-thick` (the dropdown). `-glass-float` is the details sheet's own
   background and is almost nothing, so its paragraph sits on blurred map.
@@ -872,17 +874,22 @@ which keeps the text and drops the outline entry.
 to rewrite another repository's interface. To show another restaurant, regenerate:
 
 ```bash
-node design/eater-cards/vendor.mjs --restaurant "St. JOHN Bread and Wine" --write
+node design/eater-cards/vendor.mjs --write
 ```
+
+after changing it in `design/eater-cards/config.json`. That README says what a
+restaurant has to have. The details Card is the one to watch: it stands on the Slab's
+foot, and a restaurant with more facts has a taller one.
 
 The `unpublishable` Check scans these words too. If a term in the author's local
 denylist collides with one, choose another restaurant; never add an exception.
 
 ## The Slab's own file
 
-`/portfolio/img/eater/slab.webp`, about 205 KB, written by
+`/portfolio/img/eater/slab.webp`, about 216 KB, written by
 `design/eater-slab/capture-slab.mjs` and named in `slab.ts`. The capture is a PNG
-of about a megabyte, re-encoded in the same Chromium.
+of about a megabyte, re-encoded in the same Chromium. It is Eater's own dark theme over
+the West End, at a pinned weekday lunchtime.
 
 - **Update the `?v=` stamp in `slab.ts` after a capture.** `/portfolio/img/` is
   cached for a day. The script prints the value last.

@@ -7,9 +7,13 @@
    Node builtins only; nothing here is deployed (.vercelignore excludes design/).
 
    The vault as it stands is not the thing #65 is allowed to photograph, in
-   four separate ways. This stands in front of it and fixes all four, and
+   five separate ways. This stands in front of it and fixes all five, and
    record then records this rather than the vault:
 
+     everything unreviewed   served as one flat grey pixel. A photograph that is
+                             not in roll.json is one nobody has looked at, so a
+                             tile the roll missed comes out blank rather than
+                             published
      the confirmed tiles     served as the mosaics design/censor/mosaic.py baked,
                              so the browser taking the picture is never sent an
                              unobscured pixel of one
@@ -87,7 +91,8 @@ import { fileURLToPath } from "node:url";
    it exactly — and unlike record's viewport, which is a copy of something in
    another repository, the shift and the travel are two halves of one piece of
    arithmetic that only works if nothing can move one without the other. */
-import { BAR, CSS, CSS_PATH, HEADER_TOP, LINK_TAG } from "./capture-frame.mjs";
+import { BAR, CSS, CSS_PATH, HEADER_TOP, LINK_TAG, PAGE, fromStart } from "./capture-frame.mjs";
+import { BLANK } from "./blank.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONFIRMED = resolve(HERE, "censored.json");
@@ -140,22 +145,22 @@ const vault = opt.vault || "http://127.0.0.1:8770";
 
      photos.stack   the grid drawn stacked, which is the view the Panel exists
                     to show off and the view the signed roll was assembled over.
-                    Both knobs stay null, meaning "whichever assignment the
-                    server is pointed at": this seeds how the grid is drawn and
-                    has no business choosing a threshold.
+                    `level` stays null, meaning "whichever the server defaults
+                    to": this seeds how the grid is drawn and has no business
+                    choosing how eagerly photographs are grouped.
      photos.theme   "light". The vault's default is dark and theme.js has no
                     `prefers-color-scheme` fallback, so a fresh profile — which
                     is what record photographs — mounts dark unless told.
 
    The theme is a decision about the clip and not about the roll: it repaints
    the ground behind the photographs and moves nothing. Measured rather than
-   assumed — the same walk run under each theme returns the same 84 tiles at the
+   assumed — the same walk run under each theme returns the same tiles at the
    same boxes and the same roll_digest, so the signed list covers the light clip
    exactly as it covered the dark one. README.md records that.
    ------------------------------------------------------------------------ */
 const SEED = `/* Written by design/censor/capture-origin.mjs. See design/censor/README.md. */
 try {
-  localStorage.setItem("photos.stack", JSON.stringify({ on: true, strictness: null, linkage: null }));
+  localStorage.setItem("photos.stack", JSON.stringify({ on: true, look: "deck", level: null }));
   localStorage.setItem("photos.theme", "light");
 } catch (error) {
   /* Nothing to fall back to, so say it where the check can see it. */
@@ -229,7 +234,13 @@ async function load() {
     }
   }
 
-  return { signed, manifest, substitutes };
+  const reviewed = new Set(roll.tiles.map((tile) => tile.sha));
+  const plain = new Set(signed.tiles.filter((tile) => !tile.censor).map((tile) => tile.sha));
+  if (plain.size + signed.censored !== reviewed.size) {
+    throw new Error("the confirmed list does not decide every photograph in the roll");
+  }
+
+  return { signed, manifest, substitutes, plain };
 }
 
 /* ---------------------------------------------------------------------------
@@ -253,7 +264,7 @@ function serve(res, status, body, headers = {}) {
   res.end(body);
 }
 
-function proxy(substitutes, counts) {
+function proxy(substitutes, plain, counts) {
   return async (req, res) => {
     const path = req.url.split("?")[0];
 
@@ -278,11 +289,15 @@ function proxy(substitutes, counts) {
         counts.obscured++;
         return serve(res, 200, obscured, { "content-type": "image/webp" });
       }
+      if (!plain.has(thumbnail[2])) {
+        counts.blank++;
+        return serve(res, 200, BLANK, { "content-type": "image/webp" });
+      }
     }
 
     let response;
     try {
-      response = await fetch(vault + req.url, {
+      response = await fetch(vault + fromStart(req.url), {
         method: req.method,
         headers: { accept: req.headers.accept ?? "*/*" },
       });
@@ -299,7 +314,16 @@ function proxy(substitutes, counts) {
 
     let body = Buffer.from(await response.arrayBuffer());
 
-    /* The one rewrite, and it inserts two things. The seed goes in immediately
+    /* The page data carries a thumbhash per photograph, a blur the sheet paints
+       until the picture arrives. Only a photograph that is shown plain keeps its
+       own. */
+    if (path === "/api/photos" && response.ok) {
+      const page = JSON.parse(body.toString("utf8"));
+      for (const photo of page.photos) if (!plain.has(photo.s)) photo.th = null;
+      body = Buffer.from(JSON.stringify(page), "utf8");
+    }
+
+    /* The one rewrite of the document, and it inserts two things. The seed goes in immediately
        after <head>, so it is the first script the document has and runs before
        the deferred module the app mounts from; the stylesheet follows it, and
        where in the head it lands does not matter, because its one declaration
@@ -340,9 +364,9 @@ try {
   process.exit(1);
 }
 
-const { signed, manifest, substitutes } = loaded;
-const counts = { obscured: 0, seed: 0, css: 0, seeded: 0 };
-const server = http.createServer(proxy(substitutes, counts));
+const { signed, manifest, substitutes, plain } = loaded;
+const counts = { obscured: 0, blank: 0, seed: 0, css: 0, seeded: 0 };
+const server = http.createServer(proxy(substitutes, plain, counts));
 
 server.on("error", (error) => {
   if (error.code === "EADDRINUSE") {
@@ -358,7 +382,7 @@ server.on("error", (error) => {
    matters, which is that no censored tile was ever served from the vault. */
 process.on("SIGINT", () => {
   console.log(
-    `\n${counts.obscured} obscured tile(s) served, ` +
+    `\n${counts.obscured} obscured tile(s) served, ${counts.blank} unreviewed one(s) served blank, ` +
       `${counts.seeded} document(s) seeded, seed.js fetched ${counts.seed} time(s), ` +
       `frame.css fetched ${counts.css} time(s)`,
   );
@@ -366,7 +390,7 @@ process.on("SIGINT", () => {
 });
 
 server.listen(port, "127.0.0.1", () => {
-  console.log(`capture origin   http://127.0.0.1:${port}/`);
+  console.log(`capture origin   http://127.0.0.1:${port}${PAGE}`);
   console.log(`vault            ${vault}`);
   console.log(
     `obscuring        ${substitutes.size} rendition(s) of ${signed.censored} tile(s), ` +

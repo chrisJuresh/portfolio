@@ -29,6 +29,25 @@ carries the reasoning, and `collect.js` is where the work is.
 drives the route headless, and writes the result here with the Eater commit
 stamped into every file.
 
+## The restaurant, and the hour
+
+The Cards are for **Noble Rot Soho**, and the search is for "Noble Rot". Four things
+decide whether a restaurant will do:
+
+- **It is on the Slab.** `design/eater-slab/slab.json` says where that is.
+- **Its details Card is about 377px tall.** The Section stands that Card on the Slab's
+  foot, and a restaurant with a price, a "Best For" or a second line to its name is
+  taller: Bar Italia's is 453, which covers the river and runs out of map to blur.
+- **Its words fit the size the Card is written at.** The export records whole pixels,
+  so a stations Card 207.16 wide is written as 207, a row wraps, and the last row is
+  drawn past the Card's edge. The run refuses that and names the Card.
+- **Its search reads well.** The first two rows are on the page. `query` is what the
+  field says and `results.query` is what the dropdown is for; keep them the same.
+
+`clock` is the moment the browser is told it is, because the details Card says whether
+the place is open and the dropdown puts closed places last. It is the Slab's
+`clock.at`, so change both. A dataset with no opening hours in it is refused.
+
 ## The fourth surface
 
 **`/export` declares three surfaces and the Showcase wants four.** The Showcase
@@ -54,8 +73,7 @@ and the two are subsets of the same declarations at the same viewport.
 
 The panel's height is `visible rows x 56px`, off `MOBILE_SEARCH_VISIBLE_RESULTS`
 in `src/lib/constants.js`. The drawing shows **two** rows, which is that constant
-rewritten **in flight and asserted** — the same discipline #188 puts on the dark
-Slab, and for the same reason: **a four-row card on disk looks exactly like a
+rewritten **in flight and asserted**, because **a four-row card on disk looks exactly like a
 two-row one**, of the same app, of the same restaurants, at the wrong height, and
 nothing downstream would ever say so. The run refuses when the rewrite does not
 match exactly once, naming the module and what it found.
@@ -64,8 +82,7 @@ match exactly once, naming the module and what it found.
 `rows.test.mjs` beside it, and it is the only part of this that is tested.
 Everything else here fails loudly and immediately. `results` in `config.json` is
 where the query, the row count, the selectors and the rewrite are all declared;
-**delete that block and the run takes three cards off `/export` alone**, which is
-the same reversal `slab.json`'s re-theme has.
+**delete that block and the run takes three cards off `/export` alone**.
 
 ### The one thing the collector cannot carry
 
@@ -147,7 +164,7 @@ restaurant, so the app needs its data on disk.
 
 ## Everything that can be chosen is in `config.json`
 
-The restaurant, the search text, the offline state, the export viewport, the
+The restaurant, the search text, the offline state, the clock, the export viewport, the
 sibling directory's name, the port, the output path, and the whole of the fourth
 surface's `results` block. `--restaurant` and `--query` override for one run.
 
@@ -182,8 +199,8 @@ a Card exported from a build nobody made. The fourth surface needs the dev serve
 for a second reason on top of that one: it imports `collect.js` out of the running
 origin, which only a dev server serving source can answer.
 
-**The dropdown is a SCROLL CONTAINER and the Section has to refuse it.** 81
-matching rows sit behind `overflow: auto` — which is what the app has and what the
+**The dropdown is a SCROLL CONTAINER and the Section has to refuse it.** Every
+matching row sits behind `overflow: auto` — which is what the app has and what the
 capture keeps — and the app also sets `overscroll-behavior: contain` on it. Left
 alone in the Portfolio that is a reader dragging the page with a finger over the
 panel, scrolling restaurants instead of the page, and no scroll chaining when the

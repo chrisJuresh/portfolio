@@ -8,8 +8,8 @@
 
    WHY IT IS A SEAM. A four-row card on disk looks exactly like a two-row one —
    the same file, of the same app, of the same restaurants, at the wrong height —
-   and nothing downstream would ever say so. That is the same argument #188 makes
-   for the Slab's re-theme and the same one `compare.mjs` makes for staleness, and
+   and nothing downstream would ever say so. That is the same argument
+   `../eater-slab/audit.mjs` makes for the Slab and `compare.mjs` for staleness, and
    it is the only thing in this folder that earns a fixture: everything else here
    fails loudly and immediately.
 
@@ -170,9 +170,8 @@ export function auditRowCap(plan, served) {
 
 /**
  * What the run says it is about to do, before a browser is started. Printed
- * rather than summarised, for the reason `rethemeReport` is: the claim is "the
- * card you are about to get is this one", and "capped" alone sends its reader to
- * config.json.
+ * rather than summarised: the claim is "the card you are about to get is this
+ * one", and "capped" alone sends its reader to config.json.
  *
  * @param {RowCap | null} plan
  * @param {string} checkout

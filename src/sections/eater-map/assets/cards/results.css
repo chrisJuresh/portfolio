@@ -1,11 +1,11 @@
 /* GENERATED — do not edit.
-   chrisJuresh/eater-map-site @ 87eab9a4d07345c07210a272cf65d3f5bb7d6d26
-   Draw restaurant dots at 80% and trainlines at 70%
+   chrisJuresh/eater-map-site @ 8ec4d91723f39ff4e208ab69563574f2db7f3251
+   Give places that close before you could eat a clock (#58)
    node design/eater-cards/vendor.mjs --write */
 
 .eater-cards {
   color: rgb(0, 0, 0);
-  color-scheme: light;
+  color-scheme: light only;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, "Segoe UI", system-ui, sans-serif;
   font-size: 16px;
   font-style: normal;
@@ -23,8 +23,10 @@
   --label-secondary: rgba(60, 60, 67, 0.6);
   --separator: rgba(60, 60, 67, 0.14);
   --fill-secondary: rgba(120, 120, 128, 0.16);
+  --fill-tertiary: rgba(118, 118, 128, 0.1);
   --blue: #007aff;
   --blue-tint: rgba(0, 122, 255, 0.14);
+  --scroll-thumb: rgba(60, 60, 67, 0.35);
   --glass-thick: rgba(255, 255, 255, 0.84);
   --glass-filter: saturate(180%) blur(30px);
   --glass-rim: inset 0 0.5px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 0.5px rgba(255, 255, 255, 0.4),
@@ -97,7 +99,7 @@
   background-repeat: no-repeat;
 }
 .eater-cards .results-panel.svelte-1rvuwz4 button:where(.svelte-1rvuwz4):hover {
-  background-color: rgba(120, 120, 128, 0.1);
+  background-color: var(--fill-tertiary);
 }
 .eater-cards .results-panel.svelte-1rvuwz4 button:where(.svelte-1rvuwz4):last-child {
   background-image: none;
@@ -186,7 +188,7 @@
   right: 0px;
   min-height: 18%;
   border-radius: var(--r-full);
-  background: rgba(60, 60, 67, 0.35);
+  background: var(--scroll-thumb);
 }
 /* Off the map: each surface is a block of the size the app drew it
    at, and nothing here says where it goes. */

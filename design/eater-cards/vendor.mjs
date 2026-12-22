@@ -134,6 +134,25 @@ function verify(eater) {
   }
 }
 
+/**
+ * That the dataset knows when places are open. The details Card says so and the
+ * dropdown sorts by it, and one from before opening hours leaves "Opening hours
+ * unknown" on the Card with nothing failing.
+ */
+function verifyHours(eater) {
+  const { restaurants = [] } = JSON.parse(readFileSync(join(eater, 'static', 'data', 'restaurants.json'), 'utf8'));
+  if (!restaurants.some((one) => one.hours)) {
+    fail(`the restaurant dataset in ${eater} has no opening hours in it.`, 'Regenerate it there: node scripts/dedupe.mjs --write');
+  }
+}
+
+/** A page told that it is `clock.at`, because the Cards say what is open now. */
+async function clocked(browser, config) {
+  const context = await browser.newContext({ viewport: config.viewport, timezoneId: config.clock.zone });
+  await context.clock.setFixedTime(new Date(config.clock.at));
+  return context;
+}
+
 function git(eater, ...args) {
   const run = spawnSync('git', args, { cwd: eater, encoding: 'utf8' });
   if (run.status !== 0) fail(`git ${args.join(' ')} failed in ${eater}`, (run.stderr || '').trim());
@@ -327,7 +346,7 @@ async function results(browser, port, plan, config) {
     throw new Error(lines.join('\n'));
   };
 
-  const context = await browser.newContext({ viewport: config.viewport });
+  const context = await clocked(browser, config);
   /** @type {import('./rows.mjs').Served[]} */
   const served = [];
   /** @type {string[]} */
@@ -455,6 +474,8 @@ if (CHECK_ONLY) {
   process.exit(0);
 }
 
+verifyHours(eaterAt);
+
 const eater = {
   commit: git(eaterAt, 'rev-parse', 'HEAD'),
   subject: git(eaterAt, 'log', '-1', '--format=%s'),
@@ -505,7 +526,7 @@ const noise = [];
 try {
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: config.viewport });
+    const page = await (await clocked(browser, config)).newPage();
     page.on('console', (message) => message.type() === 'error' && noise.push(message.text()));
     page.on('pageerror', (error) => noise.push(String(error)));
 
@@ -526,12 +547,32 @@ try {
       );
     }
     payload = await page.evaluate(() => window.__eaterCards);
+    // The export records whole pixels, so a Card 207.16 wide is written as 207, a
+    // row of it wraps, and the last row is drawn past the Card's own edge. Each
+    // surface is put at the width it was written at and asked if it still fits.
+    const spilled = await page.evaluate(
+      (cards) =>
+        cards.flatMap(({ name, width, height }, at) => {
+          const root = document.querySelectorAll('.stage')[at]?.firstElementChild;
+          if (!root) return [`${name}: not on the page`];
+          const held = root.getAttribute('style');
+          for (const [property, value] of [['width', `${width}px`], ['max-width', 'none'], ['height', 'auto']]) {
+            root.style.setProperty(property, value, 'important');
+          }
+          const needs = Math.round(root.getBoundingClientRect().height);
+          if (held === null) root.removeAttribute('style');
+          else root.setAttribute('style', held);
+          return needs > height ? [`${name}: written ${width}x${height}, and its words need ${needs} at that width`] : [];
+        }),
+      payload.cards,
+    );
+    if (spilled.length > 0) refused = new Error(['a Card does not hold its own words at the size it is written at.', ...spilled, 'Choose another restaurant.'].join('\n'));
     await page.close();
 
     // AND THE FOURTH, off the running app rather than off /export. Its refusals
     // are carried out rather than exited on, so the browser and the dev server
     // are put down before anything is printed.
-    if (plan) {
+    if (plan && !refused) {
       try {
         fourth = await results(browser, port, plan, config);
       } catch (error) {

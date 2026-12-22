@@ -54,11 +54,14 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
+/* What an unreviewed photograph is served as. */
+import { BLANK } from "../censor/blank.mjs";
+
 /* The travel and the titlebar's clearance. Imported for the reason
    collect-roll.mjs imports them and the settings below are not: these are
    THIS repository's arithmetic rather than a copy of record's, and a check
    holding its own copy of the number it is checking checks nothing. */
-import { BAR, TOOLBAR_TOP, TRAVEL, clearance } from "../censor/capture-frame.mjs";
+import { BAR, PAGE, TOOLBAR_TOP, TRAVEL, clearance } from "../censor/capture-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CENSOR = resolve(HERE, "..", "censor");
@@ -140,6 +143,7 @@ const inRoll = new Set(roll.tiles.map((tile) => tile.sha));
    question is what the browser was given. */
 const served = new Map();
 const problems = [];
+const BLANK_DIGEST = createHash("sha256").update(BLANK).digest("hex");
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 1 });
@@ -161,7 +165,7 @@ let decks = 0;
 let theme = "";
 let toolbar = null;
 try {
-  await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${origin}${PAGE}`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector(".tile", { timeout: 30_000 });
   await page.waitForTimeout(1500);
   await page.evaluate(STOP_SMOOTH_SCROLLING);
@@ -178,7 +182,9 @@ try {
   await page.evaluate(`window.__recordScroller.scrollTop = 0`);
   await page.waitForTimeout(600);
 
-  decks = await page.evaluate(`document.querySelectorAll(".tile .card:not([hidden])").length`);
+  decks = await page.evaluate(
+    `[...document.querySelectorAll(".tile .print:not([hidden])")].filter((print) => print.checkVisibility()).length`,
+  );
   /* theme.js's own reading of it: the attribute is the theme, and anything that
      is not "light" is the dark default however it got there. Read off the
      document rather than out of localStorage for the reason `decks` is — the
@@ -238,13 +244,14 @@ for (const [key, digest] of served) {
       checked++;
     }
   } else if (!inRoll.has(sha)) {
-    /* Reported, never fatal. The roll is the band the CAMERA sees; the
-       virtualised sheet mounts a margin outside it and fetches those thumbnails
-       too, so a fetch beyond the roll is the sheet working rather than the roll
-       being wrong — and a photograph outside the band is never painted into a
-       Frame. Counted because the number moving a lot is worth a look: it tracks
-       how far the sheet overscans, not what the clip shows. */
+    /* The sheet mounts a margin outside the band the camera sees and asks for
+       those thumbnails too, so a fetch beyond the roll is the sheet working. What
+       it must get back is the origin's blank, because nobody has reviewed that
+       photograph. */
     beyond.add(sha);
+    if (digest !== BLANK_DIGEST) {
+      problems.push(`${sha.slice(0, 8)} is not in the reviewed roll and was served as something other than the blank`);
+    }
   }
 }
 
@@ -277,7 +284,7 @@ console.log(
 );
 console.log(
   `thumbnails       ${served.size} served over the clip's scroll range, ` +
-    `${beyond.size} of them outside the roll's band (the sheet's overscan — never painted)`,
+    `${beyond.size} of them outside the reviewed roll and served blank`,
 );
 console.log(
   `confirmed        ${confirmed.size} on the list, ` +

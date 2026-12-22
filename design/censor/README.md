@@ -3,10 +3,23 @@
 Dev-only. Nothing here is served: `.vercelignore` excludes `design/` entirely.
 
 The Projects Panel plays a recording of the photo vault's grid ([#57]). The grid
-holds a real personal library, and the clip passes over 84 photographs of it,
+holds a real personal library, and the clip passes over 336 photographs of it,
 some of which contain identifiable members of the public. This folder is the
 record of which of those are obscured before a single frame is captured, and of
 who signed that decision.
+
+**The clip shows one day, 5 April 2025 at Kew**, on the vault's own address for it,
+`/?day=2025-04-05` (`PAGE` in `capture-frame.mjs`), **from its nineteenth stack**
+(`START`, there too). It was chosen for how it looks: glasshouse plants, nearly every
+tile a stack. The eighteen before it are the walk in from the gate, two thirds of
+them have people in, and an opening screen of mosaics is a poor poster. The toolbar's
+count is still the whole day's. The newest photographs, which the first clip showed,
+move whenever something is imported. A past day does not.
+
+**Of the 336, 64 are tiles and 272 stand behind one.** The vault draws a stack as a
+deck, and each print behind the cover shows a strip of a real photograph. They are
+in the roll as entries of their own, carrying `behind`, and are reviewed, baked and
+served like any other.
 
 ```
 design/censor/
@@ -16,6 +29,7 @@ design/censor/
   censored.json            the confirmed list — written by review.mjs, signed
   mosaic.py                bakes the confirmed ones down to a handful of blocks
   mosaic/                  where it puts them — gitignored, a derivative
+  blank.mjs                what a photograph nobody reviewed is served as
   capture-origin.mjs       the origin the clip is recorded against
   capture-frame.mjs        the room the Frame's titlebar needs at the top of the
                            page, and the travel that follows from it
@@ -103,7 +117,9 @@ node design/tools/check-capture-origin.mjs      # is this the signed origin?
 
 The origin stands in front of the vault and serves the baked mosaic wherever the
 vault would serve a confirmed photograph, so nothing downstream of it — the
-browser included — is ever sent an unobscured one. It also seeds **stacking and
+browser included — is ever sent an unobscured one. **A photograph that is not in the
+roll is served as one flat grey pixel**, so a tile the roll missed comes out blank
+rather than published, and `check-capture-origin.mjs` checks that too. It also seeds **stacking and
 the theme** and serves **the Frame's titlebar its room**, which is the other half
 of what it exists for; see below. It refuses
 to start against an unsigned list, a list signed against a different roll, a
@@ -159,60 +175,47 @@ blocking suite answers for the clip now, and the profile README's picture of
 `/portfolio` is asked for rather than cleared against
 (`docs/agents/external-capture.md`).
 
-## Why the decision is a person's
+## Who decides, and why it is not a detector
 
-Automated detection is rejected on measured grounds, not on principle. Intel's
-model card for `face-detection-adas-0001` reports average precision falling from
-94.1% at head heights over 100px to **37.4%** over 10px, against a stated
-operating floor of 90×90 on 1080p. The tiles here are 153×216 and a face inside
-one is a fraction of that, so a detector would be run squarely in the band where
-its own vendor reports it failing roughly two times in three.
+The rule for this clip is the author's: **every photograph with a human in it is
+obscured**, however small or far off. The author handed the looking to Claude, and
+`confirmed_by` in `censored.json` says so. Two reviewers went over every
+photograph separately, opening the 1536px copy where a sheet could not settle it,
+and a photograph either of them flagged is on the list.
 
-The same reasoning sets the review surface. A judgement made from the grid
-thumbnail would be a judgement made at the size the detector fails at, which is
-why `review.html` shows the vault's 1536px substrate — eight times the tile in
-each dimension — and offers the original file behind it.
+A face detector is not used. Intel's model card for `face-detection-adas-0001`
+reports average precision falling from 94.1% at head heights over 100px to **37.4%**
+over 10px. The tiles here are about 140px wide and a face inside one is a fraction
+of that. For the same reason nobody judges from the grid thumbnail: `review.html`
+shows the vault's 1536px copy and offers the original file behind it.
 
-It is also why nothing downstream of this folder gets to soften the result.
-Published work on the reversibility of anonymisation shows light blur and fine
-pixelation are partially recoverable by super-resolution, so the mosaic [#65]
-applies has to be coarse enough that a tile resolves to a handful of blocks. If
-the mosaic is weakened, this list stops being a defence.
+Nothing downstream of this folder gets to soften the result. Light blur and fine
+pixelation are partially recoverable by super-resolution, so the mosaic has to be
+coarse enough that a tile resolves to a handful of blocks.
 
 ## Why the roll can go stale, and how you find out
 
-`roll.json` is the grid's default view at one viewport, over one scroll range:
+`roll.json` is one day of the grid at one viewport, over one scroll range:
 
 | | | from |
 |---|---|---|
+| page | `/?day=2025-04-05`, from the 19th stack | `capture-frame.mjs` — `PAGE`, `START` |
 | viewport | 1440×900 | `record/projects/photos/project.toml` |
-| scroll | 0 → 1250 | `capture-frame.mjs` — `TRAVEL` |
-| band | document y ∈ [0, 2150] | scroll range plus one viewport |
+| scroll | 0 → 650 | `capture-frame.mjs` — `TRAVEL` |
+| band | document y ∈ [0, 1550] | scroll range plus one viewport |
 | stacking | **on** | the view the Panel is meant to show off |
 | the titlebar's room | `--header-top: 64px` | `capture-frame.mjs` — the Frame's strip plus the vault's own 14 |
 
-The **theme is deliberately not in that table**, and that is a measurement rather
-than an oversight. It repaints the ground behind the photographs and moves
-nothing: the same walk run under each theme returns the same 84 tiles at the same
-boxes and the same `roll_digest`. So a roll collected under either theme covers a
-clip captured under either, `collect-roll.mjs` has no theme flag and needs none,
-and the light clip is covered by the review signed against the dark one. What
-does have to be held is the *capture*, and that is the origin's job and
-`check-capture-origin`'s — see below.
+The theme is not in that table because it moves nothing: it repaints the ground
+behind the photographs, and the same walk under either theme returns the same roll.
 
-**The last two rows move together, and that is the only reason the margin was
-free.** Pushing the page down by the titlebar's 50px moves every tile down by
-50, so on an unchanged travel the last row leaves the band, the digest changes,
-and a review of 84 photographs is orphaned. The travel is 50 longer instead, so
-the band's far edge moves down by exactly as much and `top + 50 < travel + 50 +
-height` is the test that was already being applied — the same 84 photographs, in
-the same order, under the same `roll_digest`. Verified rather than reasoned:
-`e7e9362c…` before and after. `capture-frame.mjs` is where both halves live, and
-they cannot be moved apart without a re-review.
+**The last two rows move together.** The page is pushed down by the titlebar's 50px
+and the travel is 50 longer, so the band's far edge moves down by exactly as much and
+the clip passes over the same photographs. `capture-frame.mjs` holds both halves.
 
-The vault sorts newest-first, so importing a single photograph shifts the whole
-roll and the confirmed list silently stops covering the clip. Same if record's
-viewport or distance moves. Before recording:
+Importing photographs taken on that day, regrouping the stacks, or moving record's
+viewport or distance shifts the roll, and the confirmed list silently stops covering
+the clip. Before recording:
 
 ```bash
 node design/tools/collect-roll.mjs --check
@@ -269,9 +272,10 @@ The recording shows the grid **stacked** — frames verified to be the same
 photograph drawn as one tile, each carrying the count it stands for. That is the
 view the Panel exists to show off, and the roll is collected against it.
 
-It is not the default and there is no URL for it. The vault keeps the setting in
-**localStorage** under `photos.stack`, read once at mount, defaulting to
-`{on: false}` (photos `ui/src/lib/stack.js`). It has to be seeded into the
+There is no URL for it. The vault keeps the setting in
+**localStorage** under `photos.stack`, read once at mount (photos
+`ui/src/lib/stack.js`). It is on by default now, and is still seeded so that the
+clip does not depend on a default that has already changed once. It has to be seeded into the
 browser profile before the page's script runs; `collect-roll.mjs` does that with
 Playwright's `addInitScript` and then **checks the DOM that it worked**, refusing
 to write a roll if no tile drew a card.
@@ -293,17 +297,8 @@ passes `script-src 'self'` without the page's CSP being weakened to allow it.
 and deliberately seeds nothing itself: a check that seeded the setting would pass
 against an origin that had stopped doing so.
 
-The two are genuinely different rolls, not the same photographs regrouped:
-
-| | stacked | unstacked |
-|---|---|---|
-| photographs in the band | **84** | 73 |
-| tile | 153×216 | 162×216 |
-| drawn as a stack | 35 (42%) | — |
-
-So `stacking` is written into `roll.json` and `--check` compares it like
-geometry. `--stack off` collects the other view for comparison; it is not a
-toss-up between them.
+So `stacking` is written into `roll.json` and `--check` compares it like geometry.
+`--stack off` collects the other view for comparison.
 
 ### And it must be light, which is the same problem again
 
@@ -327,13 +322,6 @@ quiet in exactly the way the unstacked one is: an origin that stopped seeding th
 theme produces a clip that is sharp, correctly framed, correctly obscured, and
 the wrong colour — and the wrong colour is the thing nobody notices in a contact
 sheet of four-hundred-pixel tiles.
-
-**It does not touch the roll.** Measured, not assumed: the walk run under each
-theme returns the same 84 tiles at the same boxes and the same `roll_digest`, so
-the review signed against the dark grid covers the light clip unchanged. That is
-why there is no `theme` field in `roll.json` beside `stacking`, and why the two
-are not symmetrical — stacking changes what the camera passes over, and the theme
-changes only what it looks like.
 
 ### And it must be filmed with room for the Frame's titlebar
 

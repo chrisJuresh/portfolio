@@ -34,18 +34,14 @@
    the reader about connectivity, so it is interface, and slab.json's `strip`
    takes it off with the rest.
 
-   WHY THE MAP IS RE-THEMED IN FLIGHT AND NOT IN THE EATER CHECKOUT
-   ----------------------------------------------------------------
-   The Slab is a dark map and Eater draws a light one, so the modules its dev
-   server serves are rewritten on their way to the browser. Nothing in that
-   checkout is edited: it is another repository, the app is not dark, and a
-   local edit there would be either a diff nobody asked for or a stash somebody
-   loses.
-
-   The rewrites are declared in slab.json's `retheme` and the decisions are in
-   retheme.mjs, which is pure and has a test beside it. Each one says how many
-   times it must match, and a count that does not agree stops the run — which is
-   the same argument `strip` and `keep` make below, for the same reason.
+   WHY THE THEME AND THE HOUR ARE SET AND THEN CHECKED
+   ---------------------------------------------------
+   The Slab is Eater's own dark theme, asked for the way a phone asks for it. And
+   Eater draws each dot by whether the restaurant is open NOW, so the browser's
+   clock is pinned: a run at two in the morning would otherwise be a picture of a
+   city that is shut, and no two runs would agree. Both leave a file that looks
+   right when they fail, so both are asked about before anything is written. The
+   decisions are in audit.mjs, which is pure and has a test beside it.
 
    WHY THE INTERFACE IS STRIPPED AND THEN CHECKED
    ----------------------------------------------
@@ -69,7 +65,7 @@
    because a Slab of the wrong place is indistinguishable from one of the right
    place.
 
-   The restaurant markers stay. They are Eater's data drawn into the map rather
+   The restaurant dots stay. They are Eater's data drawn into the map rather
    than interface laid over it, and a transit map with no restaurants on it is
    not the Eater map.
 
@@ -99,7 +95,7 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { auditRetheme, planRetheme, rethemeHeld, rethemeReport, rewriteModule } from './retheme.mjs';
+import { auditDeclaration, auditHour, auditTheme, boundsOf } from './audit.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const REPO = resolve(HERE, '..', '..');
@@ -108,8 +104,8 @@ const SLAB = JSON.parse(readFileSync(join(HERE, 'slab.json'), 'utf8'));
 const USAGE = `
   node design/eater-slab/capture-slab.mjs [options]
 
-    --restaurant <name>    which restaurant the Slab is centred on
-                           (default: ${SLAB.restaurant})
+    --restaurant <name>    centre the Slab on this restaurant
+                           (default: ${SLAB.centre ? "slab.json's centre" : SLAB.restaurant})
     --centre <lat,lon>     an explicit centre, instead of the restaurant's own
     --zoom <number>        an explicit zoom (default: ${SLAB.zoom})
     --out <path>           where to write it (default: ${SLAB.output})
@@ -487,6 +483,23 @@ export async function toWebp(page, png, quality) {
   return Buffer.from(encoded, 'base64');
 }
 
+/** The still's mean lightness, 0..1, which is what tells a dark map from a light
+ *  one. Drawn down to a thumbnail first: the mean is the same and it is cheap. */
+export async function lightnessOf(page, png) {
+  return page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (one) => one.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const canvas = new OffscreenCanvas(64, 64);
+    const paint = canvas.getContext('2d');
+    if (!paint) throw new Error('no 2d context to read the still through');
+    paint.drawImage(bitmap, 0, 0, 64, 64);
+    const { data } = paint.getImageData(0, 0, 64, 64);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4) sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    return Number((sum / (data.length / 4) / 255).toFixed(3));
+  }, png.toString('base64'));
+}
+
 /** The stamp src/sections/eater-map/slab.ts carries, so a re-capture is visible
  *  through a deployment that caches /portfolio/img/. Eight hex digits, the same
  *  length and the same job as the recording's in the Projects Panel. */
@@ -494,7 +507,7 @@ export function stamp(bytes) {
   return createHash('sha256').update(bytes).digest('hex').slice(0, 8);
 }
 
-async function capture({ origin, asked, output, plan }) {
+async function capture({ origin, asked, output }) {
   let browser;
   try {
     browser = await chromium.launch();
@@ -512,40 +525,17 @@ async function capture({ origin, asked, output, plan }) {
       deviceScaleFactor: SLAB.viewport.deviceScaleFactor,
       isMobile: true,
       hasTouch: true,
+      colorScheme: SLAB.theme.is,
+      timezoneId: SLAB.clock.zone,
     });
+    // Only what the page is told the time is. Its timers still run, so the map
+    // loads, fades its labels in and settles as it always does.
+    await context.clock.setFixedTime(new Date(SLAB.clock.at));
     // See the header: this is what makes Eater reach for the bundled basemap
     // rather than an API key that only answers to chrisj.uk.
     await context.addInitScript(() => {
       Object.defineProperty(window.navigator, 'onLine', { get: () => false, configurable: true });
     });
-
-    // ---- the re-theme, on the way to the browser ---------------------------
-    // One route per module the plan claims, rather than one over everything:
-    // an empty plan then routes NOTHING, so the reversal in slab.json is a run
-    // in which Playwright never stands between vite and the page at all.
-    /** @type {import('./retheme.mjs').Served[]} */
-    const served = [];
-    /** @type {string[]} */
-    const unfetchable = [];
-    for (const pattern of new Set(plan.map((one) => one.module.source))) {
-      await context.route(new RegExp(pattern), async (route) => {
-        const url = route.request().url();
-        let response;
-        try {
-          response = await route.fetch();
-        } catch (error) {
-          // Recorded rather than thrown: this runs on Playwright's own thread,
-          // and a throw here is swallowed into a hung request. What it becomes
-          // downstream is the audit's "never served", which is the truth but
-          // not the cause, so the cause is carried out alongside it.
-          unfetchable.push(`could not fetch ${url} — ${String(error?.message ?? error).split('\n')[0]}`);
-          return route.abort();
-        }
-        const { source: rewritten, found } = rewriteModule(url, await response.text(), plan);
-        served.push({ url, found });
-        await route.fulfill({ response, body: rewritten });
-      });
-    }
 
     const page = await context.newPage();
     const thrown = [];
@@ -555,30 +545,30 @@ async function capture({ origin, asked, output, plan }) {
     await page.waitForLoadState('networkidle').catch(() => {});
     await page.waitForTimeout(SLAB.capture.settleMs);
 
-    // A module the re-theme could not fetch is ABORTED above, so the app then
-    // throws about a module it could not import — which is true, and is the
-    // symptom rather than the cause. Reported first for that reason.
-    if (unfetchable.length > 0) {
-      throw new Refusal(
-        `the re-theme could not read a module it had claimed, so Eater was served nothing for it:\n      ${unfetchable.join('\n      ')}`,
-      );
-    }
-
     if (thrown.length > 0) {
       throw new Refusal(`Eater threw while loading, so this would be a still of a broken app:\n      ${thrown.join('\n      ')}`);
     }
 
-    // ---- did the re-theme actually happen? ---------------------------------
-    // Before the interface, the camera and the stability, because every one of
-    // those would PASS: a rewrite that missed leaves a perfectly clean,
-    // perfectly aimed, perfectly still LIGHT map, and that is indistinguishable
-    // from the right one until somebody opens the file.
-    const missed = auditRetheme(plan, served);
-    if (missed.length > 0) {
-      throw new Refusal(
-        `the re-theme did not take, so this would be the un-re-themed Slab:\n      ${missed.join('\n      ')}\n` +
-          "\n      retheme in slab.json no longer matches Eater's source.",
-      );
+    // ---- is it the right hour? ---------------------------------------------
+    // Asked of Eater's own module rather than worked out here, so what counts as
+    // open is what the dots are drawn by.
+    const states = await page.evaluate(
+      async ({ south, north, west, east }) => {
+        const { openingStatus } = await import('/src/lib/opening.js');
+        const { restaurants } = await (await fetch('/data/restaurants.json')).json();
+        const counts = {};
+        for (const one of restaurants) {
+          if (one.lat < south || one.lat > north || one.lon < west || one.lon > east) continue;
+          const { state } = openingStatus(one, { now: Date.now() });
+          counts[state] = (counts[state] ?? 0) + 1;
+        }
+        return counts;
+      },
+      boundsOf(asked, SLAB.viewport),
+    );
+    const wrongHour = auditHour(SLAB.clock, states);
+    if (wrongHour.length > 0) {
+      throw new Refusal(`this would be a map of closed restaurants:\n      ${wrongHour.join('\n      ')}`);
     }
 
     // The stylesheet goes in AFTER the app has mounted. Svelte's dev server
@@ -613,6 +603,16 @@ async function capture({ origin, asked, output, plan }) {
     }
     if (!drew.canvas || drew.canvas.width === 0 || drew.canvas.height === 0) {
       throw new Refusal("MapLibre never put a canvas on the page, so there is no map to capture.");
+    }
+
+    // A kept selector that matches nothing is a declaration about an app that has
+    // moved, and what it named may have gone from the picture with it.
+    const absent = await page.evaluate(
+      (keep) => keep.filter((selector) => !document.querySelector(selector)),
+      SLAB.capture.keep,
+    );
+    if (absent.length > 0) {
+      throw new Refusal(`Eater no longer has ${absent.join(', ')} — capture.keep in slab.json is out of date.`);
     }
 
     // ---- is the interface gone? --------------------------------------------
@@ -675,6 +675,15 @@ async function capture({ origin, asked, output, plan }) {
       );
     }
 
+    // ---- is it the right theme? --------------------------------------------
+    // Last, because it is asked of the finished still as well as of the app.
+    const lightness = await lightnessOf(page, previous);
+    const named = await page.evaluate(() => document.documentElement.dataset.theme);
+    const wrongTheme = auditTheme(SLAB.theme, { named, lightness });
+    if (wrongTheme.length > 0) {
+      throw new Refusal(`this would not be the ${SLAB.theme.is} Slab:\n      ${wrongTheme.join('\n      ')}`);
+    }
+
     const box = await slab.boundingBox();
     if (!box) throw new Refusal(`${SLAB.capture.container} has no box on the page, so there is nothing to cut a Slab out of.`);
     const written = await toWebp(page, previous, SLAB.encode.quality);
@@ -684,7 +693,8 @@ async function capture({ origin, asked, output, plan }) {
       bytes: written.length,
       shot: previous.length,
       stamp: stamp(written),
-      retheme: served,
+      states,
+      lightness,
       width: Math.round(box.width * SLAB.viewport.deviceScaleFactor),
       height: Math.round(box.height * SLAB.viewport.deviceScaleFactor),
     };
@@ -753,20 +763,15 @@ async function main() {
   }
   const output = isAbsolute(wanted) ? wanted : join(REPO, wanted);
 
-  // Planned before the dev server is started, so a declaration that cannot be
-  // pasted into a module refuses in a second rather than three minutes in.
-  let plan;
-  try {
-    plan = planRetheme(SLAB.retheme);
-  } catch (error) {
-    return die(error.message);
-  }
+  // Read before the dev server is started, so a mistyped field refuses in a second.
+  const undeclared = auditDeclaration(SLAB);
+  if (undeclared.length > 0) return die('slab.json does not say what to capture.', undeclared);
 
   console.log(`slab: ${centredOn}`);
   console.log(`slab: ${asked.lat.toFixed(5)}, ${asked.lon.toFixed(5)} at zoom ${asked.zoom}`);
   console.log(`slab: ${SLAB.viewport.width}x${SLAB.viewport.height} at ${SLAB.viewport.deviceScaleFactor}x`);
   console.log(`slab: driving ${checkout}`);
-  for (const line of rethemeReport(plan, checkout)) console.log(line);
+  console.log(`slab: ${SLAB.theme.is} theme, at ${SLAB.clock.at}`);
 
   // die() exits the process, and an exit does not run a finally - so a refusal
   // is carried OUT of the block that owns the dev server rather than announced
@@ -776,7 +781,7 @@ async function main() {
   try {
     eater = await startEater(checkout, SLAB.eater.readyTimeoutMs);
     console.log(`slab: Eater on ${eater.origin}\n`);
-    const written = await capture({ origin: eater.origin, asked, output, plan });
+    const written = await capture({ origin: eater.origin, asked, output });
     console.log(`slab: ${output}`);
     // The size line is also an INSTRUCTION, and says so on the same line rather
     // than on one of its own underneath. `pixels` is the other number slab.ts
@@ -787,8 +792,10 @@ async function main() {
       `slab: ${written.width}x${written.height} px — that is SLAB.pixels in src/sections/eater-map/slab.ts — ` +
         `${(written.bytes / 1024).toFixed(0)} KB webp (from ${(written.shot / 1024).toFixed(0)} KB png)`,
     );
-    const held = rethemeHeld(written.retheme);
-    if (held) console.log(held);
+    console.log(
+      `slab: mean lightness ${written.lightness}; in view: ` +
+        Object.entries(written.states).map(([state, count]) => `${count} ${state}`).join(', '),
+    );
     // The last line is the one that has to be acted on, so it says what to do
     // with it rather than printing a digest and leaving the reader to work it
     // out. /portfolio/img/ is cached by the deployment, so a Slab whose stamp did

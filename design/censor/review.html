@@ -148,13 +148,15 @@ const censored = new Set();
 let at = 0;
 
 /* Tiles keep the clip's rows. `top` is the row key because it is the same for
-   every tile in a row and the roll is already sorted by it. */
+   every tile in a row and the roll is already sorted by it. The photographs behind
+   a cover follow, one row to a stack. */
+const rowOf = (tile) => tile.behind ?? tile.top;
 const buttons = [];
 let row = null;
 let rowTop = null;
 for (const [index, tile] of roll.tiles.entries()) {
-  if (tile.top !== rowTop) {
-    rowTop = tile.top;
+  if (rowOf(tile) !== rowTop) {
+    rowTop = rowOf(tile);
     row = document.createElement("div");
     row.className = "row";
     sheet.appendChild(row);
@@ -219,7 +221,7 @@ document.getElementById("reveal").addEventListener("click", async () => {
    the keyboard without the pointer ever choosing something by accident. */
 addEventListener("keydown", (event) => {
   if (event.target === who || event.metaKey || event.ctrlKey || event.altKey) return;
-  const perRow = roll.tiles.filter((t) => t.top === roll.tiles[at].top).length;
+  const perRow = roll.tiles.filter((t) => rowOf(t) === rowOf(roll.tiles[at])).length;
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -perRow, ArrowDown: perRow }[event.key];
   if (step !== undefined) {
     event.preventDefault();

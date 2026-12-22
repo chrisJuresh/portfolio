@@ -24,7 +24,7 @@ browser half has one smoke Check, `scripts/checks/checks/editor.mjs`.
 decision in a pure function and the syscall in a thin layer over it. `pnpm test`
 runs these alone and `pnpm check` runs them first. The ones under `design/`
 (`eater-cards/`, `eater-slab/`) exist because their failures are silent: a stale
-copy or a re-theme that missed still writes a file that opens.
+copy or a map in the wrong theme still writes a file that opens.
 
 A composition has no test. Its deliverable is a look, and the author judges it by
 looking at the running site.

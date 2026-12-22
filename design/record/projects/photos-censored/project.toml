@@ -14,7 +14,9 @@
 # clip of unobscured photographs; it is a different Project on purpose.
 
 # The capture origin, NOT the vault — design/censor/capture-origin.mjs.
-base_url = "http://127.0.0.1:8792/"
+# The day is capture-frame.mjs's PAGE, written out again because record reads this
+# file. The two have to be kept equal.
+base_url = "http://127.0.0.1:8792/?day=2025-04-05"
 ready_path = "/"
 
 # DELIBERATELY NO start_command. record starts a Project that is not answering

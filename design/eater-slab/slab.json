@@ -20,7 +20,7 @@
         "id": "dataset",
         "path": "static/data/restaurants.json",
         "is": "the Eater restaurant dataset",
-        "fix": "run `pnpm export:data` in that checkout"
+        "fix": "run `node scripts/fetch-data.mjs` and then `node scripts/dedupe.mjs --write` in that checkout"
       },
       {
         "id": "basemap-gb",
@@ -38,9 +38,9 @@
     "readyTimeoutMs": 180000
   },
 
-  "restaurant": "Bar Italia",
-  "centre": null,
-  "zoom": 15,
+  "restaurant": "Noble Rot Soho",
+  "centre": { "lat": 51.5118, "lon": -0.1275 },
+  "zoom": 13.85,
   "zoomRange": { "min": 4, "max": 18 },
 
   "viewport": {
@@ -51,11 +51,11 @@
 
   "capture": {
     "container": ".map",
-    "keep": [".map-canvas", ".marker-layer"],
+    "keep": [".map-canvas"],
     "strip": [
       ".app-shell > :not(.map) { display: none !important; }",
       ".app-shell ~ * { display: none !important; }",
-      ".map > :not(.map-canvas):not(.marker-layer) { display: none !important; }",
+      ".map > :not(.map-canvas) { display: none !important; }",
       ".maplibregl-control-container, .maplibregl-ctrl-container { display: none !important; }",
       ".map { background-image: none !important; }"
     ],
@@ -65,45 +65,12 @@
     "cameraTolerance": { "zoom": 0.01, "degrees": 0.0001 }
   },
 
-  "retheme": {
-    "note": "What makes the Slab a DARK map, applied to the modules Eater's dev server serves rather than to the Eater checkout. design/eater-slab/README.md, under \"The re-theme\", says how it works, why it lives here, and how to reverse it.",
+  "theme": { "is": "dark", "boundary": 0.4 },
 
-    "flavor": "dark",
-    "drop": ["pois", "address_label"],
-    "markerOpacity": null,
-
-    "rewrites": [
-      {
-        "id": "flavor",
-        "parameter": "flavor",
-        "is": "the basemap's colour table: buildFlavor() returns protomaps' own named flavour instead of Eater's light Refined table, and the rail, stations and markers drawn over it are left as Eater draws them",
-        "default": null,
-        "module": "/src/lib/map/style\\.js(?:$|\\?)",
-        "find": "function buildFlavor\\(\\) \\{",
-        "replace": "function buildFlavor() { return namedFlavor('{value}');",
-        "expect": 1
-      },
-      {
-        "id": "drop",
-        "parameter": "drop",
-        "is": "the seam every basemap layer passes through, where these ids are filtered out",
-        "default": [],
-        "module": "/src/lib/map/style\\.js(?:$|\\?)",
-        "find": "function composeTransit\\(baseLayers\\) \\{",
-        "replace": "function composeTransit(baseLayers) { baseLayers = baseLayers.filter((l) => !/(^|_)({value})$/.test(l.id));",
-        "expect": 1
-      },
-      {
-        "id": "markerOpacity",
-        "parameter": "markerOpacity",
-        "is": "the flat opacity the restaurant markers composite at; Eater's own is 0.8",
-        "default": null,
-        "module": "/src/lib/constants\\.js(?:$|\\?)",
-        "find": "MARKER_LAYER_OPACITY\\s*=\\s*0\\.8\\b",
-        "replace": "MARKER_LAYER_OPACITY = {value}",
-        "expect": 1
-      }
-    ]
+  "clock": {
+    "at": "2026-12-10T13:00:00+00:00",
+    "zone": "Europe/London",
+    "openShare": 0.5
   },
 
   "encode": { "quality": 0.9 },

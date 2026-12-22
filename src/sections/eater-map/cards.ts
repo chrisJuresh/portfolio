@@ -82,7 +82,7 @@ import search from './assets/cards/search.html?raw';
  *
  * AND WHY THERE IS A THIRD REFUSAL SINCE #194
  * -------------------------------------------
- * The search results dropdown is a SCROLL CONTAINER — 81 matching rows behind
+ * The search results dropdown is a SCROLL CONTAINER — every matching row behind
  * `overflow: auto`, which is what the app has and what the capture keeps. Left
  * alone that is a third input route, and the worst of the three: the app also
  * sets `overscroll-behavior: contain` on it, so a reader dragging the page with

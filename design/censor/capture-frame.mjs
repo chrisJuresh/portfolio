@@ -46,8 +46,8 @@
    list of photographs the camera passes over. Its band is `[0, travel +
    height]` and its identity — `roll_digest` — is the hashes it holds in the
    order the clip meets them, so a shifted page over an unchanged travel drops
-   the last row out of the band, changes the digest, and orphans a review of 84
-   photographs that a person made by looking at each one.
+   the last row out of the band, changes the digest, and orphans a review
+   of several hundred photographs made by looking at each one.
 
    Moving the travel by the SAME shift is what makes that a non-event. Every
    tile's top goes up by `BAR` and so does the band's far edge, so
@@ -69,6 +69,44 @@
  * `collect-roll.mjs --check`, which reports a roll that no longer matches.
  */
 export const CAPTURE = { width: 1440, height: 900 };
+
+/**
+ * The section of the vault the clip shows: one day, on the app's own URL for it.
+ *
+ * Chosen by looking. It is the day at Kew, and nearly every tile is a stack. A
+ * day also holds still. The top of the grid shifts whenever a photograph is
+ * imported, and a past day does not.
+ *
+ * record reads its address from design/record/projects/photos-censored/project.toml,
+ * so this is written out there as well and has to be kept equal.
+ */
+export const PAGE = '/?day=2025-04-05';
+
+/**
+ * Where in that day the clip starts, as the vault's own paging cursor.
+ *
+ * The first eighteen stacks are the walk in from the gate, and two thirds of them
+ * have people in, so the opening screen, which is also the poster, came out as a
+ * wall of mosaics. After them it is the glasshouse plants. This is the `next` the
+ * vault answers with after eighteen: the page still asks for its day, and the
+ * listing begins at the nineteenth stack. The count in the toolbar is the vault's
+ * and is still the whole day's.
+ */
+const START = { before: '2025-04-05T12:55:28', before_id: '982' };
+
+/**
+ * A request the page made, with the first page of the day's listing started there.
+ * Every other request comes back as it went in. Used by the origin and by
+ * collect-roll.mjs, so the roll and the clip begin at the same photograph.
+ */
+export function fromStart(url) {
+  const asked = new URL(url, 'http://vault');
+  const { searchParams } = asked;
+  if (asked.pathname !== '/api/photos') return url;
+  if (!searchParams.has('day') || searchParams.has('before')) return url;
+  for (const [key, value] of Object.entries(START)) searchParams.set(key, value);
+  return url.startsWith('/') ? asked.pathname + asked.search : asked.href;
+}
 
 /**
  * The titlebar's height in the page's own pixels — the whole of what this
@@ -111,14 +149,14 @@ export const BAR = Math.ceil(0.034583 * CAPTURE.width);
 const VAULT_HEADER_TOP = 14;
 
 /**
- * The travel roll.json was originally collected over, from
- * design/record/projects/photos-censored/actions/scroll-peek.overrides.toml as
- * it stood when the review was signed.
+ * The travel roll.json is collected over, before the titlebar's band is added.
  *
- * Frozen, and it has to be: it is half of the arithmetic that keeps the
- * digest. The file now says `TRAVEL`, and that file's own comment points here.
+ * It is half of the arithmetic that keeps the digest: move it and the clip passes
+ * over photographs nobody reviewed, so the roll has to be collected and reviewed
+ * again. design/record/projects/photos-censored/actions/scroll-peek.overrides.toml
+ * says `TRAVEL`, and its own comment points here.
  */
-const ROLL_TRAVEL = 1200;
+const ROLL_TRAVEL = 600;
 
 /** Where the vault's toolbar sits while it is being filmed. */
 export const HEADER_TOP = VAULT_HEADER_TOP + BAR;
@@ -126,7 +164,7 @@ export const HEADER_TOP = VAULT_HEADER_TOP + BAR;
 /**
  * How far the clip travels, and the number record is actually given.
  *
- * `ROLL_TRAVEL + BAR` rather than 1250 written out, so that the reason the two
+ * `ROLL_TRAVEL + BAR` rather than 650 written out, so that the reason the two
  * are what they are survives a change to either. The header above has why they
  * cannot be moved apart.
  */

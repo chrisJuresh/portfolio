@@ -32,7 +32,7 @@
    the whole reason the roll is what it is:
 
      viewport 1440x900   record/projects/photos/project.toml   [viewport]
-     scroll 0 -> 1250    design/censor/capture-frame.mjs       TRAVEL
+     scroll 0 -> 650     design/censor/capture-frame.mjs       TRAVEL
      document scroller   record/packages/core/src/page.ts      findScroller
 
    The viewport is copied rather than imported: this repo does not depend on
@@ -56,9 +56,9 @@
    --------------------------------------
    The clip shows the grid **stacked** — frames verified to be the same
    photograph drawn as one tile, which is the view the Panel is meant to show
-   off. That is not a default and not a URL parameter. The vault keeps it in
-   localStorage under `photos.stack`, read once at mount (photos
-   ui/src/lib/stack.js), and its default is `{on: false}`.
+   off. There is no URL parameter for it. The vault keeps it in localStorage
+   under `photos.stack`, read once at mount (photos ui/src/lib/stack.js). It is
+   on by default now, and seeded here so the roll does not rest on a default.
 
    So it has to be seeded into the browser profile BEFORE the page's script
    runs, which is what addInitScript below does. Any fresh browser that merely
@@ -66,8 +66,7 @@
    browser is set — the setting lives in a profile, not in the server.
 
    Stacked and unstacked are genuinely different rolls, not the same
-   photographs regrouped: 84 tiles against 73, at 153x216 against 162x216,
-   because the justified rows lay out over a different set of aspect ratios.
+   photographs regrouped: the rows lay out over a different set of tiles.
    A roll collected one way does not cover a clip captured the other, so
    `stacking` is written into roll.json and --check compares it like geometry.
 
@@ -94,7 +93,7 @@
    WHAT COUNTS AS "PASSED OVER"
    -----------------------------
    The band of the document the camera ever sees is [0, distance + height] —
-   scroll 0 puts the top 900px on screen, scroll 1250 puts [1250, 2150] on
+   scroll 0 puts the top 900px on screen, scroll 650 puts [650, 1550] on
    screen, and the legs between are continuous. Any tile whose box touches that
    band is in the roll, including one showing a single pixel at the far edge.
    That is deliberate: the reviewer's job is to look, and a sliver of a face is
@@ -116,12 +115,12 @@ import { chromium } from "playwright";
    and the two expressions that put it there and check it landed. One module
    rather than a constant here and another in capture-origin.mjs: the shift and
    the travel are two halves of one piece of arithmetic. */
-import { ADOPT, BAR, TOOLBAR_TOP, TRAVEL, clearance } from "../censor/capture-frame.mjs";
+import { ADOPT, BAR, PAGE, TOOLBAR_TOP, TRAVEL, clearance, fromStart } from "../censor/capture-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /* ---- record's settings, restated ---------------------------------------- */
-const GRID_URL = "http://127.0.0.1:8770/";
+const GRID_URL = `http://127.0.0.1:8770${PAGE}`;
 const VIEWPORT = { width: 1440, height: 900 };
 const DISTANCE = TRAVEL;
 
@@ -129,7 +128,7 @@ const DISTANCE = TRAVEL;
    "whichever assignment the server is pointed at", which is what the grid opens
    at when the reader has never moved them. */
 const STACK_KEY = "photos.stack";
-const STACK_ON = JSON.stringify({ on: true, strictness: null, linkage: null });
+const STACK_ON = JSON.stringify({ on: true, look: "deck", level: null });
 
 /* How far apart the stops are. Only has to be fine enough that the sheet mounts
    every tile in the band on the way past — the band test itself is exact — so
@@ -209,7 +208,17 @@ const FIND_SCROLLER = `
 
 /* Every mounted tile, in document coordinates. `data-index` is the sheet's own
    position in the current sort and is rebound on recycling, so it is read at the
-   same moment as the box. The hash is taken from the thumbnail URL because the
+   same moment as the box.
+
+   THE PHOTOGRAPHS BEHIND A COVER ARE IN THE ROLL TOO. A stack is drawn as a deck,
+   and each print behind the cover shows a strip of a real photograph. Each one is
+   an entry of its own carrying `behind`, the cover it stands behind, so it is
+   reviewed, baked and served exactly as a cover is. The address is read from
+   `data-src`, which is set when the deck is laid out, and not from `src`, which
+   waits until the sheet has slowed down.
+
+   A day is a second sheet over the main grid's, which stays mounted and hidden,
+   so only tiles that are being drawn count. The hash is taken from the thumbnail URL because the
    vault addresses thumbnails by content — which is what makes a tile targetable
    by a selector at all, and targetable across a re-sort. */
 const COLLECT = `
@@ -217,8 +226,15 @@ const COLLECT = `
     const scroller = window.__recordScroller;
     const top = scroller.scrollTop;
     const found = [];
+    const boxed = (box) => ({
+      top: Math.round(box.top + top),
+      left: Math.round(box.left),
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+    });
     for (const tile of document.querySelectorAll(".tile")) {
-      const img = tile.querySelector("img");
+      if (!tile.checkVisibility()) continue;
+      const img = tile.querySelector(".tile-photo img");
       const src = img && img.getAttribute("src");
       const match = src && src.match(/([0-9a-f]{64})\\.webp$/);
       if (!match) continue;
@@ -232,14 +248,17 @@ const COLLECT = `
          row. (No backticks in here — this whole expression is a template
          literal, and one would end it.) */
       const box = (tile.querySelector(".tile-photo") ?? tile).getBoundingClientRect();
-      found.push({
-        sha: match[1],
-        index: Number(tile.dataset.index),
-        top: Math.round(box.top + top),
-        left: Math.round(box.left),
-        width: Math.round(box.width),
-        height: Math.round(box.height),
-      });
+      found.push({ sha: match[1], index: Number(tile.dataset.index), ...boxed(box) });
+      for (const print of tile.querySelectorAll(".print:not([hidden])")) {
+        const behind = (print.dataset.src || "").match(/([0-9a-f]{64})\\.webp$/);
+        if (!behind) throw new Error("a print behind a cover names no photograph");
+        found.push({
+          sha: behind[1],
+          index: Number(tile.dataset.index),
+          behind: match[1],
+          ...boxed(print.getBoundingClientRect()),
+        });
+      }
     }
     return found;
   })()
@@ -264,6 +283,10 @@ async function collect() {
      sees, and the camera always sees it through the Frame. */
   await context.addInitScript(ADOPT);
   const page = await context.newPage();
+  await page.route(
+    (address) => address.pathname === "/api/photos",
+    (route) => route.continue({ url: fromStart(route.request().url()) }),
+  );
   try {
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".tile", { timeout: 30_000 });
@@ -303,7 +326,14 @@ async function collect() {
 
     const inBand = [...seen.values()]
       .filter((t) => t.top < band && t.top + t.height > 0)
-      .sort((a, b) => a.top - b.top || a.left - b.left);
+      /* Covers first, in the clip's rows, then the prints in their covers' order. */
+      .sort(
+        (a, b) =>
+          Number("behind" in a) - Number("behind" in b) ||
+          ("behind" in a ? a.index - b.index : 0) ||
+          a.top - b.top ||
+          a.left - b.left,
+      );
 
     /* Whether stacking actually engaged, asked of the DOM rather than assumed
        from having set the key — the same instinct render.mjs applies to fonts.
@@ -311,7 +341,7 @@ async function collect() {
        saying it is stacked. Without this a renamed key upstream would seed
        nothing, collect a perfectly good unstacked roll, and say nothing. */
     const decks = await page.evaluate(
-      `document.querySelectorAll(".tile .card:not([hidden])").length`,
+      `[...document.querySelectorAll(".tile .print:not([hidden])")].filter((print) => print.checkVisibility()).length`,
     );
 
     /* And whether the band actually landed, asked the same way and for the same
@@ -388,7 +418,7 @@ if (checking) {
      reproduces the digest is a run over the same photographs however much the
      geometry moved — which is exactly what happens when the page is pushed down
      and the travel is pushed down with it. Saying "re-review" there would send
-     somebody to look at 84 photographs they have already signed for, and the
+     somebody to look at every photograph they have already signed for, and the
      review surface would refuse them anyway. Still exit 1 either way: the roll
      on disk describes a page the camera no longer sees, and the boxes in it are
      what review.html lays out. */
@@ -462,7 +492,8 @@ await writeFile(
 );
 
 console.log(
-  `${tiles.length} photographs in the band [0, ${band}] ` +
+  `${tiles.length} photographs in the band [0, ${band}], ` +
+    `${tiles.filter((tile) => "behind" in tile).length} of them behind a cover ` +
     `(${mounted} tiles mounted in all, grid ${stacking ? "stacked" : "unstacked"}, ` +
     `toolbar ${toolbar}px down, clear of the Frame's ${BAR}px titlebar)`,
 );

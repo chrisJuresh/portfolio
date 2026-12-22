@@ -69,6 +69,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
@@ -107,6 +108,11 @@ MAX_BLOCKS = 8
 # browser at the capture origin.
 RENDITIONS = ("t", "d")
 
+# How many tiles are baked at once. The time is all in the lossless encode, which
+# Pillow runs outside the interpreter lock, so threads are enough. Half the
+# processors, because the vault answering these requests is on the same machine.
+WORKERS = max(1, (os.cpu_count() or 2) // 2)
+
 
 def fetch(vault: str, rendition: str, sha: str) -> bytes | None:
     """The vault's own bytes for one rendition, or None where it has none."""
@@ -138,6 +144,31 @@ def mosaic(original: bytes, blocks: int) -> tuple[bytes, tuple[int, int], tuple[
     buffer = io.BytesIO()
     back.save(buffer, "WEBP", lossless=True, quality=100, method=6)
     return buffer.getvalue(), (width, height), (across, down)
+
+
+def bake(vault: str, sha: str, blocks: int) -> dict[str, dict]:
+    """Every rendition of one photograph, obscured and written to disk. Returns
+    what the manifest says about them."""
+    entry: dict[str, dict] = {}
+    for rendition in RENDITIONS:
+        original = fetch(vault, rendition, sha)
+        if original is None:
+            continue
+        obscured, size, grid = mosaic(original, blocks)
+        directory = os.path.join(OUT, rendition)
+        os.makedirs(directory, exist_ok=True)
+        with open(os.path.join(directory, f"{sha}.webp"), "wb") as handle:
+            handle.write(obscured)
+        entry[rendition] = {
+            "width": size[0],
+            "height": size[1],
+            "blocks": list(grid),
+            "digest": hashlib.sha256(obscured).hexdigest(),
+            "bytes": len(obscured),
+        }
+    if not entry:
+        raise SystemExit(f"the vault has no rendition of {sha[:8]} at all — is it the right vault?")
+    return entry
 
 
 def confirmed_list() -> tuple[dict, list[dict]]:
@@ -196,32 +227,15 @@ def main() -> int:
     os.makedirs(OUT, exist_ok=True)
     baked: dict[str, dict] = {}
 
-    for tile in tiles:
-        sha = tile["sha"]
-        entry: dict[str, dict] = {}
-        for rendition in RENDITIONS:
-            original = fetch(options.vault, rendition, sha)
-            if original is None:
-                continue
-            obscured, size, grid = mosaic(original, options.blocks)
-            directory = os.path.join(OUT, rendition)
-            os.makedirs(directory, exist_ok=True)
-            with open(os.path.join(directory, f"{sha}.webp"), "wb") as handle:
-                handle.write(obscured)
-            entry[rendition] = {
-                "width": size[0],
-                "height": size[1],
-                "blocks": list(grid),
-                "digest": hashlib.sha256(obscured).hexdigest(),
-                "bytes": len(obscured),
-            }
-        if not entry:
-            raise SystemExit(f"the vault has no rendition of {sha[:8]} at all — is it the right vault?")
-        baked[sha] = entry
-        thumb = entry.get("t") or next(iter(entry.values()))
-        print(f"  {sha[:8]}  {thumb['width']}x{thumb['height']}  "
-              f"-> {thumb['blocks'][0]}x{thumb['blocks'][1]} blocks  "
-              f"{', '.join(sorted(entry))}")
+    with ThreadPoolExecutor(WORKERS) as pool:
+        entries = pool.map(lambda tile: bake(options.vault, tile["sha"], options.blocks), tiles)
+        for tile, entry in zip(tiles, entries):
+            sha = tile["sha"]
+            baked[sha] = entry
+            thumb = entry.get("t") or next(iter(entry.values()))
+            print(f"  {sha[:8]}  {thumb['width']}x{thumb['height']}  "
+                  f"-> {thumb['blocks'][0]}x{thumb['blocks'][1]} blocks  "
+                  f"{', '.join(sorted(entry))}")
 
     with open(MANIFEST, "w", encoding="utf-8") as handle:
         json.dump(

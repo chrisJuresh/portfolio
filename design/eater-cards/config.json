@@ -1,7 +1,8 @@
 {
-  "restaurant": "Bar Italia",
-  "query": null,
+  "restaurant": "Noble Rot Soho",
+  "query": "Noble Rot",
   "offline": "ready",
+  "clock": { "at": "2026-12-10T13:00:00+00:00", "zone": "Europe/London" },
   "viewport": { "width": 390, "height": 844 },
   "eater": {
     "repo": "chrisJuresh/eater-map-site",
@@ -14,7 +15,7 @@
   "results": {
     "note": "The fourth surface: the app's own search results dropdown, which /export does not declare, so it is taken off the RUNNING APP with the app's own collector instead. README.md, under \"The fourth surface\", says how and why. Delete this block and the run takes three cards off /export alone.",
 
-    "query": "Bar",
+    "query": "Noble Rot",
     "rows": 2,
 
     "shell": ".results-shell",

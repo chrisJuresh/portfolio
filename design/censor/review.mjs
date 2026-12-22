@@ -29,9 +29,9 @@
      /api/reveal     opens the original file in Explorer. The escape hatch for a
                      photograph 1536px cannot settle. Needs the vault's numeric
                      id, which the roll does not carry, so the sha is resolved
-                     through one page of /api/photos at startup — the roll is
-                     the newest tiles in the vault's default sort, so they are
-                     all inside the first page and one fetch resolves the lot.
+                     through one page of /api/photos at startup, asked for the
+                     clip's own day, stacked, so covers and the photographs
+                     behind them all arrive in it.
 
    The vault refuses any request whose Host header it does not recognise, so
    these are forwarded to 127.0.0.1 rather than rewritten onto this origin.
@@ -42,6 +42,8 @@ import { createReadStream } from "node:fs";
 import { readFile, writeFile, stat } from "node:fs/promises";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { PAGE } from "./capture-frame.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -76,9 +78,11 @@ const MIME = {
 const ids = new Map();
 async function resolveIds() {
   try {
-    const response = await fetch(`${vault}/api/photos?limit=500`);
+    const response = await fetch(`${vault}/api/photos${PAGE.slice(1)}&stack=on&limit=500`);
     const page = await response.json();
-    for (const photo of page.photos ?? []) ids.set(photo.s, photo.id);
+    for (const cover of page.photos ?? []) {
+      for (const photo of cover.m ?? [cover]) ids.set(photo.s, photo.id);
+    }
   } catch (error) {
     console.warn(`warning: could not resolve photo ids for reveal — ${error.message}`);
   }
@@ -211,8 +215,8 @@ async function confirm(req, res) {
       {
         note:
           "The confirmed censored tile list. Every tile with censor:true is obscured in " +
-          "the page before capture. Assembled by review.mjs from a human pass over " +
-          "roll.json; see README.md.",
+          "the page before capture. Assembled by review.mjs from a pass over roll.json; " +
+          "confirmed_by says whose. See README.md.",
         roll_digest: roll.roll_digest,
         viewport: roll.viewport,
         distance: roll.distance,

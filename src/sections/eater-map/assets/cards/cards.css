@@ -1,11 +1,11 @@
 /* GENERATED — do not edit.
-   chrisJuresh/eater-map-site @ 87eab9a4d07345c07210a272cf65d3f5bb7d6d26
-   Draw restaurant dots at 80% and trainlines at 70%
+   chrisJuresh/eater-map-site @ 8ec4d91723f39ff4e208ab69563574f2db7f3251
+   Give places that close before you could eat a clock (#58)
    node design/eater-cards/vendor.mjs --write */
 
 .eater-cards {
   color: rgb(0, 0, 0);
-  color-scheme: light;
+  color-scheme: light only;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Inter, "Segoe UI", system-ui, sans-serif;
   font-size: 16px;
   font-style: normal;
@@ -26,8 +26,17 @@
   --separator-strong: rgba(60, 60, 67, 0.29);
   --fill-secondary: rgba(120, 120, 128, 0.16);
   --blue: #007aff;
+  --blue-fill: #007aff;
   --blue-tint: rgba(0, 122, 255, 0.14);
   --green: #34c759;
+  --green-text: #1f8a3b;
+  --grabber: rgba(60, 60, 67, 0.22);
+  --scroll-thumb: rgba(60, 60, 67, 0.35);
+  --close-disc: rgba(118, 118, 128, 0.24);
+  --close-disc-hover: rgba(118, 118, 128, 0.38);
+  --swatch-ring: rgba(0, 0, 0, 0.12);
+  --panel-solid: #fefefe;
+  --panel-clear: rgba(254, 254, 254, 0);
   --glass: rgba(255, 255, 255, 0.7);
   --glass-sheet: rgba(255, 255, 255, 0.93);
   --glass-sheet-float: rgba(255, 255, 255, 0.6);
@@ -154,7 +163,7 @@
   width: 12px;
   height: 4px;
   border-radius: var(--r-full);
-  box-shadow: rgba(0, 0, 0, 0.12) 0px 0px 0px 0.5px;
+  box-shadow: 0 0 0 0.5px var(--swatch-ring);
 }
 .eater-cards .details-panel.svelte-1ccclju {
   position: relative;
@@ -181,13 +190,13 @@
   padding: 0px;
   border: 0px;
   border-radius: var(--r-full);
-  color: rgba(118, 118, 128, 0.24);
+  color: var(--close-disc);
   background: transparent;
   cursor: pointer;
   line-height: 0;
 }
 .eater-cards .close-button.svelte-1ccclju:hover {
-  color: rgba(118, 118, 128, 0.38);
+  color: var(--close-disc-hover);
 }
 .eater-cards .eyebrow.svelte-1ccclju {
   margin: 0px 44px 6px 0px;
@@ -218,6 +227,34 @@
   color: var(--label-secondary);
   font-size: 15px;
   font-weight: 400;
+}
+.eater-cards .status.svelte-1ccclju {
+  margin: -4px 0px 8px;
+  font-size: 15px;
+}
+.eater-cards .status.svelte-1ccclju button:where(.svelte-1ccclju) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0px 6px;
+  margin: 0px;
+  padding: 3px 0px;
+  border: 0px;
+  color: var(--label-secondary);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.eater-cards .status.svelte-1ccclju button:where(.svelte-1ccclju):disabled {
+  cursor: default;
+}
+.eater-cards .status.svelte-1ccclju strong:where(.svelte-1ccclju) {
+  font-weight: 600;
+  color: var(--green-text);
+}
+.eater-cards .status.svelte-1ccclju .caret:where(.svelte-1ccclju) {
+  transition: transform 160ms;
 }
 .eater-cards .address.svelte-1ccclju {
   margin: 0px 0px 16px;
@@ -288,20 +325,22 @@
   position: sticky;
   bottom: -28px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 2px;
   margin: 18px -22px -28px;
   padding: 14px 22px max(18px, 0px);
-  background: linear-gradient(rgba(254, 254, 254, 0), rgb(254, 254, 254) 26%);
+  background: linear-gradient(180deg, var(--panel-clear), var(--panel-solid) 26%);
 }
 .eater-cards .actions.svelte-1ccclju a:where(.svelte-1ccclju),
 .eater-cards .actions.svelte-1ccclju .share-action:where(.svelte-1ccclju),
 .eater-cards .actions.svelte-1ccclju .picker-toggle:where(.svelte-1ccclju) {
   display: grid;
   justify-items: center;
-  align-content: start;
+  place-content: start center;
   gap: 5px;
-  width: 76px;
+  flex: 1 1 0px;
+  min-width: 62px;
+  max-width: 82px;
+  white-space: nowrap;
   padding: 0px;
   border: 0px;
   background: transparent;
@@ -325,7 +364,7 @@
 }
 .eater-cards .actions.svelte-1ccclju .primary:where(.svelte-1ccclju) .action-icon:where(.svelte-1ccclju) {
   color: rgb(255, 255, 255);
-  background: var(--blue);
+  background: var(--blue-fill);
 }
 .eater-cards .action-label.svelte-1ccclju {
   display: flex;
@@ -380,7 +419,7 @@
   height: 5px;
   margin: 0px 0px 8px;
   border-radius: var(--r-full);
-  background: rgba(60, 60, 67, 0.22);
+  background: var(--grabber);
 }
 .eater-cards .close-button.svelte-1ccclju {
   top: 12px;
@@ -448,7 +487,7 @@
   right: 0px;
   min-height: 18%;
   border-radius: var(--r-full);
-  background: rgba(60, 60, 67, 0.35);
+  background: var(--scroll-thumb);
 }
 .eater-cards .details-panel.svelte-1ccclju .facts:where(.svelte-1ccclju) {
   order: 8;
@@ -464,9 +503,8 @@
   order: 6;
   flex: 0 0 auto;
   display: flex;
-  flex-wrap: nowrap;
   overflow-x: auto;
-  gap: 8px;
+  gap: 2px;
   margin: 4px 0px 10px;
   padding: 0px 2px 2px;
   background: transparent;
@@ -479,10 +517,9 @@
 .eater-cards .actions.svelte-1ccclju a:where(.svelte-1ccclju),
 .eater-cards .actions.svelte-1ccclju .share-action:where(.svelte-1ccclju),
 .eater-cards .actions.svelte-1ccclju .picker-toggle:where(.svelte-1ccclju) {
-  flex: 0 0 auto;
-  width: 64px;
+  min-width: 54px;
+  max-width: 70px;
   font-size: 11px;
-  white-space: nowrap;
 }
 .eater-cards .action-icon.svelte-1ccclju {
   width: 44px;
@@ -627,9 +664,9 @@
   --eater-card-search-width: 366px;
   --eater-card-search-height: 48px;
   --eater-card-lines-width: 260px;
-  --eater-card-lines-height: 176px;
+  --eater-card-lines-height: 132px;
   --eater-card-details-width: 390px;
-  --eater-card-details-height: 366px;
+  --eater-card-details-height: 377px;
 }
 .eater-cards [data-eater-card='search'] {
   position: relative !important;

@@ -2,13 +2,13 @@
   "generator": "design/eater-cards/vendor.mjs",
   "eater": {
     "repo": "chrisJuresh/eater-map-site",
-    "commit": "87eab9a4d07345c07210a272cf65d3f5bb7d6d26",
-    "subject": "Draw restaurant dots at 80% and trainlines at 70%"
+    "commit": "8ec4d91723f39ff4e208ab69563574f2db7f3251",
+    "subject": "Give places that close before you could eat a clock (#58)"
   },
   "restaurant": {
-    "id": "ZXQyOm1hcDo1NzgyMTI:025",
-    "name": "Bar Italia",
-    "address": "22 Frith St, Soho, London W1D 4RF, UK"
+    "id": "ZXQzMTptYXA6MjU4NTA:005",
+    "name": "Noble Rot Soho",
+    "address": "2 Greek St, London W1D 4NB, UK"
   },
   "viewport": {
     "width": 390,
@@ -26,13 +26,13 @@
       "name": "lines",
       "file": "lines.html",
       "width": 260,
-      "height": 176
+      "height": 132
     },
     {
       "name": "details",
       "file": "details.html",
       "width": 390,
-      "height": 366
+      "height": 377
     },
     {
       "name": "results",
