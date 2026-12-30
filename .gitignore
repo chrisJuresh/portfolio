@@ -51,6 +51,10 @@ scripts/checks/lib/denylist.local.txt
 # it any more, so the day it is gone everywhere it is gone for good.
 design/tools/.capture-contract/
 
+# pixelated copies of photographs with people in them, from the way the photo vault's
+# clip used to be made. Nothing makes them any more, and a checkout may still hold some.
+design/censor/mosaic/
+
 # stills the Frame's material is judged over, captured by
 # design/frame-glass/shoot.mjs, and NOT committed: what ships is the clip in portfolio/video/, and
 # a still of a real library kept in the tree to make a colour choice checkable is
