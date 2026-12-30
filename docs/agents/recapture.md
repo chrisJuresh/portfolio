@@ -51,3 +51,33 @@ looks through, the size of the first download, the rule for which stations are l
 
 Why each script works as it does: `design/eater-slab/README.md` and
 `design/eater-cards/README.md`.
+
+## Photos app
+
+```bash
+node design/censor/recapture.mjs <a scratch folder outside the repo>
+```
+
+About a minute. It needs the vault answering on `127.0.0.1:8770`, and `ffmpeg`. It films the
+vault's grid sorted by Best photos, once in a desktop window and once in the phone layout that
+readers on a phone get, puts the clips and posters in `portfolio/video/`, and changes `VERSION`
+in `clip.ts`.
+
+**Look at** `desktop-clip.png` and `phone-clip.png` in that folder, then run
+`pnpm check -- --only projects-panel`.
+
+**When it refuses**, the message or the selector it waited for names what moved:
+
+| what moved | where it is fixed |
+| --- | --- |
+| the vault's sort button or menu | `openVault` in `vault-page.mjs` |
+| its toolbar or title | `film` in `recapture.mjs`, and `top` in `capture-frame.mjs` |
+| pictures served from a new address, so tiles stay empty | `RENDITION` in `vault-page.mjs` |
+
+**Then the words.** Read `src/sections/projects-panel/content.ts` against the app.
+
+**Decided already**
+
+- Nobody the author knows is in it, by the vault's own filters. Do not review the photographs
+  for people. One the author does not want goes in `LEFT_OUT` in `vault-page.mjs`.
+- The Record Engine is not used. The script takes its own frames.

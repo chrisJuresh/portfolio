@@ -20,9 +20,8 @@ const schema = z.object({
   copy: z.array(z.string().min(1)).min(1),
   /**
    * The Frame's address field. Content and not a Token, because it is a fact
-   * about the project rather than a length: the photos site binds to loopback
-   * and is never deployed, so the only address that is not an invention is the
-   * one the recording was actually served from. The render's own field is empty —
+   * about the project rather than a length: it is the address the vault has on
+   * the machine the recording was made on. The render's own field is empty —
    * it was captured with no chrome — so there was nothing here to measure and
    * this is authored.
    */
@@ -47,9 +46,9 @@ export const content = defineContent(schema, {
   copy: [
     'My photos were spread across years of old computer and phone backups. Those held ' +
       'about 1.4 million files, and most of them were duplicates or weren’t photos at ' +
-      'all. I built a tool that found the real ones, kept one copy of each and put them ' +
-      'all on one page. I tend to take the same picture four or five times, so it piles ' +
-      'the repeats into a stack and shows me just one.',
+      'all. I built an app that found the real ones, kept one copy of each and put them ' +
+      'all on one page, which I can open on my phone too. I tend to take the same picture ' +
+      'four or five times, so it piles the repeats into a stack with the best one on top.',
   ],
   points: [
     {
@@ -58,11 +57,11 @@ export const content = defineContent(schema, {
     },
     {
       title: 'Comparing pictures',
-      figure: 'A change of light or a small move of the camera still matches',
+      figure: 'The camera can move and it still matches. A vision model settles the close calls',
     },
     {
-      title: 'Tuned by hand',
-      figure: 'I sorted 153 groups of photos to set and test how strict it is',
+      title: 'Best photos first',
+      figure: 'It learned which ones I like from what I’ve put on Instagram',
     },
     {
       title: 'Deleting safely',

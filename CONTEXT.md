@@ -218,6 +218,6 @@ framerate, a starting state, and segments — and encodes the result as a clip.
 _Avoid_: the recorder, the video tool
 
 **Roll**:
-Every photograph a recording's camera passes over, collected mechanically. Its
-companion is the signed list of which are obscured before capture.
+Every photograph a recording's camera passes over. The vault's own filters choose
+it, and leave out anybody the author knows.
 _Avoid_: the photo list, the manifest

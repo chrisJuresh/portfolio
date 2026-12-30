@@ -23,8 +23,7 @@ design/
                      outlines it turns into. morph/README.md
   eater-slab/        captures the Eater Map's Slab from a sibling Eater checkout
   eater-cards/       vendors the Eater Map's Cards from the Eater app
-  censor/            obscures the photographs in the Projects Panel's recording
-  record/            the Record Engine Project that recording is made with
+  censor/            films the photo vault for the Projects Panel
   og/                builds projects/og.jpg
   frame-glass/       the studio the Frame's Lens was chosen in
   legacy/            three of the tuners the Editor replaced. legacy/README.md
@@ -33,9 +32,8 @@ design/
   reference/         pictures compositions were measured off. Ignored: they show
                      real people
   tools/             render-variants.mjs (`pnpm variants`), render-stages.mjs
-                     (`pnpm stages`), the recording's roll and origin checks,
-                     recapture-eater.mjs (docs/agents/recapture.md), and
-                     render.mjs, which made shots/
+                     (`pnpm stages`), recapture-eater.mjs
+                     (docs/agents/recapture.md), and render.mjs, which made shots/
 ```
 
 `pnpm variants` writes `sheets/` and `pnpm stages` writes `stages/`. Both are

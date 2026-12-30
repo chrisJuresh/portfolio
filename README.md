@@ -94,7 +94,7 @@ than described. It is one document, served statically from Vercel.
 ├── portfolio/          # served verbatim, not built
 │   ├── img/            # web-optimised photographs
 │   │   └── tex/        # the baked textures — see its README
-│   └── video/          # the Projects Panel's recording — see design/censor/README.md
+│   └── video/          # the Projects Panel's recordings — see docs/agents/recapture.md
 ├── projects/           # no page here any more — /projects 308s to /portfolio#projects
 │   └── og.jpg          # the retired page's social card — generated, see design/og/
 ├── fonts/              # the self-hosted faces — see its README
@@ -373,11 +373,9 @@ The Projects Panel's recording is the one thing under an immutable rule that
 does **not** get a new filename, and it is a deliberate exception rather than an
 oversight: it is named by the page in two places and referred to by a third
 repository's documentation, so it carries a content stamp in its query string
-instead — `video/photos-grid.webm?v=<stamp>`, written by hand because the URL is
-assembled in script where the build cannot fingerprint it. A re-cut clip changes
-the stamp. It is
-written down in `design/censor/README.md` beside the command that produces the
-clip, because that is where somebody about to make the mistake will be standing.
+instead — `video/photos-grid.webm?v=<stamp>`, because the URL is assembled in script
+where the build cannot fingerprint it. The command that films the clip changes the
+stamp ([`docs/agents/recapture.md`](docs/agents/recapture.md)).
 
 `.vercelignore` keeps `design/` out, so the lab and its
 renders never reach the deployment.

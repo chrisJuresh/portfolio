@@ -317,7 +317,7 @@ recording beside the words shows its own photo and stack counts, so a count in t
 copy has to agree with the picture.
 
 The points are read in order, which is why the markup is an `<ol>`: what was tried
-first, what replaced it, how it was set, and how the deleting was kept safe. The
+first, what replaced it, how the grid is sorted, and how the deleting was kept safe. The
 markers are off. In the band a title is one line and an explanation one or two.
 
 The subheading is two authored lines, not one string left to wrap. The second is
@@ -536,10 +536,7 @@ Decisions that differ from the render:
   fill and show nothing. The box takes `border-radius: inherit` and
   `corner-shape: inherit`.
 
-The clip's white margin is `record`'s to remove, by trimming the encoded frame,
-which shows strictly less than the censored list was signed against. Do not zero
-`--page-inset` at the capture: that reflows the grid and means reviewing the
-photographs again.
+The clip's white margin is recapture.mjs's to remove, by trimming the encoded frame.
 
 **The chrome is inert, and it is said twice**: `pointer-events: none` on the row,
 and no button, link or `tabindex` in it. The photos site binds to loopback, so
@@ -844,7 +841,15 @@ Frame's foot lands somewhere different at every width.
 
 ### The recording, and the two elements showing it
 
-`design/censor/README.md` is the authority on how the clip is made and reviewed.
+`docs/agents/recapture.md` is how the clips are made. There are two: `photos-grid` in a
+browser window, and `photos-phone`, which is the vault's own phone layout.
+
+**At 640px and below the Frame is a phone** and plays the phone's clip. The query is
+written twice, in `clip.ts` (`NARROW`) and in the component's sheet, and has to stay
+equal. Only the clip for the window is fetched, and turning a phone past 640 swaps it.
+The wide poster is in the markup and is fetched on a phone too, because an element has
+room for one. The phone's screen is the recording's exact shape, so nothing is cropped,
+and the page is filmed with room above its title for the camera drawn there.
 
 **The elements ship with a poster and no source.** `clip.ts` names the files, and
 only if the reader has not asked for reduced motion, so that reader fetches nothing.
@@ -853,10 +858,8 @@ Each `<source>` carries the media query too, as a second refusal. `muted` is wha
 lets `autoplay` run.
 
 **It is `cover` from the top edge.** The recording is 1440x900 and the content box
-is not that shape, so something is cropped. The recording's size cannot move without
-the camera passing over photographs nobody reviewed. All of the crop has to come off
-the bottom, because that only removes what the clip shows; re-centring it shows rows
-nobody reviewed.
+is not that shape, so something is cropped. All of the crop comes off the bottom, which
+keeps the vault's toolbar where a window's content starts.
 
 **The titlebar covers the clip's first 49.8 rows** at every window: 0.034583 × 1440,
 because the clip is scaled to the Frame's width and the strip is a share of the same
@@ -874,9 +877,9 @@ fetch a cache hit. The marble is a still until the clip starts. It is a second
 element and not a canvas fed from the first, because a canvas needs a script running
 every frame.
 
-**The recording's URLs carry a hand-kept `?v=`.** They are assembled in script,
-where the build cannot fingerprint them, and the deployment caches them as
-immutable. Change it whenever the clip is re-cut.
+**The recordings' URLs carry a `?v=`.** They are assembled in script, where the build
+cannot fingerprint them, and the deployment caches them as immutable.
+`design/censor/recapture.mjs` changes it when it films.
 
 ### Which stone
 

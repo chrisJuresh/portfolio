@@ -273,9 +273,9 @@
      it, so it covers the first 0.034583 x 1440 = 49.79 rows of the page that was
      filmed — and the clip in portfolio/video/ is cut with 50 rows of clear white
      ground at the top so that the vault's own toolbar is not sliced in half by
-     the glass. SHORTER IS FREE. Longer means re-cutting the clip, which is a
-     censorship review and a recording session: design/censor/capture-frame.mjs
-     holds the number and design/censor/README.md is the procedure. The
+     the glass. SHORTER IS FREE. Longer means re-cutting the clip:
+     design/censor/capture-frame.mjs holds the number and docs/agents/recapture.md
+     is the procedure. The
      `projects-panel` Check fails the build rather than letting a nudge here ship
      a covered toolbar. */
   --projects-panel-frame-bar: 0.034583;
@@ -404,6 +404,19 @@
      empty, so there was nothing to measure. 11.4px at a Frame 1200 wide. */
   --projects-panel-frame-address-size: 0.0095;
   --projects-panel-frame-address-tracking: 0.01em;
+
+  /* ---- the Frame as a phone ---------------------------------------------
+     What the Frame is at 640px of window and below. `share` is how much of the
+     column it takes, up to `cap`. The rest are shares of the phone's own width:
+     its corner, the body round the screen, and the camera at the top of it. The
+     phone's height is the recording's, so it is not here. */
+  --projects-panel-phone-share: 0.68;
+  --projects-panel-phone-cap: 17rem;
+  --projects-panel-phone-corner: 0.15;
+  --projects-panel-phone-bezel: 0.028;
+  --projects-panel-phone-camera-w: 0.28;
+  --projects-panel-phone-camera-h: 0.078;
+  --projects-panel-phone-camera-top: 0.054;
 }
 
 /* ---------------------------------------------------------------------------
