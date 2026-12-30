@@ -32,26 +32,24 @@ denial names, log it, and report it upstream.
 
 ## Resyncing
 
-From a worktree. `cd` into it in a call of its own with the path written out: a
-compound `cd <path> && python …` does not persist the directory, and the installer
-is a subprocess the guard will not stop from writing the whole install into the
-main checkout. If that happens, restore each tracked file with
-`git show HEAD:<path> > <path>`, since `git checkout` is denied there.
+Pull the skill's checkout first. Then, from the main checkout:
 
 ```bash
-python ~/.claude/skills/worktree-per-change/scripts/install.py --repo . --branch development --dry-run
+pnpm feature start guard-resync
 ```
 
-Then without `--dry-run`. `--status` reports what is installed, and reads the main
-checkout.
+```bash
+python ~/.claude/skills/worktree-per-change/scripts/install.py --repo C:/full/path/to/.claude/worktrees/guard-resync --branch development --in-place
+```
 
-The install leaves three things this repository does not take. Undo them every
-time:
+Write the worktree's path out in full. The installer is a subprocess the guard cannot
+see, so `--repo .` from the wrong directory writes the install into the main checkout.
+`--in-place` keeps it in the worktree `start` made, which has what the Checks need.
+If it does land in the main checkout, restore each tracked file with
+`git show HEAD:<path> > <path>`, since `git checkout` is denied there.
 
-1. It rewrites `.claude/settings.json`. Revert that if only line endings changed,
-   and delete the `settings.json.*.bak` it leaves.
-2. It writes CRLF. Normalise the files it touched to LF.
-3. It installs `.claude/scripts/land.py`, a `land` record beside the `guard` one,
-   and a `Bash(python .claude/scripts/land.py:*)` grant. Delete all three. That
-   script pushes, opens a pull request and merges it, which is a pre-approved way
-   to land without the Checks (ADR 0005).
+Then commit and `pnpm feature land`. Nothing has to be undone by hand any more: because
+`delivery.command` is this repository's own, the installer leaves out `land.py` and the
+permission to run it, which would be a pre-approved way to land without the Checks
+(ADR 0005). It writes LF, and rewrites `settings.json` only when a setting changed.
+`--status` reports what is installed, and reads the main checkout.

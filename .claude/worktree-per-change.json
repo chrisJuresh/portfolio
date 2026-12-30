@@ -8,7 +8,7 @@
   "sessionOwnership": false,
   "guard": {
     "source": "https://github.com/chrisJuresh/skills worktree-per-change/scripts/worktree_guard.py",
-    "syncedFrom": "c8574fd565f07531bb0a317b4c0b7af1b8d5af05",
-    "sha256": "4adb88ea2dfff3dc2d49a99b2d3eb4812695f24e9f728ff17ea31172cbcd3535"
+    "syncedFrom": "610dcf94b968c7ac44fa35d59648c7bc9307ef20",
+    "sha256": "6aa191b3b13b29508b4dc340bfb7f73c397408d3d967c5a545ff1948a414eb24"
   }
 }
