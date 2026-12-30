@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { auditRowCap, capModule, planRowCap, rowCapReport } from './rows.mjs';
+import { auditRowCap, capModule, planRowCap } from './rows.mjs';
 
 /**
  * A `results` declaration, written HERE rather than read out of `config.json`.
@@ -106,7 +106,7 @@ test('a pattern that is not a regular expression is refused here rather than lat
 });
 
 test('a missing cap block is a throw and not a null — the two are different questions', () => {
-  // `null` is "no fourth surface was asked for". A declaration that asks for one
+  // `null` is "no dropdown was asked for". A declaration that asks for one
   // and cannot describe how is a run that would write three cards while
   // reporting four.
   assert.throws(() => planRowCap({ rows: 2, query: 'Bar' }), /the cap with no id/);
@@ -209,22 +209,4 @@ test('EVERY fetch has to agree, so one good one cannot cover for a bad one', () 
 
 test('no plan refuses nothing, however little was served', () => {
   assert.deepEqual(auditRowCap(null, []), []);
-});
-
-// ---------------------------------------------------------------------------
-// What the run says it did
-// ---------------------------------------------------------------------------
-
-test('the report names the rewrite, the rows and the count, and says the checkout is untouched', () => {
-  const said = rowCapReport(planRowCap(RESULTS), 'D:/somewhere/eater').join('\n');
-  assert.match(said, /nothing in D:\/somewhere\/eater is edited/);
-  assert.match(said, /rows {2}2/);
-  assert.match(said, /x1/);
-  assert.match(said, /how many result rows/);
-});
-
-test('a run taking no dropdown says so, and does not claim to have edited anything', () => {
-  const said = rowCapReport(null, 'D:/somewhere/eater').join('\n');
-  assert.match(said, /no results dropdown declared/);
-  assert.ok(!/edited/.test(said), 'a run that capped nothing should not mention editing');
 });

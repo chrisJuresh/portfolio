@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { luminance } from '../lib/colour.mjs';
 import { DESK, open, settle } from '../lib/page.mjs';
 
@@ -114,9 +115,8 @@ import { DESK, open, settle } from '../lib/page.mjs';
  * can have overlapping bounding boxes and share no pixel, and two Cards at
  * different depths may legitimately be drawn over one another, which is what an
  * exploded view is. It replaces the one-axis gap this used to assert between the
- * two pills — the same claim, in two dimensions, over every pair in the drawing —
- * and it is what the rail popup moving down the Slab answers to: at the search
- * bar's own place the dropdown lands exactly where the popup stood. Read at BOTH
+ * two pills — the same claim, in two dimensions, over every pair in the drawing.
+ * Read at BOTH
  * ends of the Lift, because the Cards drift by different amounts as they climb and
  * the flat arrangement is also what a reader below the band is looking at.
  *
@@ -270,6 +270,13 @@ const SAME_TOLERANCE = 1;
  *  loose enough for rounding and nowhere near loose enough to swallow a fallback
  *  standing in for the derivation. As a share of the scale. */
 const SCALE_TOLERANCE = 0.005;
+
+/** Where the app stood each surface on the phone it was taken from, as the vendoring
+ *  wrote it down, and how far the flat drawing may stand from that, in px. */
+const VENDORED = JSON.parse(
+  readFileSync(new URL('../../../src/sections/eater-map/assets/cards/cards.json', import.meta.url), 'utf8'),
+);
+const PLACED = 1;
 
 /** What counts as a Card having moved between the two ends of the Lift, in px.
  *  A floor on this Check's own honesty rather than a distance it asserts: without
@@ -542,7 +549,7 @@ const SURFACES = { search: 3, lines: 1, details: 1 };
  *  INLINE on its shell, a root's inline style is what the export strips, and a
  *  Section that lost the restatement would draw FOUR rows inside a host box sized
  *  for two — which reads as a composition rather than as a break. */
-const DROPDOWN = 'search .results-panel';
+const DROPDOWN = 'search .results-shell';
 const ROWS = 2;
 
 /** How far two glass surfaces may come to each other ON THE PLANE before they are
@@ -574,7 +581,7 @@ const SAME_MAP = 0.005;
 
 /** A boost to put on the Cards for the length of one read, so that the
  *  counter-scale is exercised rather than merely present. #187 adopts 1.10 for the
- *  rail popup; any number that is not 1 asks the same question. */
+ *  stations strip; any number that is not 1 asks the same question. */
 const BOOSTED = 1.1;
 /** How far PROJECTS may stand from where the Gallery's own masthead stands, in
  *  px, measured at each Section's resting place.
@@ -673,7 +680,7 @@ async function atWindow(browser, origin, viewport) {
       const NAMES = {
         search: '[data-eater-map-card="search"] .search',
         offline: '[data-eater-map-card="search"] .offline-button',
-        lines: '[data-eater-map-card="lines"] .lines-popup',
+        lines: '[data-eater-map-card="lines"] .lines-dock',
         details: '[data-eater-map-card="details"] .details-panel',
       };
       const partNamed = (part) =>
@@ -993,17 +1000,18 @@ async function atWindow(browser, origin, viewport) {
             // restaurant in the DOM behind the panel's own scroll and shows a
             // stated number of them, so this is the one surface whose drawn height
             // is arithmetic on a variable rather than a size.
+            const list = surface?.querySelector('.results-panel') ?? null;
             const scroller =
-              surface && surface.scrollHeight > surface.clientHeight + 1
+              list && list.scrollHeight > list.clientHeight + 1
                 ? {
-                    shown: [...surface.children].filter(
-                      (row) => row.offsetTop + row.offsetHeight <= surface.clientHeight + 0.5,
+                    shown: [...list.children].filter(
+                      (row) => row.offsetTop + row.offsetHeight <= list.clientHeight + 0.5,
                     ).length,
-                    held: surface.children.length,
-                    own: surface.offsetHeight,
-                    // The box the export sized for it. A panel taller than its own
+                    held: list.children.length,
+                    own: list.offsetHeight,
+                    // The box the export sized for it. A list taller than its own
                     // shell is the restatement lost and the `var()` default taken.
-                    host: surface.parentElement?.clientHeight ?? null,
+                    host: surface.clientHeight,
                   }
                 : null;
             return {
@@ -1761,7 +1769,7 @@ async function atWindow(browser, origin, viewport) {
       }
       // AND THEY ARE STILL A STACK. Rising together is half of it; the other half
       // is that the app's own order survives — the detail panel is a sheet on the
-      // map, the lines popup floats above it, the search bar is on top. Three equal
+      // map, the stations strip floats above it, the search bar is on top. Three equal
       // depths satisfy the tolerance above perfectly and draw one raised plate.
       const order = ['search', 'lines', 'details'];
       for (let index = 1; index < order.length; index += 1) {
@@ -1910,7 +1918,7 @@ async function atWindow(browser, origin, viewport) {
         if (surface.stated.some((r) => !(r > 0))) {
           failures.push(
             `${where}: the ${surface.name} is drawn with corners ${surface.stated.join('/')} — a zero ` +
-              'is a right angle in a drawing where the Slab, the pills and the popup all curve. If ' +
+              'is a right angle in a drawing where the Slab, the pills and the strip all curve. If ' +
               'this is the details sheet, the square foot is the export\'s own and overriding ' +
               '--r-sheet does NOT undo it: the zeroes are in the border-radius rule, so the override ' +
               'has to be of the rule',
@@ -2007,9 +2015,7 @@ async function atWindow(browser, origin, viewport) {
     }
 
     // ---- and no surface is drawn on top of another ---------------------------
-    // #194's own claim, and it is why the rail popup moved down the Slab: at the
-    // search bar's own place the results dropdown lands exactly where the popup
-    // stood. Asked ON THE PLANE and not on the screen, which is the only form of
+    // Asked ON THE PLANE and not on the screen, which is the only form of
     // the question that has an answer — two rotated quads can have overlapping
     // bounding boxes and share no pixel, and two Cards at different depths may
     // legitimately be drawn over one another, since that is what an exploded view
@@ -2108,7 +2114,7 @@ async function atWindow(browser, origin, viewport) {
     // A BOOSTED CARD'S BACKDROP IS COUNTER-SCALED. Scaling a Card scales the copy
     // of the map inside it, so without the division a boosted surface shows a map
     // through itself larger than the map it is lying on — which is the mechanical
-    // cost #187 pays for the rail popup's 1.10, and the whole of it.
+    // cost #187 pays for the stations strip's 1.10, and the whole of it.
     for (const [what, drawn] of [
       ['as the composition stands', seen.plainMap],
       [`with every Card boosted to ${BOOSTED}`, seen.boostedMap],
@@ -2592,7 +2598,7 @@ async function reversesOnTheWayOut(browser, origin) {
  * `cards.ts` writes the three back to front in the app's own stacking and the
  * three depths run the same way — so a `flat` plane (#207) painting in document
  * order happened to be right. The Drop broke that tie and shipped broken: the
- * search bar lying on the map with the rail popup's left half disappearing
+ * search bar lying on the map with the stations strip's left half disappearing
  * underneath it, and nothing about the geometry to say so.
  *
  * THE FLICKER IS THE FAILURE THIS GROUP EXISTS FOR, and it is the one that could
@@ -3045,7 +3051,7 @@ async function hoveringPutsOnePieceBack(browser, origin) {
       // app's own stacking and the three depths run the same way — so a flat plane
       // painting in document order happened to be right. The Drop is what broke
       // that tie, and it shipped broken: the search bar lay on the map with the
-      // rail popup's left half disappearing underneath it. Nothing about the
+      // stations strip's left half disappearing underneath it. Nothing about the
       // GEOMETRY says so, which is why every assertion above passed.
       //
       // ASKED OF THE CARDS THOUGH THE PIECE IS A COMPONENT, and #215 is why that
@@ -3438,7 +3444,8 @@ function composition(page) {
  * stands in no 3D rendering context, and every Card is drawn at the Slab's own
  * scale — which is the flat frame's one relationship, asserted here for the same
  * reason it is asserted in the band and with more force: down here it is not a
- * frame the drawing passes through, it is where the drawing stays.
+ * frame the drawing passes through, it is where the drawing stays. Each surface
+ * also stands where the app stood it, by `cards.json`.
  *
  * THREE. THE SLAB IS FULL-BLEED. Both edges, against the DOCUMENT'S client width
  * and not `100vw` — the scrollbar's gutter is the difference between the two, the
@@ -3521,6 +3528,8 @@ async function collapsedBelowTheBand(browser, origin) {
               name: card.getAttribute('data-eater-card') ?? '(unnamed)',
               drawn: round(box.width),
               declared: Number.parseFloat(getComputedStyle(card).width),
+              x: round(box.left - slabBox.left),
+              y: round(box.top - slabBox.top),
             };
           }),
           hidden: [...document.querySelectorAll('.eater-map__stage [class*="eater-map__"]')]
@@ -3593,6 +3602,15 @@ async function collapsedBelowTheBand(browser, origin) {
           `${where}: collapsed, the ${card.name} Card is drawn at ${drawnScale.toFixed(4)} and the Slab at ` +
             `${slabScale.toFixed(4)} — the flat composition is a screenshot of the app, and a Card at any ` +
             'other scale is a sticker on a photograph',
+        );
+      }
+      const app = VENDORED.cards.find((one) => one.name === card.name);
+      const off = app ? Math.max(Math.abs(card.x - app.x * slabScale), Math.abs(card.y - app.y * slabScale)) : NaN;
+      if (!(off <= PLACED)) {
+        failures.push(
+          `${where}: collapsed, the ${card.name} Card stands at ${card.x},${card.y} and the app puts it at ` +
+            `${app?.x},${app?.y} of its own ${VENDORED.viewport.width} — the flat drawing is the app's own ` +
+            'screen, so move its --eater-map-card-…-x and -y (and its slide by as much the other way)',
         );
       }
     }

@@ -9,6 +9,9 @@ an Exploded View is built on (`CONTEXT.md`), and the Eater Map Section's three
 It is Eater's own dark theme, at a weekday lunchtime. **Nothing in the Eater checkout
 is edited**, and nothing it serves is rewritten.
 
+**To take it again, read [`docs/agents/recapture.md`](../../docs/agents/recapture.md).**
+This file is why the script does what it does.
+
 ```bash
 node design/eater-slab/capture-slab.mjs
 ```
@@ -85,7 +88,7 @@ from the Protomaps API with a key that is CORS-locked to `*.chrisj.uk`, which fr
 the checkout and needs no token, and the app reaches for it the moment the browser
 says it is offline — so the capture says so, in an init script.
 
-That is also the honest Slab. The Section's fourth numbered point is that the app
+That is also the honest Slab. One of the Section's Points is that the app
 works on the Tube, and this is the map it draws there.
 
 The one thing being offline costs is Eater's `offline` watermark on the map
@@ -116,9 +119,9 @@ about what is open. Change both.
 
 ## What is stripped, and what is not
 
-`capture.strip` hides the search bar, the zoom and location controls, the price
-filter, the roadmap menu, the lines popup, the detail panel, the attribution and
-the install prompt. `capture.keep` names what is left: Eater's MapLibre map.
+`capture.strip` hides everything the app draws over its map: the search bar, the map
+buttons, the filters, the stations strip, the sheet, the attribution and the prompts.
+`capture.keep` names what is left: Eater's MapLibre map.
 
 **The dots stay.** They are Eater's data drawn into the map rather than interface laid
 over it, and a transit map with no restaurants on it is not the Eater map. They are a
@@ -184,14 +187,10 @@ parameters are already declared as data rather than written into the script.
 
 ## Two runs may not be the same bytes
 
-The same command twice can write a file a few kilobytes different. MapLibre places
-labels by collision, and which of two competing labels wins depends on the order
-the tiles finished decoding — so the map is the same map and the file is not the
-same file.
-
-That matters only for git: re-running the capture to check it still works leaves
-a megabyte of diff that says nothing. **Look at what changed before committing
-it, and `git restore` it when the answer is "the labels moved".**
+MapLibre places labels by collision, and which of two wins depends on the order the
+tiles finished decoding. So one map can come out as two files. `recapture-eater.mjs`
+compares the pictures and keeps the old one when under 1% of it differs. Running the
+capture by hand, `git restore` it when all that moved is labels.
 
 ## The format
 
@@ -212,11 +211,9 @@ The stability loop above it still compares **PNG** bytes. It is asking whether t
 map has stopped moving, and two encodes of one frame have to be equal for that
 question to mean anything.
 
-**The last line of a run is a stamp, and it has to be acted on.**
-`/portfolio/img/` is cached by the deployment, so a re-captured Slab that kept its
-URL is a Slab nobody is served. Paste it into `VERSION` in
-`src/sections/eater-map/slab.ts` — the same arrangement the Projects Panel's
-recording has, and for the same reason.
+**The last line of a run is a stamp** for `VERSION` in `src/sections/eater-map/slab.ts`.
+`/portfolio/img/` is cached by the deployment, so a new Slab at the old URL is one nobody
+is served. `recapture-eater.mjs` writes it there.
 
 A `<picture>` ladder like the corner pictures' is still not here, and is not
 needed while the capture writes one size: the Slab is drawn between 220 and 478

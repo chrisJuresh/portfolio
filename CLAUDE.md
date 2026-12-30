@@ -99,6 +99,7 @@ and the other traps.
 | a Check | [`scripts/checks/NOTES.md`](scripts/checks/NOTES.md) |
 | a Variant (`pnpm variants`) | [`docs/agents/variants.md`](docs/agents/variants.md) |
 | the plinth's marble | [`docs/agents/plinth-marble.md`](docs/agents/plinth-marble.md) |
+| taking the project pictures again | [`docs/agents/recapture.md`](docs/agents/recapture.md) |
 | a generator under `design/` | [`design/README.md`](design/README.md) |
 | the profile README's picture of `/portfolio` | [`docs/agents/external-capture.md`](docs/agents/external-capture.md) |
 

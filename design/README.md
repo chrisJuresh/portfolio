@@ -33,7 +33,8 @@ design/
   reference/         pictures compositions were measured off. Ignored: they show
                      real people
   tools/             render-variants.mjs (`pnpm variants`), render-stages.mjs
-                     (`pnpm stages`), the recording's roll and origin checks, and
+                     (`pnpm stages`), the recording's roll and origin checks,
+                     recapture-eater.mjs (docs/agents/recapture.md), and
                      render.mjs, which made shots/
 ```
 

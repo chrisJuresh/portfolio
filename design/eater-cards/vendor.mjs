@@ -1,39 +1,19 @@
 #!/usr/bin/env node
 /* ============================================================================
-   vendor.mjs — the Eater app's three Cards, taken from the app and committed here.
+   vendor.mjs — the Eater app's Cards, taken off the running app and committed.
 
      node design/eater-cards/vendor.mjs            # regenerate and report
      node design/eater-cards/vendor.mjs --write    # …and take the difference
      node design/eater-cards/vendor.mjs --check    # is the copy stale? (no browser)
-     node design/eater-cards/vendor.mjs --restaurant "St. John"
+     node design/eater-cards/vendor.mjs --shot app.png   # …and photograph the app
 
-   The Cards are the Eater app's own search bar, rail-lines popup and restaurant
-   detail panel (CONTEXT.md). They are drawn by the Portfolio rather than
-   photographed, which is what keeps their text real — but they are not REDRAWN:
-   this asks the app for them.
+   It opens the app as a dark phone, searches, picks the restaurant, and hands the
+   four surfaces that are then on screen to the app's own collector in one go. So
+   the Cards are one real moment of the app, in its own colours.
 
-   WHY THE OUTPUT IS COMMITTED RATHER THAN FETCHED AT BUILD TIME. `pnpm build` is
-   this repository's gate, and a gate that only closes when a sibling checkout
-   happens to be on disk is not one. Everything else in this tree that came from
-   somewhere else is committed bytes for the same reason.
-
-   WHAT THE STAMP IS FOR. cards.json carries the Eater commit the Cards were
-   generated from. When the app's interface moves, this says so — `--check`
-   compares the stamp against that checkout's HEAD, and a plain run regenerates
-   and REPORTS the difference rather than taking it, so a change to somebody
-   else's repository cannot land here by being run past. `--write` is how the
-   difference is accepted. Same job the recording's content digest does in the
-   Projects Panel.
-
-   WHERE THE OUTPUT LANDS. `src/sections/eater-map/assets/cards/`, because
-   check-source.mjs enforces that a Section may import from its own folder and
-   from the Kernel and nowhere else — so anywhere under design/ would be a place
-   the Section is not allowed to read.
-
-   THE PARAMETERS ARE IN config.json and nowhere else, the /export route's own
-   defaults included: that route has a fallback restaurant so it shows something
-   when it is opened by hand, and this passes every parameter explicitly so the
-   two cannot drift into disagreeing about what was vendored.
+   Every number and selector is in config.json. README.md says what each decision
+   is for. The output lands in the Section's own folder because check-source.mjs
+   lets a Section import from nowhere else.
    ========================================================================== */
 
 import { spawn, spawnSync } from 'node:child_process';
@@ -42,7 +22,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MANIFEST, files, report, staleness } from './compare.mjs';
-import { auditRowCap, capModule, planRowCap, rowCapReport } from './rows.mjs';
+import { auditRowCap, capModule, planRowCap } from './rows.mjs';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url)).replace(/[\\/]+$/, '');
 const ROOT = resolve(HERE, '..', '..');
@@ -69,6 +49,7 @@ const CHECK_ONLY = argv.includes('--check');
 const config = JSON.parse(readFileSync(join(HERE, 'config.json'), 'utf8'));
 const RESTAURANT = option('restaurant') ?? config.restaurant;
 const QUERY = option('query') ?? config.query;
+const SHOT = option('shot');
 const OUT = join(ROOT, config.out);
 
 /* ---- the Eater checkout -------------------------------------------------- */
@@ -125,32 +106,20 @@ function verify(eater) {
   if (!existsSync(join(eater, 'node_modules', 'vite'))) {
     fail(`${eater} has no installed dependencies.`, `  cd ${eater} && pnpm install`);
   }
-  if (!existsSync(join(eater, 'static', 'data', 'restaurants.json'))) {
-    fail(
-      `${eater} has no restaurant dataset at static/data/restaurants.json.`,
-      'The Cards are rendered for a real restaurant, so the app needs its data.',
-      `  cd ${eater} && pnpm fetch:data      (needs DATA_REPO_TOKEN)`,
-    );
+  for (const [path, how] of Object.entries(config.eater.data)) {
+    if (!existsSync(join(eater, path))) {
+      fail(`${eater} has no ${path}, and the Cards are taken for a real restaurant.`, `  cd ${eater} && ${how}`);
+    }
   }
 }
 
-/**
- * That the dataset knows when places are open. The details Card says so and the
- * dropdown sorts by it, and one from before opening hours leaves "Opening hours
- * unknown" on the Card with nothing failing.
- */
+/** That the dataset knows when places are open. The details Card says so and the
+ *  dropdown sorts by it, and without hours both are quietly wrong. */
 function verifyHours(eater) {
   const { restaurants = [] } = JSON.parse(readFileSync(join(eater, 'static', 'data', 'restaurants.json'), 'utf8'));
   if (!restaurants.some((one) => one.hours)) {
     fail(`the restaurant dataset in ${eater} has no opening hours in it.`, 'Regenerate it there: node scripts/dedupe.mjs --write');
   }
-}
-
-/** A page told that it is `clock.at`, because the Cards say what is open now. */
-async function clocked(browser, config) {
-  const context = await browser.newContext({ viewport: config.viewport, timezoneId: config.clock.zone });
-  await context.clock.setFixedTime(new Date(config.clock.at));
-  return context;
 }
 
 function git(eater, ...args) {
@@ -315,57 +284,48 @@ async function serve(eater, port) {
   return stop;
 }
 
-/* ---- the fourth surface, off the running app ----------------------------- */
+/* ---- the surfaces, off the running app ----------------------------------- */
 
 /**
- * The search results dropdown, which `/export` does not declare.
+ * Open the app as the phone in config.json, get it to the moment the Cards are of,
+ * and collect them.
  *
- * WHY THIS IS A SECOND STAGE AND NOT A FOURTH NAME IN THE HARNESS. The export
- * route over there declares `['search', 'lines', 'details']`, and the Showcase
- * wants what SEARCHING PRODUCES as well as the bar it is typed into (#194).
- * Adding a fourth surface to that harness is a change in the other repository
- * and is a decision rather than a detail, so until it is taken this drives the
- * REAL APP instead and hands the app's own collector a fourth root. The markup
- * and the stylesheet therefore come out through the same code path the other
- * three did, which is what keeps re-vendoring honest, and nothing in the Eater
- * checkout is edited.
- *
- * THE ROW CAP IS REWRITTEN IN FLIGHT AND ASSERTED, which is the same discipline
- * #188 puts on the dark Slab and is here for the same reason: the panel's height
- * is `rows x 56px` off one constant, and a four-row card on disk looks exactly
- * like a two-row one. `rows.mjs` is the decision; this is the socket under it.
+ * It starts OFFLINE, because the bundled basemap is the only one a localhost can
+ * draw. The pill says "Saved" on the Cards, which the app shows only when it is
+ * online with its download finished, so both are said to it at the end, after the
+ * photograph.
  *
  * @param {import('playwright').Browser} browser
- * @param {number} port
  * @param {import('./rows.mjs').RowCap} plan
- * @param {any} config
  */
-async function results(browser, port, plan, config) {
-  const asked = config.results;
+async function take(browser, plan) {
+  const { app } = config;
   const refuse = (...lines) => {
     throw new Error(lines.join('\n'));
   };
 
-  const context = await clocked(browser, config);
+  const context = await browser.newContext({
+    viewport: config.viewport,
+    deviceScaleFactor: 2,
+    colorScheme: config.theme,
+    hasTouch: true,
+    timezoneId: config.clock.zone,
+    serviceWorkers: 'block',
+  });
+  await context.clock.setFixedTime(new Date(config.clock.at));
+  await context.addInitScript(() => {
+    const at = /** @type {any} */ (window);
+    at.__online = false;
+    Object.defineProperty(navigator, 'onLine', { get: () => at.__online });
+  });
+  // Nothing leaves this machine.
+  await context.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+
   /** @type {import('./rows.mjs').Served[]} */
   const served = [];
-  /** @type {string[]} */
-  const unfetchable = [];
-  // One route, over the module the cap claims and nothing else — so a run with
-  // no `results` block never stands between vite and the page at all.
   await context.route(new RegExp(plan.module.source), async (route) => {
+    const response = await route.fetch();
     const url = route.request().url();
-    let response;
-    try {
-      response = await route.fetch();
-    } catch (error) {
-      // Recorded rather than thrown: this runs on Playwright's own thread, and a
-      // throw here is swallowed into a hung request. What it becomes downstream
-      // is the audit's "never served", which is true but is the symptom rather
-      // than the cause, so the cause is carried out beside it.
-      unfetchable.push(`could not fetch ${url} — ${String(error?.message ?? error).split('\n')[0]}`);
-      return route.abort();
-    }
     const { source, count } = capModule(url, await response.text(), plan);
     served.push({ url, count });
     await route.fulfill({ response, body: source });
@@ -377,78 +337,101 @@ async function results(browser, port, plan, config) {
     const thrown = [];
     page.on('pageerror', (error) => thrown.push(String(error).split('\n')[0]));
 
-    await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'load' });
-    const field = page.locator(asked.field).first();
-    try {
-      await field.waitFor({ timeout: 60_000 });
-    } catch {
-      refuse(
-        `the app's search field (${asked.field}) never appeared, so there was nothing to type into.`,
-        ...thrown.map((one) => `  the app threw: ${one}`),
-      );
-    }
-    await field.click();
-    await field.fill(asked.query);
-    try {
-      await page.waitForSelector(asked.shell, { timeout: 30_000 });
-    } catch {
-      refuse(
-        `"${asked.query}" produced no ${asked.shell} in the app, so there is no dropdown to take.`,
-        'Either the dataset has moved under the query or the component has been renamed;',
-        'results.query and results.shell in config.json are where both are said.',
-      );
-    }
-    await page.waitForTimeout(asked.settleMs);
+    await page.goto(`http://127.0.0.1:${config.eater.port}/`, { waitUntil: 'load' });
+    const appears = async (selector, why) => {
+      try {
+        await page.locator(selector).first().waitFor({ timeout: 60_000 });
+      } catch {
+        refuse(why, `  looked for ${selector}, which is said in config.json`, ...thrown.map((one) => `  the app threw: ${one}`));
+      }
+    };
+    await appears(app.field, 'the search field never appeared.');
+    await page.locator(app.field).first().click();
+    await page.locator(app.field).first().fill(QUERY);
+    await appears(app.row, `"${QUERY}" found nothing in the app.`);
 
-    // A module the cap could not fetch is ABORTED above, so the app then throws
-    // about an import it could not resolve — which is true, and is the symptom.
-    // Reported first for that reason.
-    if (unfetchable.length > 0) {
-      refuse('the row cap could not read a module it had claimed, so Eater was served nothing for it:', ...unfetchable);
+    const picked = page.locator(app.row, { hasText: RESTAURANT }).first();
+    if ((await picked.count()) === 0) refuse(`"${QUERY}" does not find ${RESTAURANT}.`);
+    await picked.click();
+    for (const [name, selector] of Object.entries(app.surfaces)) {
+      await appears(selector, `the ${name} surface is not on screen once ${RESTAURANT} is picked.`);
     }
+    // The sheet slides up and the map flies; the strip follows the sheet.
+    await page.waitForTimeout(app.settleMs);
 
-    // BEFORE the collector, and that order is the whole point: a cap that missed
-    // collects perfectly — the right component, of the right restaurants, at the
-    // wrong height — and every check after this one would pass.
+    // Before the collector: a cap that missed collects perfectly, at the wrong height.
     const missed = auditRowCap(plan, served);
-    if (missed.length > 0) {
-      refuse(
-        "the row cap did not take, so this would be the app's own uncapped panel:",
-        ...missed.map((one) => `  ${one}`),
-        '',
-        "  results.cap in config.json no longer matches Eater's source.",
-      );
-    }
+    if (missed.length > 0) refuse('the row cap did not take:', ...missed.map((one) => `  ${one}`));
+
+    if (SHOT) await page.screenshot({ path: resolve(SHOT) });
+
+    await page.evaluate(() => {
+      const at = /** @type {any} */ (window);
+      at.__online = true;
+      window.dispatchEvent(new Event('online'));
+      navigator.serviceWorker?.dispatchEvent(new MessageEvent('message', { data: { type: 'precache-done' } }));
+    });
+    await page.waitForTimeout(300);
 
     const got = await page.evaluate(
-      async ({ shell, row }) => {
-        // The app's OWN collector, imported out of the running dev server rather
-        // than reimplemented here — the same module `/export` calls, so the
-        // fourth surface is emitted by the same code path as the other three.
-        const { collect } = await import('/src/routes/export/collect.js');
-        const root = document.querySelector(shell);
-        if (!root) return null;
-        const out = collect([{ name: 'results', root }], document, window);
-        const card = out.cards.find((one) => one.name === 'results');
-        return card ? { ...card, css: out.css, held: root.querySelectorAll(row).length } : null;
+      async ({ surfaces, row }) => {
+        // The app's own collector, out of the running dev server.
+        const from = '/src/routes/export/collect.js';
+        const { collect } = await import(from);
+        const roots = Object.entries(surfaces).map(([name, selector]) => ({
+          name,
+          root: /** @type {HTMLElement} */ (document.querySelector(selector)),
+        }));
+        const place = Object.fromEntries(
+          roots.map(({ name, root }) => {
+            const { x, y } = root.getBoundingClientRect();
+            return [name, { x: Math.round(x), y: Math.round(y) }];
+          }),
+        );
+        // A size is written in whole pixels, so ask whether each surface still
+        // holds its own words at the size it is about to be written at.
+        const spilled = roots.flatMap(({ name, root }) => {
+          const held = root.getAttribute('style');
+          const box = root.getBoundingClientRect();
+          root.style.setProperty('width', `${Math.round(box.width)}px`, 'important');
+          root.style.setProperty('height', `${Math.round(box.height)}px`, 'important');
+          const over = root.scrollHeight - root.clientHeight;
+          if (held === null) root.removeAttribute('style');
+          else root.setAttribute('style', held);
+          return over > 1 ? [`${name}: ${over}px of it is past its foot`] : [];
+        });
+        const out = collect(roots, document, window);
+        // Left behind by filling the field, or not, from one run to the next.
+        for (const card of out.cards) card.html = card.html.replaceAll(' style=""', '');
+        // The collector carries the variables its STYLESHEET spends. A drawing in
+        // the markup can spend one too, and without it the browser paints nothing.
+        const root = getComputedStyle(document.documentElement);
+        const spent = new Set(out.cards.flatMap(({ html }) => [...html.matchAll(/var\((--[\w-]+)/g)].map(([, one]) => one)));
+        const lost = [...spent].filter((one) => !out.css.includes(`${one}:`));
+        if (lost.length > 0) {
+          out.css += `.${out.host} {\n${lost.map((one) => `  ${one}: ${root.getPropertyValue(one).trim()};\n`).join('')}}\n`;
+        }
+        return { ...out, place, spilled, held: document.querySelectorAll(row).length };
       },
-      { shell: asked.shell, row: asked.row },
+      { surfaces: app.surfaces, row: app.row },
     );
-    if (!got) {
-      refuse(
-        "the app's own collector produced no results card.",
-        `  ${asked.shell} was on the page, so this is the collector itself or its name for the surface.`,
-      );
-    }
-    if (thrown.length > 0) {
-      refuse('the app threw while the dropdown was being taken, so this would be a card of a broken app:', ...thrown.map((one) => `  ${one}`));
-    }
+    if (thrown.length > 0) refuse('the app threw while the Cards were being taken:', ...thrown.map((one) => `  ${one}`));
+    if (got.spilled.length > 0) refuse('a Card does not hold its own words at the size it is written at.', ...got.spilled);
+    if (got.held <= plan.rows) refuse(`"${QUERY}" finds ${got.held}, and the panel shows ${plan.rows}.`);
 
-    console.log(
-      `eater-cards: results  ${got.width}x${got.height}, ${plan.rows} row(s) shown of ${got.held} in the ` +
-        "panel's own scroll",
-    );
-    return { name: 'results', width: got.width, height: got.height, html: got.html, css: got.css, rows: plan.rows };
+    return {
+      restaurant: RESTAURANT,
+      query: QUERY,
+      viewport: config.viewport,
+      theme: config.theme,
+      host: got.host,
+      css: got.css,
+      cards: got.cards.map((card) => ({
+        ...card,
+        ...got.place[card.name],
+        ...(card.name === 'results' ? { rows: plan.rows } : {}),
+      })),
+    };
   } finally {
     await context.close();
   }
@@ -510,88 +493,26 @@ try {
   fail('playwright is not installed.', 'pnpm install');
 }
 
-// Read before a browser is started, so a declaration that cannot be met is a
-// refusal now rather than a minute from now, and printed so the run says which
-// card it is about to take and at what cap.
 const plan = planRowCap(config.results);
-for (const line of rowCapReport(plan, eaterAt)) console.log(line);
 
-const port = config.eater.port;
-const stop = await serve(eaterAt, port);
+const stop = await serve(eaterAt, config.eater.port);
 let payload;
-let fourth = null;
 /** @type {Error | null} */
 let refused = null;
-const noise = [];
 try {
   const browser = await chromium.launch();
   try {
-    const page = await (await clocked(browser, config)).newPage();
-    page.on('console', (message) => message.type() === 'error' && noise.push(message.text()));
-    page.on('pageerror', (error) => noise.push(String(error)));
-
-    const url = new URL(`http://127.0.0.1:${port}/export`);
-    url.searchParams.set('restaurant', RESTAURANT);
-    url.searchParams.set('offline', config.offline);
-    if (QUERY !== null && QUERY !== undefined) url.searchParams.set('query', QUERY);
-
-    await page.goto(url.href, { waitUntil: 'load' });
-    try {
-      await page.waitForSelector('html[data-export-ready]', { timeout: 90_000 });
-    } catch {
-      const said = await page.textContent('.bar').catch(() => '');
-      fail(
-        'the export route did not finish.',
-        said ? said.trim() : 'it said nothing',
-        ...noise.map((one) => `console: ${one}`),
-      );
-    }
-    payload = await page.evaluate(() => window.__eaterCards);
-    // The export records whole pixels, so a Card 207.16 wide is written as 207, a
-    // row of it wraps, and the last row is drawn past the Card's own edge. Each
-    // surface is put at the width it was written at and asked if it still fits.
-    const spilled = await page.evaluate(
-      (cards) =>
-        cards.flatMap(({ name, width, height }, at) => {
-          const root = document.querySelectorAll('.stage')[at]?.firstElementChild;
-          if (!root) return [`${name}: not on the page`];
-          const held = root.getAttribute('style');
-          for (const [property, value] of [['width', `${width}px`], ['max-width', 'none'], ['height', 'auto']]) {
-            root.style.setProperty(property, value, 'important');
-          }
-          const needs = Math.round(root.getBoundingClientRect().height);
-          if (held === null) root.removeAttribute('style');
-          else root.setAttribute('style', held);
-          return needs > height ? [`${name}: written ${width}x${height}, and its words need ${needs} at that width`] : [];
-        }),
-      payload.cards,
-    );
-    if (spilled.length > 0) refused = new Error(['a Card does not hold its own words at the size it is written at.', ...spilled, 'Choose another restaurant.'].join('\n'));
-    await page.close();
-
-    // AND THE FOURTH, off the running app rather than off /export. Its refusals
-    // are carried out rather than exited on, so the browser and the dev server
-    // are put down before anything is printed.
-    if (plan && !refused) {
-      try {
-        fourth = await results(browser, port, plan, config);
-      } catch (error) {
-        refused = error instanceof Error ? error : new Error(String(error));
-      }
-    }
+    payload = await take(browser, plan);
   } finally {
     await browser.close();
   }
+} catch (error) {
+  // Carried out, so the browser and the server are down before anything is said.
+  refused = error instanceof Error ? error : new Error(String(error));
 } finally {
   stop();
 }
-
-if (refused) fail(...String(refused.message).split('\n'));
-if (noise.length) {
-  fail('the app logged errors while the Cards were being taken.', ...noise);
-}
-if (!payload?.cards?.length) fail('the export route produced no Cards.');
-if (fourth) payload.cards.push(fourth);
+if (refused || !payload) fail(...String(refused?.message ?? 'nothing was taken').split('\n'));
 
 const after = files(payload, eater, config);
 const before = await onDisk();
@@ -622,5 +543,5 @@ for (const [name, text] of after) await writeFile(join(OUT, name), text);
 for (const name of before.keys()) if (!after.has(name)) await rm(join(OUT, name));
 console.log(`eater-cards: written to ${config.out}\n\n${lines.join('\n')}`);
 for (const card of payload.cards) {
-  console.log(`\n  ${card.name.padEnd(8)} ${card.width}×${card.height}`);
+  console.log(`  ${card.name.padEnd(8)} ${card.width}×${card.height} at ${card.x},${card.y}`);
 }

@@ -97,7 +97,7 @@ const SIDE = 'eater-map__side';
  * `app-scale`, or a boosted Card shows a map through itself larger than the map it
  * is lying on. So one capture pixel is `1 / boost` of that Card's own units, and
  * every length inside the backdrop divides by it: the copy's size, its offset, and
- * the blur. #187 adopts a boost of 1.10 for the rail popup alone, and this is the
+ * the blur. #187 adopts a boost of 1.10 for the stations strip alone, and this is the
  * whole mechanical cost of that — one division.
  *
  * The edge divides by it too, and for a second reason: `scale()` is

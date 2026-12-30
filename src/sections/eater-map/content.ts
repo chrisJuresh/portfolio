@@ -104,7 +104,7 @@ export const content = defineContent(schema, {
   stage: {
     slabAlt:
       'The Eater map centred on the West End, with restaurants marked as dots and the Tube and ' +
-      'Elizabeth lines drawn over the streets in their own colours.',
+      'rail lines drawn over the streets in their own colours.',
   },
   copy: [
     'Eater has published hundreds of guides to eating in London, and each one is a ' +
@@ -117,8 +117,8 @@ export const content = defineContent(schema, {
       title: 'Search',
       part: 'search',
       figure:
-        'Type in a restaurant or a dish. It looks through what the guides say as well as ' +
-        'the names.',
+        'Type in a restaurant, a dish or a place. It looks through what the guides say as ' +
+        'well as the names.',
     },
     {
       title: 'It works on the Tube',

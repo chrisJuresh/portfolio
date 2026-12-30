@@ -30,7 +30,7 @@ const SLAB_BASE = '/portfolio/img/eater/';
  * re-captured Slab that kept this URL is a Slab nobody is served. `capture-slab.mjs`
  * prints the value to put here as the last line of a run.
  */
-const VERSION = '?v=c37f4859';
+const VERSION = '?v=41f4bd26';
 
 /**
  * The picture, and the phone it is a picture of.

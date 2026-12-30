@@ -28,7 +28,7 @@
  *
  * AND THE ANCHOR SITS INSIDE THE SURFACE ITS PART NAMES, WHICH IS NOT THE SAME
  * BOX AS THE CARD. A part is a COMPONENT of the app — the search bar, the Offline
- * button, the rail popup, the detail sheet — and the search Card carries two of
+ * button, the stations strip, the detail sheet — and the search Card carries two of
  * them side by side in one topbar. So `--eater-map-anchor-<part>-x/-y` are a
  * share of the SURFACE, and the anchor is planted inside that surface by
  * `cards.ts` rather than beside the Card's own markup: a percentage of the box
@@ -112,13 +112,15 @@ export type Part = (typeof PARTS)[number];
  * The search bar's results dropdown, which is a SURFACE of the search part and
  * not a part of its own (#194).
  *
- * Here rather than in `cards.ts` because `ANCHORED_AT` below is where a part's
- * surfaces are declared, and `cards.ts` needs the same string for a second and
- * unrelated claim — it is the one vendored element that SCROLLS and therefore has
- * to be refused the pointer. One name, two claims, and neither is free to drift
- * from the other.
+ * The shell and not the list inside it, because the shell is what is rounded and
+ * painted. Here rather than in `cards.ts` because `ANCHORED_AT` below is where a
+ * part's surfaces are declared.
  */
-export const DROPDOWN = '.results-panel';
+export const DROPDOWN = '.results-shell';
+
+/** ...and the list inside it, which is the element that scrolls and so is refused the
+ *  pointer (`cards.ts`). */
+export const DROPDOWN_LIST = '.results-panel';
 
 /**
  * Where each part IS: the Card it is drawn on, and the surface inside that Card
@@ -150,7 +152,7 @@ export const ANCHORED_AT: Record<
 > = {
   search: { card: 'search', surface: '.search', hangs: [DROPDOWN] },
   offline: { card: 'search', surface: '.offline-button' },
-  lines: { card: 'lines', surface: '.lines-popup' },
+  lines: { card: 'lines', surface: '.lines-dock' },
   details: { card: 'details', surface: '.details-panel' },
 };
 

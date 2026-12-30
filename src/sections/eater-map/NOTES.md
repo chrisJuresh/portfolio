@@ -58,8 +58,8 @@ the Slab's drawn width  /  393, the width of the phone Eater was captured at
 
 `slab.ts` holds the capture's geometry, and the composition takes it from there:
 393x852 (the file is 786x1704, proportion 2.17). The Cards carry the app's own
-frozen pixel sizes: search 366x48, results 366x112, lines 260x132, details
-390x377. At any other scale a Card is a sticker over a map of the wrong size. The
+frozen pixel sizes, off the same phone: search 369x48, results 369x112, lines 369x54,
+details 393x390. At any other scale a Card is a sticker over a map of the wrong size. The
 scale is a `transform` and never a width, because a width reflows the vendored
 markup.
 
@@ -97,7 +97,7 @@ puts its `cqw` on a descendant of the Slab.
 
 **A Card's `-x` and `-y` are both shares of the Slab's width**, because `top` is
 written in `cqw` and not as a percentage. That is why `--eater-map-card-details-y`
-is 1.236. `--eater-map-card-scale` multiplies the derived scale; 1 is life size.
+is 1.1756. `--eater-map-card-scale` multiplies the derived scale; 1 is life size.
 
 The plane is not clipped. Cards overhang it by design, and `overflow` is a
 grouping property (below).
@@ -197,7 +197,7 @@ In the flat drawing it works, and costs the text its sharpness (below).
   is what makes the map slide under a rising Card, and what lines every copy up
   with the map below the band.
 - **One backdrop per surface, never one per Card.** There are five: `.search`,
-  `.offline-button` and `.results-panel` on the search Card, `.lines-popup`,
+  `.offline-button` and `.results-shell` on the search Card, `.lines-dock`,
   `.details-panel`. One box round the search pair welds two pills with an 8px gap
   into one component the app does not have.
 - **The app's own `backdrop-filter`s are turned off by name everywhere**
@@ -238,8 +238,7 @@ go on something that rule cannot reach.
 which is about 8 plane-px at 0.016 and 52deg. `EaterMap.astro` spends twice that,
 because at exactly the minimum the two are a hairline apart. Write it from the two
 Tokens and never as a number, or a change to either walks the edge back into the
-bar. It is not multiplied by `--eater-map-solid`: below the band a dropdown lying
-against its bar is still not an interface the app has.
+bar. Below the band nothing projects, and the gap is the app's own 8px.
 
 No Check asserts the clearance, since that would recompute the page's own
 arithmetic. The Check asserts that no two surfaces overlap on the plane, at both
@@ -255,32 +254,27 @@ slide out from under its glass when somebody dragged the thickness.
 root's inline style. Without the restatement on `.eater-map__hang` (2, read from
 `cards.json`) the panel falls back to 4 rows and overflows its host box silently.
 
-`--eater-map-card-lines-y` is 0.61 to leave room for the dropdown, and
-`-lines-x` 0.055 lines the popup up with the bar.
+**Nothing in a Card scrolls.** The app scrolls the dropdown, the stations strip, the
+write-ups and the row of buttons, and holds each scroll where it is, so a finger on its
+way down the page would move the app's words and not the page. `cards.ts` refuses the
+dropdown the pointer, inline, because `cards.css` gives it `pointer-events: auto`.
+`cards-shape.css` hides the overflow of the rest, which leaves their text selectable.
+Never write an inline style on the strip's `.row`: it has one of the app's own, which
+draws the fade under the arrow, and the parser keeps only the first.
 
-**The dropdown refuses the pointer, and it alone does.** It is a scroll container
-with every match in it and `overscroll-behavior: contain`, so a finger dragging the page
-over it would scroll restaurants instead. `cards.ts` writes the refusal inline,
-because `cards.css` gives the panel `pointer-events: auto`. Refusing it on every
-surface would make the details paragraph unselectable.
+### What the Cards are painted with
 
-### The dark Cards are variable overrides, not a fork
+They arrive in the app's own dark theme. **Below the band they keep it**: the drawing is
+the app's screen, so it wears the app's paint, its hairlines and its shadows, and the
+copies of the map use the app's own frost (blur 30px, saturate 1.6, no brighten). **In
+the band only the glass is restated**: four thinner tints, so the map comes through a
+raised Card, and no rims or shadows, which would draw a line where a face meets its side.
 
-`.eater-map__card` sets only variables that `cards.css` and `results.css` already
-publish, and the Check asserts that each name exists in the export. That is what
-lets a re-vendoring carry the theme.
-
-- Set them on the Card and not on the host, where they would tie with the host's
-  own rule.
-- **A re-vendoring can bring a new colour.** `--green-text` and `--blue-fill` arrived
-  that way. Look for names in `cards.css` whose light value would be unreadable here.
-- There are four tints: `--eater-map-glass`, `-glass-sheet`, `-glass-float` and
-  `-glass-thick` (the dropdown). `-glass-float` is the details sheet's own
-  background and is almost nothing, so its paragraph sits on blurred map.
-- The app's hairline rims and drop shadows are multiplied by
-  `1 - --eater-map-solid`. In the band they draw a line where a Card's face meets
-  its side; below it they are the app's own. The details sheet's upward shadow is
-  a literal in `cards.css` and stays.
+`.eater-map__card` sets only variables that `cards.css` already publishes, and the Check
+asserts that each name exists there. Set them on the Card and not on the host, where they
+would tie with the host's own rule. `-glass-float` is the details sheet and the strip,
+and is almost nothing, so their words sit on blurred map. Shadows that `cards.css` writes
+as literals stay.
 
 ### A shape is the one thing a variable cannot carry
 
@@ -441,11 +435,14 @@ sets it on the backdrop, the edge and the hang box.
 
 ### Where the pieces lie on the map
 
-The flat places are the app's own: `--eater-map-card-search-y` is 0.0305, which is
-12/393, and `-search-x` is 0.034, which centres 366 in 393. The two are different
-numbers on purpose. A raised Card shows `y + slide-y`, so **change both together**
-to keep the raised drawing where it is. `-search-y` also decides which piece of
-map the glass carries.
+The flat places are the app's own, off the phone the Cards were taken from: `x` and `y`
+in `assets/cards/cards.json` over 393. **The Check compares the two below the band**, so
+a re-vendoring that moves a surface fails until the Tokens follow. A raised Card shows
+`y + slide-y`, so change both together to keep the raised drawing where it is. `-y` also
+decides which piece of map the glass carries.
+
+On the phone the strip lies 8px above the sheet. Raised, it slides 0.09 up to clear the
+sheet's edge as well as its face.
 
 ## The leader lines, and why a stylesheet cannot draw one
 
@@ -846,10 +843,10 @@ only from its own folder and the Kernel.
 
 | file | what it is |
 | --- | --- |
-| `cards.json` | the Eater commit, the restaurant, the export window, each Card's file and size, the row cap |
-| `cards.css` | every rule the three surfaces use, under one host |
+| `cards.json` | the Eater commit, the restaurant, the phone, each surface's file, size and place on it, the row cap |
+| `cards.css` | every rule the four surfaces use, under one host |
 | `search.html`, `lines.html`, `details.html` | one Card each |
-| `results.html`, `results.css` | the dropdown, from a second run |
+| `results.html` | the dropdown |
 
 - **The host `.eater-cards` is the containment.** Every selector begins with it,
   including what was `:root`, `html`, `body` and `*` in the app. The stylesheet is
@@ -871,28 +868,20 @@ which keeps the text and drops the outline entry.
   name.
 
 **The Cards' words are the app's and are not Content.** The Editor must not offer
-to rewrite another repository's interface. To show another restaurant, regenerate:
-
-```bash
-node design/eater-cards/vendor.mjs --write
-```
-
-after changing it in `design/eater-cards/config.json`. That README says what a
-restaurant has to have. The details Card is the one to watch: it stands on the Slab's
-foot, and a restaurant with more facts has a taller one.
+to rewrite another repository's interface. To take them again, or show another
+restaurant: [`docs/agents/recapture.md`](../../../docs/agents/recapture.md).
 
 The `unpublishable` Check scans these words too. If a term in the author's local
 denylist collides with one, choose another restaurant; never add an exception.
 
 ## The Slab's own file
 
-`/portfolio/img/eater/slab.webp`, about 216 KB, written by
-`design/eater-slab/capture-slab.mjs` and named in `slab.ts`. The capture is a PNG
-of about a megabyte, re-encoded in the same Chromium. It is Eater's own dark theme over
-the West End, at a pinned weekday lunchtime.
+`/portfolio/img/eater/slab.webp`, about 240 KB, written by
+`design/eater-slab/capture-slab.mjs` and named in `slab.ts`: Eater's own dark theme over
+the West End, at a pinned weekday lunchtime. `docs/agents/recapture.md` is how it is
+taken again. `/portfolio/img/` is cached for a day, so the `?v=` stamp in `slab.ts` has
+to move with the file; `recapture-eater.mjs` does that.
 
-- **Update the `?v=` stamp in `slab.ts` after a capture.** `/portfolio/img/` is
-  cached for a day. The script prints the value last.
 - `loading="lazy"` still fetches before `load` in the band. Chromium's distance
   threshold is about 1250px and the Section is 900px below the fold at 1440x900,
   700px at 1100x700.
@@ -1046,7 +1035,7 @@ count is printed here.
 **Offline is something the reader waits for, and the words have to say so.** The
 map saves itself on the first visit, but only once about 90 MB has arrived.
 
-**A Point describes the surface its line ends on.** `lines` ends on the card of
+**A Point describes the surface its line ends on.** `lines` ends on the strip of
 nearby stations, so its words are about reaching the restaurant and not about how
 the rail lines are drawn.
 
@@ -1103,12 +1092,11 @@ and re-make the mutation when you change its assertion.
 - `tabindex` or `role="presentation"` dropped.
 - One backdrop round the search pair; an opaque Card; a corner radius typed here.
 - The boost division dropped (seen at 1.1, invisible at 1).
-- `--label` dropped from the dark theme; a variable overridden that the export
-  does not publish.
+- A variable overridden that the export does not publish.
 - The details foot left square, or "fixed" through `--r-sheet`; `cards-shape.css`
   anchored on `.eater-map__card`; the edge drawn square under a round backdrop.
-- The row cap dropped (4 rows shown for 2); `--eater-map-card-lines-y` back to
-  0.306, where the popup and the dropdown overlap.
+- The row cap dropped (4 rows shown for 2); `--eater-map-card-lines-y` at 0.306, where
+  the strip and the dropdown overlap; a Card moved off the place the app gives it.
 
 **The edge**
 

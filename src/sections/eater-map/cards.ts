@@ -1,4 +1,4 @@
-import { ANCHORED_AT, type CardName, DROPDOWN, type Part, PARTS } from './leaders';
+import { ANCHORED_AT, type CardName, DROPDOWN_LIST, type Part, PARTS } from './leaders';
 import manifest from './assets/cards/cards.json';
 import details from './assets/cards/details.html?raw';
 import lines from './assets/cards/lines.html?raw';
@@ -90,7 +90,7 @@ import search from './assets/cards/search.html?raw';
  * scroll does NOT chain when the panel reaches its end. The page appears stuck.
  *
  * `pointer-events: none` on the panel is the refusal, and it has to be INLINE
- * for a second reason on top of the scoping one: `results.css` gives the panel
+ * for a second reason on top of the scoping one: `cards.css` gives the panel
  * `pointer-events: auto` explicitly — it is a live control floating inside a
  * shell the app has made inert — so nothing this Section could write in a
  * stylesheet outweighs it without `!important`, and an inline declaration does.
@@ -100,7 +100,10 @@ import search from './assets/cards/search.html?raw';
  * take the details sheet's own paragraph out of reach of a selection, which is
  * exactly the thing `inert` was rejected for above and an acceptance criterion of
  * #176. Nothing is lost on the dropdown, because every row in it is a `<button>`
- * and the first refusal has already made those unselectable.
+ * and the first refusal has already made those unselectable. The strip's and
+ * the details sheet's scrollers are stopped in `cards-shape.css` instead: their words
+ * stay selectable, and the strip's row carries an inline style of the app's own, which
+ * one written here would replace.
  */
 
 /** Everything the browser will let a reader focus or press. */
@@ -313,7 +316,7 @@ const hungOn = (card: CardName): Part | undefined =>
 
 /**
  * Stacked back to front, which is also how the app stacks them: the detail panel
- * is a sheet over the map, the lines popup floats above that, and the search bar
+ * is a sheet over the map, the stations strip floats above that, and the search bar
  * is the one thing always on top.
  */
 export const CARDS: readonly Card[] = [
@@ -323,7 +326,7 @@ export const CARDS: readonly Card[] = [
     name: 'search',
     html: anchored(asPicture(search), 'search'),
     surfaces: partsOf('search'),
-    hung: asPicture(results, [DROPDOWN]),
+    hung: asPicture(results, [DROPDOWN_LIST]),
     hungFor: hungOn('search'),
     rows: VENDORED.find((one) => one.name === 'results')?.rows,
   },
