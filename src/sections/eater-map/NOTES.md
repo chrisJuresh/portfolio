@@ -313,8 +313,14 @@ throughout. `assemble.ts` lays it out, as shares of the Timeline:
 | the title's lines | 0.03 | 0.405 |
 | the copy's rule, then the copy | 0.02 | 0.48 |
 | the Points' rows, then their icons | 0.08 | 0.57 |
-| the Cards: details and lines together, then search | 0.24 | 1 |
-| the leader lines: details and lines, then search, offline | 0.28 | 0.82 |
+| the four parts: offline, search, lines, details, 0.1 apart | 0.2 | 1 |
+| the leader lines, in the same order | 0.24 | 0.8 |
+
+The parts leave from the top of the map down. Every piece moves up the screen, so in this
+order none covers another: the sheet before the strip slides over it, and so do the search
+results over the Offline button. The Offline button is
+drawn on the search Card and has a lift of its own, `--eater-map-offline-lift`, which
+`timeline.ts` writes on the Card because a re-glass rebuilds the button's boxes.
 
 Each leader line draws while its Card is climbing; its tip pops as it lands and a
 ring goes out from it.
@@ -382,7 +388,10 @@ only the component that Point names. Everything else stays where it is.
 
 ```css
 --eater-map-card-held: calc(var(--eater-map-card-lift) * (1 - var(--eater-map-card-drop)));
---eater-map-part-fall: calc(var(--eater-map-card-held) * var(--eater-map-part-drop));
+--eater-map-part-fall: calc(
+  (var(--eater-map-card-lift) - var(--eater-map-part-lift) * (1 - var(--eater-map-part-drop))) *
+    (1 - var(--eater-map-card-drop))
+);
 ```
 
 The rise and both slides are terms of `held`, so a lowered piece rests exactly

@@ -26,7 +26,7 @@ import { assemble } from './assemble';
  * WHAT THE PROGRESS MEANS. 0 is flat and bare, 1 is raised and whole: the first
  * quarter is the ASSEMBLY — the grid, the words and the Points coming on
  * (assemble.ts) — and the back three quarters are the three Cards
- * climbing, the sheet and its strip first and the search after, each rule drawing out to its part
+ * climbing, their four parts one after another, each rule drawing out to its part
  * as it goes. That mapping is fixed and holds at every window, so `seek(0.4)` is
  * a deterministic frame for a Check to read and for the Editor to scrub. The
  * FEEL is inside the Timeline since the assembly — each track carries its own
@@ -65,16 +65,17 @@ import { assemble } from './assemble';
  * the grid, the words and the map coming on — and the Cards leave a Slab that has
  * just been lit rather than one that was always there. NOTES.md, "The assembly".
  */
-const LAG = 0.24;
-const RISE = 0.52;
+const LAG = 0.2;
+const RISE = 0.5;
 
 /**
- * How long after LAG each Card leaves the map, in document order: the details, the stations
- * strip, the search. The strip and the sheet are a pair and climb as one, because a strip
- * that followed the sheet was tucked under it on the way. LAG + RISE + the last of them = 1.
+ * How long after LAG each part leaves the map: one after another, from the top of the map
+ * down. Every piece moves up the screen, so in this order none slides over another: the sheet
+ * first covers the strip, and the search bar's results before the Offline button cover that.
+ * LAG + RISE + the last of them = 1.
  */
-const LEAVES = [0, 0, 0.24];
-const leaves = (index: number) => LEAVES[index] ?? 0;
+const LEAVES: Record<string, number> = { offline: 0, search: 0.1, lines: 0.2, details: 0.3 };
+const leaves = (part: string) => LEAVES[part] ?? 0;
 
 /**
  * The climb's own ease, and it overshoots: each Card comes off the map a little
@@ -207,12 +208,21 @@ export default function mountLift(root: HTMLElement): gsap.core.Timeline | void 
   lift.to({ p: 0 }, { p: 1, duration: 1, ease: 'none' }, 0);
 
   lift
-    // The detail panel and the strip over it leave the map first, and the search bar last.
+    // Each Card at its own part's moment, and the search Card at the search bar's.
     .fromTo(
       cards,
       { '--eater-map-card-lift': 0 },
-      { '--eater-map-card-lift': 1, duration: RISE, ease: CLIMB, stagger: leaves },
+      { '--eater-map-card-lift': 1, duration: RISE, ease: CLIMB, stagger: (_, card: Element) => leaves(card.getAttribute('data-eater-map-card') ?? '') },
       LAG,
+    )
+    // The Offline button is drawn on the search Card and leaves before it, so it has a lift of
+    // its own (cards-drop.css). Written on the Card and inherited, because a re-glass rebuilds
+    // two of the button's three boxes and a tween would be left holding the old ones.
+    .fromTo(
+      cards.filter((card) => card.getAttribute('data-eater-map-card') === 'search'),
+      { '--eater-map-offline-lift': 0 },
+      { '--eater-map-offline-lift': 1, duration: RISE, ease: CLIMB },
+      LAG + leaves('offline'),
     );
 
   // THE LEADER LINES REDRAW ON EVERY TICK OF THE LIFT, and this is the whole of
@@ -230,7 +240,7 @@ export default function mountLift(root: HTMLElement): gsap.core.Timeline | void 
   // THE ASSEMBLY, AFTER THE RULES ARE FIRST DRAWN, because it times each rule's
   // shoulder off the rule's own two legs — and before anything reads the gate.
   // assemble.ts has the choreography; none of it moves a box a rule is drawn from.
-  const gated = assemble(root, lift, cards, { lag: LAG, rise: RISE, leaves });
+  const gated = assemble(root, lift, { lag: LAG, rise: RISE, leaves });
   gated.regime(collapsed(root));
 
   lift.eventCallback('onUpdate', () => {

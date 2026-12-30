@@ -51,13 +51,21 @@
  * and a surface measured while its component is half way down is measured
  * exactly where it is drawn at rest.
  *
+ * A PART MAY ALSO LIFT AT ITS OWN MOMENT. `--eater-map-part-lift` is the Card's own lift
+ * unless a rule below says otherwise, and then the fall is `held * d` exactly as above. The
+ * Offline button's is its own, so it leaves the map before the search bar it is drawn beside.
+ *
  * 0 IS WHERE IT RESTS, which is the finished Exploded View and the same promise
  * `--eater-map-card-drop` makes: a reader whose scripts never arrived loses the
  * asking and no claim.
  */
 [data-eater-map-part] {
   --eater-map-part-drop: 0;
-  --eater-map-part-fall: calc(var(--eater-map-card-held) * var(--eater-map-part-drop));
+  --eater-map-part-lift: var(--eater-map-card-lift);
+  --eater-map-part-fall: calc(
+    (var(--eater-map-card-lift) - var(--eater-map-part-lift) * (1 - var(--eater-map-part-drop))) *
+      (1 - var(--eater-map-card-drop))
+  );
   translate: calc(
       -1 * var(--eater-map-part-fall) * var(--eater-map-part-reach-x) * 100cqw /
         var(--eater-map-card-total)
@@ -66,4 +74,8 @@
       -1 * var(--eater-map-part-fall) * var(--eater-map-part-reach-y) * 100cqw /
         var(--eater-map-card-total)
     );
+}
+
+[data-eater-map-part="offline"] {
+  --eater-map-part-lift: var(--eater-map-offline-lift, var(--eater-map-card-lift));
 }

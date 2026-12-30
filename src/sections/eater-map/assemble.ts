@@ -26,8 +26,8 @@
 export interface Climb {
   readonly lag: number;
   readonly rise: number;
-  /** How long after `lag` a Card leaves, by its place in the document. */
-  readonly leaves: (index: number) => number;
+  /** How long after `lag` a Card leaves, by the part it is. */
+  readonly leaves: (part: string) => number;
 }
 
 export interface Assembly {
@@ -67,7 +67,6 @@ const at = (start: number, length: number): number => Math.max(0, Math.min(start
 export function assemble(
   root: HTMLElement,
   lift: gsap.core.Timeline,
-  cards: HTMLElement[],
   climb: Climb,
 ): Assembly {
   const all = <T extends Element>(selector: string): T[] => [...root.querySelectorAll<T>(selector)];
@@ -114,23 +113,16 @@ export function assemble(
   track(all('.eater-map__icon'), '--eater-map-ink', 0.12, 0.3, 'power2.inOut', 0.05);
 
   // ---- the rules ----------------------------------------------------------------
-  // Each part's rule is timed off the Card it is drawn on, so the line leaves its
-  // row as that Card leaves the map and reaches the part while it is still
-  // climbing. Two parts on one Card — the search bar and its Offline button — go
-  // a beat apart, in the Points' own order.
+  // Each part's rule is timed off the part itself, so the line leaves its row as
+  // that part leaves the map and reaches it while it is still climbing.
   const overlay = root.querySelector('[data-eater-map-leaders]');
-  const onCard = new Map<Element, number>();
   for (const rule of overlay?.querySelectorAll('[data-eater-map-leader]') ?? []) {
     const part = rule.getAttribute('data-eater-map-leader');
     if (!part || !overlay) continue;
     const anchor = root.querySelector(`[data-eater-map-anchor="${part}"]`);
-    const card = anchor?.closest<HTMLElement>('[data-eater-map-card]');
-    const index = card ? cards.indexOf(card) : -1;
-    if (index < 0) continue;
-    const beat = onCard.get(card!) ?? 0;
-    onCard.set(card!, beat + 1);
+    if (!anchor) continue;
 
-    const from = climb.lag + climb.leaves(index) + 0.04 + beat * 0.04;
+    const from = climb.lag + climb.leaves(part) + 0.04;
     const draw = 0.26;
     track(rule, '--eater-map-draw', from, draw, 'power2.inOut');
     // The shoulder's dot pops as the drawn line reaches it, which is the share of
