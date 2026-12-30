@@ -28,7 +28,7 @@ const GLOSSARY = terms(CONTEXT);
 // ---------------------------------------------------------------------------
 
 test('the glossary is read out of CONTEXT.md and not held anywhere else', () => {
-  for (const term of ['Portfolio', 'Section', 'Front Screen', 'Projects Panel', 'Rail', 'Frame', 'Plinth', 'Cut Title', 'Timeline', 'Token', 'Override', 'Annotation']) {
+  for (const term of ['Portfolio', 'Section', 'Front Screen', 'Photo Gallery', 'Eater Map', 'Scene', 'Pile', 'Strip', 'Token', 'Override', 'Annotation']) {
     assert.ok(GLOSSARY.includes(term), `${term} is in CONTEXT.md and should be a term`);
   }
   assert.ok(!GLOSSARY.includes('Avoid'), 'the Avoid lines are not terms');
@@ -41,19 +41,17 @@ test('a term is a bolded line ending in a colon, and nothing else is', () => {
 });
 
 test('a Section’s own name comes from its folder', () => {
-  assert.equal(name({ section: 'projects-panel', root: true }, GLOSSARY).phrase, 'the Projects Panel');
+  assert.equal(name({ section: 'photo-gallery', root: true }, GLOSSARY).phrase, 'the Photo Gallery');
   assert.equal(name({ section: 'front-screen', root: true }, GLOSSARY).phrase, 'the Front Screen');
-  assert.equal(name({ section: 'projects-panel', root: true }, GLOSSARY).vocabulary, true);
+  assert.equal(name({ section: 'photo-gallery', root: true }, GLOSSARY).vocabulary, true);
 });
 
 test('a part the glossary names is named the glossary’s way', () => {
   for (const [part, phrase] of [
-    ['frame', 'the Projects Panel’s Frame'],
-    ['plinth', 'the Projects Panel’s Plinth'],
-    ['rail', 'the Projects Panel’s Rail'],
-    ['cut-title', 'the Projects Panel’s Cut Title'],
+    ['scene', 'the Front Screen’s Scene'],
+    ['strip', 'the Front Screen’s Strip'],
   ]) {
-    const named = name({ section: 'projects-panel', part }, GLOSSARY);
+    const named = name({ section: 'front-screen', part }, GLOSSARY);
     assert.equal(named.phrase, phrase);
     assert.equal(named.vocabulary, true);
   }
@@ -75,8 +73,8 @@ test('an element with no part of its own is named by the one it is inside', () =
 });
 
 test('an element inside something the glossary names keeps the glossary’s word', () => {
-  const named = name({ section: 'projects-panel', part: null, inside: ['frame'], tag: 'div' }, GLOSSARY);
-  assert.equal(named.phrase, 'the Projects Panel’s Frame, its <div>');
+  const named = name({ section: 'front-screen', part: null, inside: ['scene'], tag: 'div' }, GLOSSARY);
+  assert.equal(named.phrase, 'the Front Screen’s Scene, its <div>');
 });
 
 test('an element belonging to no Section at all is still named', () => {
