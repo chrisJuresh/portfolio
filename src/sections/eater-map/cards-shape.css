@@ -24,3 +24,17 @@
 .eater-cards .eater-map__surface .details-panel[data-eater-card='details'] {
   border-radius: var(--r-sheet);
 }
+
+/*
+ * THE STRIP AND THE DETAILS SHEET DO NOT SCROLL. The app scrolls the strip's stations,
+ * the write-ups and the buttons, and holds the scroll there, so a finger on its way
+ * down this page would move the words and not the page. Hidden rather than refused the pointer, which
+ * would take the paragraph out of reach of a selection.
+ */
+.eater-cards .eater-map__surface [data-eater-card='lines'] .row,
+.eater-cards .eater-map__surface [data-eater-card='details'],
+.eater-cards .eater-map__surface [data-eater-card='details'] .descriptions,
+.eater-cards .eater-map__surface [data-eater-card='details'] .actions {
+  overflow: hidden;
+  overscroll-behavior: auto;
+}

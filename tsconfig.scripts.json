@@ -21,9 +21,9 @@
   //   `design/`           is NOT here either, and nothing else claims it — its
   //                       generators are run by hand rather than by the build,
   //                       so a type error in one costs a run and not a deploy.
-  //                       That holds even for `design/eater-slab/retheme.mjs`,
+  //                       That holds even for `design/eater-slab/audit.mjs`,
   //                       which the Agent Contract names as a seam: its
-  //                       `@typedef`s are documentation, and `pnpm test` is what
+  //                       types are documentation, and `pnpm test` is what
   //                       actually covers it. Said here because #183's rule is
   //                       that a file is in a project or in none, honestly.
   //   `scripts/static-tree.mjs` is here because `scripts/feature/` imports it,

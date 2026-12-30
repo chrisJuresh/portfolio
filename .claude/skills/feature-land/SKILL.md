@@ -53,15 +53,9 @@ by mistake.
 
 ## After it succeeds
 
-Two things it deliberately leaves to you:
-
-1. **Close the issue by hand.** `Closes #n` never fires here — GitHub auto-closes
-   only on a merge into the default branch, which is `main`. The closing comment
-   is where the acceptance criteria get ticked off against what actually shipped.
-   `docs/agents/issue-tracker.md` has the recipe.
-2. **Commit the friction log if it grew.** If anything refused the command it
-   says so and names the entries it appended to `docs/friction-log.md` in the main
-   checkout. That file is the record of gates that cost tokens.
+**Commit the friction log if it grew.** If anything refused the command it says so
+and names the entries it appended to `docs/friction-log.md` in the main checkout.
+That file is the record of gates that cost tokens.
 
 There is nothing to exit. Nothing entered the worktree in the first place —
 `CLAUDE.md` and `/feature-start` both say not to call `EnterWorktree` — so the

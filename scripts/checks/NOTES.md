@@ -120,7 +120,7 @@ to something else. A Check nobody has tried to break is a Check nobody knows the
 strength of.
 
 `projects-panel` follows it, and it is where that record is worth reading before
-touching either file: `src/sections/projects-panel/NOTES.md` lists the twelve
+touching either file: `src/sections/projects-panel/NOTES.md` lists the
 mutations it catches, the three Token moves it must not, and why its tolerance is
 three ten-thousandths of the Frame's width rather than something comfortable — at
 anything looser the one mutation it most exists for walked straight through it. It
@@ -590,11 +590,7 @@ holding every Section's Content and Tokens and a copy of the Overrides file, and
 compares the real files before and after: it runs from the pre-commit hook, and a
 Check that edited the tree it was gating would put a file it wrote into the commit
 it was checking. `scripts/editor/NOTES.md` is the authority, and it is where this
-Check's mutation record lives — thirty of them, four for Content, five for the
-Tokens and Timeline halves #144 added, nine for the measuring half of #145, three
-for the corner handles of #162, three for the undo stack, three for a press
-inside what is already picked, and three for the redraw a Token the drawing is
-GENERATED from needs (#196).
+Check's mutation record lives.
 
 One thing it asserts in two halves rather than one, because they are two claims: a
 Token's value is baked into the served build's stylesheet, so a drag has to move

@@ -2,44 +2,49 @@
   "generator": "design/eater-cards/vendor.mjs",
   "eater": {
     "repo": "chrisJuresh/eater-map-site",
-    "commit": "87eab9a4d07345c07210a272cf65d3f5bb7d6d26",
-    "subject": "Draw restaurant dots at 80% and trainlines at 70%"
+    "commit": "36c61ac4eec7c6155006d2591ddc7c4af501f38f",
+    "subject": "Merge pull request #98 from chrisJuresh/release-2026-12-26-google-contact"
   },
-  "restaurant": {
-    "id": "ZXQyOm1hcDo1NzgyMTI:025",
-    "name": "Bar Italia",
-    "address": "22 Frith St, Soho, London W1D 4RF, UK"
-  },
+  "restaurant": "Noble Rot Soho",
+  "query": "Noble Rot",
+  "theme": "dark",
   "viewport": {
-    "width": 390,
-    "height": 844
+    "width": 393,
+    "height": 852
   },
   "host": "eater-cards",
   "cards": [
     {
       "name": "search",
       "file": "search.html",
-      "width": 366,
-      "height": 48
+      "width": 369,
+      "height": 48,
+      "x": 12,
+      "y": 12
     },
     {
       "name": "lines",
       "file": "lines.html",
-      "width": 260,
-      "height": 176
+      "width": 369,
+      "height": 54,
+      "x": 12,
+      "y": 400
     },
     {
       "name": "details",
       "file": "details.html",
-      "width": 390,
-      "height": 366
+      "width": 393,
+      "height": 390,
+      "x": 0,
+      "y": 462
     },
     {
       "name": "results",
       "file": "results.html",
-      "width": 366,
+      "width": 369,
       "height": 112,
-      "style": "results.css",
+      "x": 12,
+      "y": 68,
       "rows": 2
     }
   ]

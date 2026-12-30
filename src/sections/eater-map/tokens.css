@@ -324,13 +324,13 @@
      the Card 2.17 times as far as dragging the other and neither control said
      so. A share of the width is what everything else on the plane is — the rise,
      the slides, the thickness — so it is the one the pair collapsed onto, and it
-     is why `details-y` is greater than 1: 57% of the way down a phone is 1.24
+     is why `details-y` is greater than 1: 54% of the way down a phone is 1.18
      phone-widths.
 
      Dragging one moves the Card across the picture rather than across the page,
      and the arrangement holds at every size the Slab is drawn at. The app's own
-     layout is where these start: the search bar inset at the top, the lines
-     popup under it, the detail panel as a sheet across the foot. These are where
+     layout is where these start: the search bar inset at the top, the
+     detail panel as a sheet across the foot, the stations strip lying on it. These are where
      each Card sits FLAT on the picture; how far off it each one comes, and where
      it slides to as it climbs, are under the Lift below.
 
@@ -343,64 +343,23 @@
      than life; 1 is the screenshot. */
   --eater-map-card-scale: 1;
 
-  /* THE APP'S OWN TOP INSET, AND IT IS 12 AND NOT A NUMBER CHOSEN BY EYE (#213).
-     Eater's `.topbar` is `top: max(12px, env(safe-area-inset-top)); left: 12px`,
-     and the Slab is that app captured in a browser at 393x852 where the safe area
-     is 0 — so the bar sits 12 capture-pixels below the top of this very picture.
-     Measured on the running app rather than read off the stylesheet: at 393x852
-     its rect is 12, 12, 369 x 48.
+  /* WHERE THE APP ITSELF PUTS EACH ONE, on the phone the Cards and the Slab were both
+     taken at: `x` and `y` in `assets/cards/cards.json` over its 393. The `eater-map`
+     Check compares the two below the band, where the drawing IS that phone, so a
+     re-vendoring that moves a surface says so. The stations strip stands 8px above
+     the details sheet, and the sheet on the foot of the screen.
 
-     `0.152` shipped here, which is 59.7 capture-pixels, and it was the one Card
-     whose flat place was not the app's. It read as harmless for as long as nobody
-     could see it: the Lift's near end is not a frame the drawing rests at, so the
-     only thing that ever put a piece back on the map was #213's Drop — and the
-     Drop's whole claim is *this is where the search bar actually sits*, made by
-     landing it somewhere it does not.
-
-     THE X IS THE APP'S TOO, AND IT IS 0.034 RATHER THAN 12/393 FOR A REASON. The
-     Cards were captured at 390 wide and the Slab at 393, so the vendored bar is
-     366 where the app's is 369; left-aligning it on 12 would put 12 down one side
-     and 15 down the other. 13.5 centres the difference, which is what the app's
-     own symmetry looks like. The details sheet's `x` is the same arithmetic.
-
-     AND THE SLIDE BELOW ABSORBS THE MOVE, so the drawing at rest is the drawing
-     the author composed: this Token and `--eater-map-card-search-slide-y` are the
-     flat place and the climb, and only their SUM is what a reader turning onto the
-     Section sees. Correcting one without the other would have been a composition
-     nobody chose, 47.7 capture-pixels up the plane.
-
-     ONE THING DOES MOVE AT REST, AND IT IS THE RIGHT THING. `glass.ts` offsets each
-     surface's blurred copy of the Slab by the Card's RESTING PLACE and never by its
-     drift — that is the parallax, a sheet of glass lifted off a table showing the
-     piece of table it was lying on. So this Token is which piece, and the search
-     Card now carries the map from under the app's own search bar rather than from
-     47.7 pixels below it. Measured at 1440x900, over the 730x610 crop that holds
-     the whole drawing: 25,662 of those pixels change and none by more than 95 of
-     255, which is a heavily blurred picture sliding under glass. */
-  --eater-map-card-search-x: 0.034;
+     Only the SUM of one of these and its slide below is what a reader sees raised,
+     so change both together to keep the raised drawing where it is. `glass.ts`
+     takes the map behind each Card from here. */
+  --eater-map-card-search-x: 0.0305;
   --eater-map-card-search-y: 0.0305;
 
-  /* THE RAIL POPUP MOVED DOWN THE SLAB, AND THE SEARCH CARD'S ARRIVAL IS WHY
-     (#194). At the search bar's own place the results dropdown now hangs 112
-     capture-pixels below it, and the popup stood where the dropdown lands. So
-     the head of the Slab reads down as one stack: the bar, what searching it
-     produces, and then the rail lines. Chosen so that the two clear each other
-     at both ends of the band and at both ends of the Lift, which the `eater-map`
-     Check asserts — the drift the Lift spends is different for the two Cards, so
-     the flat arrangement is the tighter of the two and is also what a reader
-     below the band is looking at.
+  --eater-map-card-lines-x: 0.0305;
+  --eater-map-card-lines-y: 1.0178;
 
-     AND IT IS LEFT-ALIGNED WITH THE SEARCH BAR, which the `y` above moved for and
-     the `x` did not. `0.304` shipped here — the value from before the Section was
-     recomposed — so the popup sat out in the middle of the Slab while the two
-     surfaces above it shared a left margin. `0.055` puts its left edge on theirs,
-     and the head of the Slab reads down one near-side stack rather than as three
-     things at three indents. #187 named this value; only the `y` was taken. */
-  --eater-map-card-lines-x: 0.055;
-  --eater-map-card-lines-y: 0.61;
-
-  --eater-map-card-details-x: 0.004;
-  --eater-map-card-details-y: 1.236;
+  --eater-map-card-details-x: 0;
+  --eater-map-card-details-y: 1.1756;
 
   /* ---- the plane's attitude, which the Lift does not touch -----------------
      `tilt` tips the top of the phone away from the reader and `swing` turns it on
@@ -470,7 +429,7 @@
 
   /* Each Card's own depth, as a share of the rise — which is to say its place in
      the stack. These are the app's own stacking order: the detail panel is a
-     sheet over the map, the lines popup floats above it, and the search bar is
+     sheet over the map, the stations strip floats above it, and the search bar is
      the one thing always on top.
 
      THE THREE RISE TOGETHER, AND THAT IS WHAT THESE NUMBERS ARE FOR. They were
@@ -497,23 +456,16 @@
      where that Card goes, which is what the reference actually shows, and none of
      them is larger than 0.11.
 
-     THE SEARCH CARD'S `slide-y` IS POSITIVE, AND THAT IS THE COST OF ITS FLAT
-     PLACE BEING CORRECTED RATHER THAN A CHANGE OF MIND ABOUT THE CLIMB (#213).
-     The pair sums to where the Card stands at rest — `y + slide-y - rise x
-     depth-y` — so moving the flat place 0.1215 up the plane and the slide 0.1215
-     down it leaves every surface's rect on the plane identical to the digit, which
-     is what was wanted: the bar landed in the wrong place when a reader dropped
-     it, and stood in the right one. What the glass CARRIES does move, and the
-     block by `--eater-map-card-search-y` says why that is the point. The details
-     sheet already slides down as it climbs. */
-  --eater-map-card-search-slide-x: -0.02;
+     The strip goes with the sheet: the same slide across, and a little less down,
+     so that raised they are still the pair they are on the phone. */
+  --eater-map-card-search-slide-x: -0.0165;
   --eater-map-card-search-slide-y: 0.0115;
 
-  --eater-map-card-lines-slide-x: -0.045;
-  --eater-map-card-lines-slide-y: -0.02;
+  --eater-map-card-lines-slide-x: -0.096;
+  --eater-map-card-lines-slide-y: 0.075;
 
-  --eater-map-card-details-slide-x: -0.1;
-  --eater-map-card-details-slide-y: 0.075;
+  --eater-map-card-details-slide-x: -0.096;
+  --eater-map-card-details-slide-y: 0.102;
 
   /* ---- the Cards' glass, which is what they are made of (#190) --------------
      A backdrop filter had nothing to sample while the plane was a turned 3D
@@ -534,20 +486,17 @@
   --eater-map-glass-brighten: 1.32;
   --eater-map-glass-saturate: 1.05;
 
-  /* WHAT THE APP'S THREE SURFACES ARE PAINTED, in this Section's dark theme.
+  /* WHAT THE APP'S THREE SURFACES ARE PAINTED, while the drawing is raised.
      `--glass` is the search pill and the offline button, `--glass-sheet` the
      details panel where the app draws it as a side panel, and
      `--glass-sheet-float` the same panel as the floating sheet it is at the
      viewport the Cards were exported at.
 
-     THE SECTION USED TO SAY ONLY WHICH WAY THEY FILLED AND NOW SAYS WHAT THEY
-     ARE, which is a reversal worth stating. The app is light and this page is
-     dark, and there is no mix of a light glass that is a dark one — so the three
-     are restated, as an override of the names the vendored export already
-     publishes rather than as an edit to it (EaterMap.astro says why that boundary
-     holds). The alphas are the composition: they are how much map comes through,
-     and the float is near-nothing on purpose so the details paragraph sits on the
-     map rather than on a fogged panel. */
+     The app's own are nearly solid (0.8 to 0.95). These are thinner on purpose, so
+     the map comes through a raised Card, and the float is near-nothing so the
+     details paragraph sits on the map rather than on a fogged panel. They are spent
+     in the band only: below it the drawing is the app's own screen, in the app's
+     own paint (EaterMap.astro). */
   --eater-map-glass: rgba(78, 78, 88, 0.46);
   --eater-map-glass-sheet: rgba(62, 62, 72, 0.6);
   --eater-map-glass-float: rgba(255, 255, 255, 0.045);
@@ -755,7 +704,7 @@
 
   /* AND HOW FAR IN FROM THAT CORNER THE DOT ACTUALLY SITS, because a corner is
      not where the component is. Every surface in this drawing is rounded — the two
-     pills to their own half-height, the rail popup to 14px, the detail sheet to 28
+     pills to their own half-height, the stations strip to 14px, the detail sheet to 28
      — so the geometric corner of the box is outside the outline a reader sees, and
      a lit dot drawn there floats beside the component instead of resting on it.
 

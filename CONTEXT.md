@@ -201,8 +201,8 @@ is what keeps the suite small. Checks never assert whether something looks good.
 _Avoid_: test, spec, lint, validation
 
 **Agent Contract**:
-The document telling an agent what a seam and a test mean in this repository,
-read before any spec or implementation.
+The document telling an agent what can be verified in this repository and how,
+read before adding a Check or trusting a measurement.
 _Avoid_: guidelines, conventions, readme
 
 ## Beyond this repository
@@ -218,6 +218,6 @@ framerate, a starting state, and segments — and encodes the result as a clip.
 _Avoid_: the recorder, the video tool
 
 **Roll**:
-Every photograph a recording's camera passes over, collected mechanically. Its
-companion is the signed list of which are obscured before capture.
+Every photograph a recording's camera passes over. The vault's own filters choose
+it, and leave out anybody the author knows.
 _Avoid_: the photo list, the manifest

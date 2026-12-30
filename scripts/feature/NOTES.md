@@ -113,11 +113,11 @@ does not fail loudly; it drops every live feature and takes its port with it.
 ## Why it is `pnpm feature`, and also two skills
 
 `pnpm feature start` is what a person types. `/feature-start` and `/feature-land`
-are the same two commands as **manual-only** project skills, which is the form
-`docs/agents/claude-code-and-opus-5.md` settled on: `disable-model-invocation:
-true` keeps even their descriptions out of context until they are invoked. Neither
-form has logic in it — both run `scripts/feature/cli.mjs` — because a rule that
-lives in two places is a rule that disagrees with itself within a month.
+are the same two commands as **manual-only** project skills:
+`disable-model-invocation: true` keeps even their descriptions out of context
+until they are invoked. Neither form has logic in it — both run
+`scripts/feature/cli.mjs` — because a rule that lives in two places is a rule that
+disagrees with itself within a month.
 
 ## The things that were wrong on the first attempt
 
@@ -401,13 +401,6 @@ broke something else. Use the flag sparingly and for that reason only: a refusal
 nobody has decided about yet belongs in the log.
 
 ## What it deliberately does not do
-
-**It does not close the issue.** `Closes #n` never fires here — GitHub
-auto-closes only on a merge into the default branch, which is `main`, and nothing
-merges there from a feature. So the close stays manual, because the closing
-comment is where the acceptance criteria get ticked off against what actually
-shipped, and that is the part worth having a person write.
-`docs/agents/issue-tracker.md` has the recipe.
 
 **It does not push the feature branch.** Nothing needs it: the work is landed
 from the local branch. `land` still deletes the remote branch if one exists and

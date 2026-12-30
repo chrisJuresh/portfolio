@@ -13,7 +13,7 @@
  * a different claim about a different thing and is drawn by `leaders.ts`.
  *
  * THE ANCHOR IS A CHILD OF THE SURFACE, WHICH IS THE WHOLE POINT. A part is a
- * COMPONENT of the app — the search bar, the Offline button, the rail popup, the
+ * COMPONENT of the app — the search bar, the Offline button, the stations strip, the
  * detail sheet — and the search Card carries two of them side by side. `100%` of
  * the box the rule ends on is the browser's own arithmetic and is exact at every
  * window and at every size the Slab is drawn at; the alternative is measuring a
@@ -60,7 +60,7 @@
  * is clearing. The Cards are frozen to the viewport they were exported at, so a
  * corner radius is a constant in these units; the whole Card is then scaled onto
  * the Slab, and this scales with it. A share of the box instead would be a
- * different distance on a 366px pill and a 390px sheet, which is the one thing
+ * different distance on a 273px pill and a 393px sheet, which is the one thing
  * that has to stay the same.
  */
 .eater-cards .eater-map__face [data-eater-map-anchor] {

@@ -12,7 +12,7 @@ import { content } from './content';
 // here so the module that fetches the clip and the element that shows it name
 // one URL between them — the same arrangement the theme toggle's key has in the
 // Front Screen.
-import { POSTER, RECORDING } from './clip';
+import { POSTER, RECORDINGS } from './clip';
 import './tokens.css';
 // variants.css is deliberately NOT imported. NOTES.md, and check-source.mjs if
 // this is ever undone.
@@ -187,8 +187,8 @@ const here = 'projects';
           <video
             class="projects-panel__clip"
             poster={POSTER}
-            width={RECORDING.width}
-            height={RECORDING.height}
+            width={RECORDINGS.wide.width}
+            height={RECORDINGS.wide.height}
             autoplay
             loop
             muted
@@ -955,10 +955,8 @@ const here = 'projects';
 
   /* ---- the recording -------------------------------------------------------
      THE CLIP AND THE CONTENT BOX ARE NOT THE SAME SHAPE, and this is where that
-     is settled rather than hidden. The recording is 1440x900 — `record`'s
-     viewport, and the geometry the censored list was assembled at, so it is not
-     free to move: change it and the clip passes over photographs nobody
-     reviewed. They cannot be reconciled by choosing better numbers either: the
+     is settled rather than hidden. The recording is 1440x900, a desktop
+     window's shape. They cannot be reconciled by choosing better numbers: the
      render's Frame is 1430 wide by 735 including its titlebar, and 1430 of a 1.6
      recording is 894 tall before a titlebar is added at all. Something is
      cropped, and it is the recording rather than the window the whole design is
@@ -967,9 +965,7 @@ const here = 'projects';
      `cover` FROM THE TOP EDGE, so all of the cut comes off the bottom. That
      keeps the vault's own toolbar near the top of the box — the row that says
      this is an application and not a wall of pictures, and where a real
-     window's content starts. It is also the only direction that is SAFE:
-     cropping the bottom of the viewport can only ever remove what the clip
-     shows, and what the clip shows is what the censored list was signed against.
+     window's content starts.
 
      NEAR THE TOP AND NOT HARD AGAINST IT, WHICH IS THE CLIP'S DOING RATHER THAN
      THIS FILE'S. The titlebar is over the recording, not above it, so the strip
@@ -1543,6 +1539,56 @@ const here = 'projects';
     .projects-panel__points p {
       flex: 1 1 var(--projects-panel-stack-figure-basis);
       text-wrap: balance;
+    }
+  }
+
+  /* ---- the Frame as a phone ----------------------------------------------
+     A READER ON A PHONE IS SHOWN THE APP ON A PHONE. The same Frame, the same
+     stone and the same reflection, with the proportions of a phone and the vault's
+     own phone layout on its screen. clip.ts puts that recording in at this same
+     query, so the two have to stay equal.
+
+     The slab keeps the column's width and its depths, so a phone stands in the
+     middle of the stone where a window filled it. */
+  @media (max-width: 640px) {
+    .projects-panel {
+      --projects-panel-phone-w: min(
+        calc(var(--projects-panel-phone-share) * var(--projects-panel-w)),
+        var(--projects-panel-phone-cap)
+      );
+      /* The reflection and the contact shadow end where the phone does. */
+      --projects-panel-plinth-inset: calc(50% - var(--projects-panel-phone-w) / 2);
+    }
+
+    .projects-panel__frame {
+      /* The recording is 390 by 844, inside a body as thick on all four sides. */
+      --projects-panel-frame-ratio: calc(
+        1 / ((1 - 2 * var(--projects-panel-phone-bezel)) * 844 / 390 + 2 * var(--projects-panel-phone-bezel))
+      );
+      --projects-panel-frame-corner: var(--projects-panel-phone-corner);
+      --projects-panel-frame-inset: var(--projects-panel-phone-bezel);
+    }
+
+    .projects-panel__stage > .projects-panel__frame {
+      width: var(--projects-panel-phone-w);
+      margin-inline: auto;
+    }
+
+    .projects-panel__bar {
+      display: none;
+    }
+
+    /* The camera, over the recording. The page is filmed with this much room above
+       its title, and photographs pass under it as they do on a phone. */
+    .projects-panel__rim::before {
+      content: '';
+      position: absolute;
+      top: calc(var(--projects-panel-phone-camera-top) * 100cqw);
+      left: calc((1 - var(--projects-panel-phone-camera-w)) / 2 * 100cqw);
+      width: calc(var(--projects-panel-phone-camera-w) * 100cqw);
+      height: calc(var(--projects-panel-phone-camera-h) * 100cqw);
+      border-radius: 100vmax;
+      background: #000;
     }
   }
 

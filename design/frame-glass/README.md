@@ -77,9 +77,7 @@ against the rest of the current answer rather than against a fixed base.
 
 ## Two facts the brief got the wrong way round
 
-**The dark grey-blue border is not `record`'s.** `design/record/projects/photos-censored/project.toml`
-sets `mockup = "none"` and says why: record composites no chrome of its own, and
-the capture is bare content. The band is
+**The dark grey-blue border is not the recording's.** The capture is bare content. The band is
 `--projects-panel-frame-inset` — 0.816% of the Frame, about 8.4px at a window
 1033 wide — showing `--projects-panel-frame-fill-far`, `#131518`, which is a dark
 grey that leans blue. It is inset on three sides and flush at the top, which is
@@ -107,10 +105,9 @@ border than the band it sits inside, and it is most of what the brief is
 describing.
 
 That the clip is light is **deliberate and recent** — `4ca13a2`, "Re-cut the
-photos clip on white, and make the capture hold it there". `capture-origin.mjs`
-seeds `photos.theme = "light"` before first paint and
-`check-capture-origin.mjs` **refuses the capture** if it reads back anything
-else. So this is a decision to revisit, not a defect to fix.
+photos clip on white, and make the capture hold it there". `design/censor/vault-page.mjs`
+seeds `photos.theme` as light before first paint and `recapture.mjs` **refuses to film**
+if it reads back anything else. So this is a decision to revisit, not a defect to fix.
 
 Two different costs, and they are not the same:
 
@@ -119,13 +116,10 @@ Two different costs, and they are not the same:
   theme repaints the ground and moves nothing." A dark re-cut needs no censor
   re-review — one seeded value, and the check's expectation moved with it.
 - **The page inset is not.** `--page-inset` changes the width the justified rows
-  are packed into, so zeroing it reflows them,
-  `design/tools/collect-roll.mjs --check` reports DRIFTED, and the signed list
-  stops covering the photographs the clip passes over. That is a photograph
-  review to redo, not a number to change.
+  are packed into, so zeroing it reflows them and the picture is a different one.
 
-Which is why removing the margin belongs in **`record`, as a trim on the
-capture** rather than in the app: trimming the encoded frame leaves the layout
+Which is why removing the margin belongs in **`design/censor/recapture.mjs`, as a trim on
+the capture** rather than in the app: trimming the encoded frame leaves the layout
 untouched, so the camera sees strictly *less* than the list was signed against —
 the same argument `NOTES.md` already makes for cropping the recording from the
 top edge only. Axis F simulates that trim by scale, so it can be judged before

@@ -1,6 +1,5 @@
 /* The Effect Stack's numbers, apart from the layers that draw them, so the
-   Editor can reach every one — src/kernel/NOTES.md says what each does, and
-   design/legacy/effects-tuner.html is where these were tuned before it could.
+   Editor can reach every one — src/kernel/NOTES.md says what each does.
 
    Most are stated twice, once per theme: a texture over white and the same
    texture over black are not the same picture. The one narrow-window correction

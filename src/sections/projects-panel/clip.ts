@@ -56,10 +56,10 @@ const RECORDING_BASE = '/portfolio/video/';
  *
  * Load-bearing rather than tidy: the deployment caches `/portfolio/video/` as
  * immutable, so a re-cut clip that kept these URLs would be served from cache
- * for a year. Re-cutting the clip means changing this — design/censor/README.md
- * says so where the recording is made.
+ * for a year. Re-cutting the clip means changing this — design/censor/recapture.mjs
+ * does it as it films.
  *
- * It is written by hand here where the Plinth's plate needs no digest at all,
+ * It is written here where the Plinth's plate needs no digest at all,
  * and the difference is what the build can SEE: a `url()` in a stylesheet is
  * fingerprinted for us, and these URLs are assembled in script, where nothing
  * can. `src/kernel/corners.ts` carries its own for the same reason.
@@ -68,34 +68,35 @@ const RECORDING_BASE = '/portfolio/video/';
  * in the Kernel is: the Editor's business is a word the author chose, and this is
  * a digest a tool prints. Nothing here is authored.
  */
-const VERSION = '?v=5c18101d';
+const VERSION = '?v=338f62c7';
 
 /**
- * The still the window shows before — and instead of — the recording.
+ * The two recordings, and the one that is on a phone's screen. A phone is shown the app as a
+ * phone has it, in a Frame the shape of one: `NARROW` is the same query the component's sheet
+ * gives the Frame that shape at, and the two have to stay equal.
  *
- * Exported because the `poster` attribute is in the markup, where the element
- * is: this module and the component name one URL between them rather than two
- * that have to be kept equal.
+ * The sizes are design/censor/capture-frame.mjs's. On the element they are an intrinsic ratio
+ * for the layout before a frame has decoded.
  */
-export const POSTER = `${RECORDING_BASE}photos-grid.webp${VERSION}`;
+export const RECORDINGS = {
+  wide: { file: 'photos-grid', width: 1440, height: 900 },
+  phone: { file: 'photos-phone', width: 780, height: 1688 },
+} as const;
+type Recording = (typeof RECORDINGS)[keyof typeof RECORDINGS];
+
+const NARROW = '(max-width: 640px)';
+
+const address = ({ file }: Recording, kind: 'webp' | 'webm' | 'mp4'): string =>
+  `${RECORDING_BASE}${file}.${kind}${VERSION}`;
 
 /**
- * The recording's own pixels, on the element as `width`/`height`.
- *
- * `record`'s viewport, and the geometry design/censor/roll.json was assembled
- * at, so it is not free to move: change it and the clip passes over photographs
- * nobody reviewed. On the element it is an intrinsic ratio for the layout to use
- * before a frame has decoded, which is what stops the box collapsing under the
- * poster.
+ * The still the window shows before, and instead of, the recording. This one is the wide one
+ * and is in the markup, where there is only room for one; `mountClip` changes it on a phone.
  */
-export const RECORDING = { width: 1440, height: 900 } as const;
+export const POSTER = address(RECORDINGS.wide, 'webp');
 
-/** WebM first: it is a fifth of the MP4's bytes at the quality `record` encodes
- *  both at, so every browser that can take it should. */
-const SOURCES = [
-  { src: `${RECORDING_BASE}photos-grid.webm${VERSION}`, type: 'video/webm' },
-  { src: `${RECORDING_BASE}photos-grid.mp4${VERSION}`, type: 'video/mp4' },
-] as const;
+/** WebM first: it is the smaller of the two at the quality both are encoded at. */
+const KINDS = ['webm', 'mp4'] as const;
 
 /**
  * How far the reflection is allowed to drift before it is put back, in seconds.
@@ -111,19 +112,21 @@ const DRIFT = 0.1;
 /** The media query both refusals are written from. */
 const STILL = '(prefers-reduced-motion: reduce)';
 
-function serve(clip: HTMLVideoElement): void {
-  for (const { src, type } of SOURCES) {
-    const source = document.createElement('source');
-    source.src = src;
-    source.type = type;
-    /* Belt and braces with the check in `mountClip`: a browser that honours this
-       cannot be talked into fetching by a stale matchMedia answer either. */
-    source.media = '(prefers-reduced-motion: no-preference)';
-    clip.appendChild(source);
-  }
+function serve(clip: HTMLVideoElement, recording: Recording): void {
+  clip.replaceChildren(
+    ...KINDS.map((kind) => {
+      const source = document.createElement('source');
+      source.src = address(recording, kind);
+      source.type = `video/${kind}`;
+      /* Belt and braces with the check in `mountClip`: a browser that honours this
+         cannot be talked into fetching by a stale matchMedia answer either. */
+      source.media = '(prefers-reduced-motion: no-preference)';
+      return source;
+    }),
+  );
 
-  /* Selection has already ended in failure by now — the element was parsed with
-     no source — so appending is not enough on its own. load() restarts it. */
+  /* Selection has already ended by now, in failure or on the other recording, so
+     appending is not enough on its own. load() restarts it. */
   clip.load();
 
   /* Autoplay is the attribute's job, and it is left to do it. This only catches
@@ -134,47 +137,59 @@ function serve(clip: HTMLVideoElement): void {
 }
 
 /**
- * Hand every recording on the page its sources, unless the reader asked for
- * stillness.
+ * Give every recording on the page the still for this window, and its sources unless the
+ * reader asked for stillness. Done again when the window crosses `NARROW`, which is a phone
+ * being turned.
  *
  * Nothing here is required for the Frame to render, and this returning early is
  * the same outcome as it never being called.
  */
 export function mountClip(): void {
   const clips = [...document.querySelectorAll<HTMLVideoElement>('.projects-panel__clip')];
-  if (clips.length === 0) return;
-  if (window.matchMedia?.(STILL).matches) return;
-
   const [lead, ...followers] = clips;
   if (!lead) return;
-  serve(lead);
-  if (followers.length === 0) return;
+
+  const still = window.matchMedia?.(STILL).matches ?? false;
+  const narrow = window.matchMedia?.(NARROW);
+  const shown = (): Recording => (narrow?.matches ? RECORDINGS.phone : RECORDINGS.wide);
 
   /* THE FOLLOWERS ARE SERVED LATE, AND THAT IS THE WHOLE OF WHY THIS IS NOT A
      LOOP. Both elements name the same URL, and two media elements asking for one
-     URL at the same instant are not reliably coalesced into one request — the
-     spec does not require it and engines differ, so the honest worst case is the
-     clip fetched twice on a cold visit. Waiting for the lead's first frame means
-     the response is in the HTTP cache before the copy asks for it, which turns
-     the second fetch into a cache hit on every engine.
-     What it costs is that the marble is a still for as long as the clip takes to
-     start, and then catches up. That is the right way round: the reflection is
-     the thing that may arrive late, not the window. */
+     URL at the same instant are not reliably coalesced into one request, so the
+     honest worst case is the clip fetched twice on a cold visit. Waiting for the
+     lead's first frame means the response is in the HTTP cache before the copy
+     asks for it. What it costs is that the marble is a still for as long as the
+     clip takes to start, and then catches up. That is the right way round. */
   const follow = (): void => {
     for (const clip of followers) {
-      serve(clip);
+      serve(clip, shown());
       clip.currentTime = lead.currentTime;
-      /* `timeupdate` fires about four times a second, which is the cheapest
-         clock in the element and far more often than the drift needs. Nothing
-         here runs between ticks. */
-      lead.addEventListener('timeupdate', () => {
-        if (Math.abs(clip.currentTime - lead.currentTime) > DRIFT) {
-          clip.currentTime = lead.currentTime;
-        }
-      });
     }
   };
 
-  if (lead.readyState >= 2) follow();
-  else lead.addEventListener('loadeddata', follow, { once: true });
+  const show = (): void => {
+    const recording = shown();
+    for (const clip of clips) {
+      const poster = address(recording, 'webp');
+      if (clip.getAttribute('poster') !== poster) clip.poster = poster;
+      clip.width = recording.width;
+      clip.height = recording.height;
+    }
+    if (still) return;
+    serve(lead, recording);
+    if (followers.length > 0) lead.addEventListener('loadeddata', follow, { once: true });
+  };
+
+  /* `timeupdate` fires about four times a second, which is the cheapest clock in
+     the element and far more often than the drift needs. */
+  if (!still) {
+    lead.addEventListener('timeupdate', () => {
+      for (const clip of followers) {
+        if (Math.abs(clip.currentTime - lead.currentTime) > DRIFT) clip.currentTime = lead.currentTime;
+      }
+    });
+  }
+
+  show();
+  narrow?.addEventListener('change', show);
 }

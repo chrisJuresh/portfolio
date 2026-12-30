@@ -4,7 +4,7 @@ import { DESK, open, settle, withoutOrigin } from '../lib/page.mjs';
    point of the assertion it feeds: the two numbers have to be the same one, and
    a Check holding its own copy of the thing it is checking checks nothing. It
    is a dev-only module of Node builtins, like this file. */
-import { BAR as CLIP_CLEARANCE } from '../../../design/censor/capture-frame.mjs';
+import { BAR as CLIP_CLEARANCE, VIEWS as CLIPS } from '../../../design/censor/capture-frame.mjs';
 
 /**
  * The Frame's measured geometry, as assertions.
@@ -72,6 +72,9 @@ const SHORT = { width: DESK.width, height: 450 };
  *
  *  Inside the landing band, deliberately — the reach only exists there. */
 const MAXIMISED = { width: 1920, height: 980 };
+
+/** A phone, where the Frame is one. */
+const PHONE = { width: 390, height: 844 };
 
 /** A share of the Frame's width, and it is TIGHT ON PURPOSE. 0.0003 is 0.28px at
  *  DESK, which is fifteen times the largest disagreement the chrome actually
@@ -580,7 +583,7 @@ function drawn(read) {
       `at ${where} the titlebar covers the recording's first ${read.barRows.toFixed(2)} rows and the clip ` +
         `was cut with ${CLIP_CLEARANCE} of clear ground at the top — the vault's toolbar is back under ` +
         'the glass. Either trim the Lens, or re-cut the clip against a larger BAR in ' +
-        'design/censor/capture-frame.mjs (design/censor/README.md is the procedure)',
+        'design/censor/capture-frame.mjs (docs/agents/recapture.md is the procedure)',
     );
   }
 
@@ -1044,13 +1047,9 @@ function reflects(read) {
  * clip before any script had a chance to decline, and nothing on the page would
  * say so.
  *
- * `object-position` is the one assertion here that is about a number, and it is a
- * safety property rather than a taste one: the clip is 1440x900 and the box it
- * fills is not that shape, so something is cropped. Cropping from the top edge
- * takes it all off the BOTTOM, and removing what the recording shows is the only
- * direction the censored list is safe in — the list was signed against the
- * frames the clip passes over, and re-centring the crop shows rows nobody
- * reviewed.
+ * `object-position` is the one assertion here that is about a number. The clip is
+ * 1440x900 and the box it fills is not that shape, so something is cropped, and
+ * cropping from the top edge keeps the vault's toolbar under the titlebar.
  */
 /** Why each of the recording's four attributes is on it. Beside the list rather
  *  than inside the loop: `muted` and `playsinline` are there for reasons that
@@ -1115,8 +1114,7 @@ function records(read) {
     if (!/^\S+\s+0(px)?$/.test(clip.from)) {
       failures.push(
         `at ${where} ${which} recording is cropped from object-position: ${clip.from} — it has to be pinned to ` +
-          'the TOP, so the whole of the cut comes off the bottom. Removing what the clip shows is the only ' +
-          'direction the censored list is safe in; re-centring it shows rows nobody reviewed.',
+          'the TOP, so the whole of the cut comes off the bottom and the toolbar stays under the titlebar',
       );
     }
   }
@@ -1574,8 +1572,7 @@ async function frosted(browser, origin) {
  * is the half that reads the file.
  *
  * The POSTER is what it reads, and not a frame of the video: the poster is
- * frame 0 by construction — design/censor/README.md extracts it from the first
- * frame — and frame 0 is the only moment the band is meant to be clear. It is
+ * frame 0 by construction — design/censor/recapture.mjs takes it from there — and frame 0 is the only moment the band is meant to be clear. It is
  * also the still a reduced-motion reader is given, so it is the frame that has
  * to be right whether or not anything ever plays. Decoded in the page because
  * that is where the WebP decoder is; there is none in Node and adding one for
@@ -1642,17 +1639,78 @@ async function opensClear(browser, origin) {
       failures.push(
         `the clip's first ${CLIP_CLEARANCE - 1} rows spread ${read.spread} levels — the recording was not cut ` +
           `with ${CLIP_CLEARANCE} rows of clear ground at the top, so the Frame's titlebar is over the vault's ` +
-          'own chrome. Re-cut it: design/censor/README.md, and design/censor/capture-frame.mjs for the number',
+          'own chrome. Re-cut it: docs/agents/recapture.md, and design/censor/capture-frame.mjs for the number',
       );
     }
     if (read.mean < 178) {
       failures.push(
         `the clip's first ${CLIP_CLEARANCE - 1} rows average ${read.mean.toFixed(1)} of 255 — the band behind ` +
           'the titlebar is meant to be the page\'s light ground, so this clip was captured against a dark ' +
-          'grid. The origin seeds the theme; design/tools/check-capture-origin.mjs is what refuses one that ' +
-          'stopped',
+          'grid. design/censor/vault-page.mjs sets the theme',
       );
     }
+    return failures;
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * On a phone the Frame is a phone, with the phone recording on its screen.
+ *
+ * What a person would not notice is here: the wide recording fetched as well, a crop into a
+ * recording that is meant to fill the screen exactly, and a reflection or a shadow that is
+ * still a window's width under a phone.
+ */
+async function onPhone(browser, origin) {
+  const { context, page, record } = await open(browser, origin, { viewport: PHONE });
+  try {
+    await page.evaluate(() => document.querySelector('.projects-panel__stage')?.scrollIntoView());
+    await page
+      .waitForFunction(() => [...document.querySelectorAll('.projects-panel__clip source')].length === 4, null, { timeout: 5000 })
+      .catch(() => {});
+
+    const read = await page.evaluate(() => {
+      const box = (selector) => {
+        const found = document.querySelector(selector)?.getBoundingClientRect();
+        return found ? { left: found.left, right: found.right, width: found.width, height: found.height } : null;
+      };
+      return {
+        frame: box('.projects-panel__stage > .projects-panel__frame'),
+        screen: box('.projects-panel__stage > .projects-panel__frame .projects-panel__content'),
+        plinth: box('.projects-panel__plinth'),
+        reflection: box('.projects-panel__reflection'),
+        bar: box('.projects-panel__bar'),
+        named: [...document.querySelectorAll('.projects-panel__clip')].flatMap((clip) => [
+          clip.getAttribute('poster') ?? '',
+          ...[...clip.querySelectorAll('source')].map((source) => source.getAttribute('src') ?? ''),
+        ]),
+      };
+    });
+
+    /** @type {string[]} */
+    const failures = [];
+    const where = `at ${PHONE.width}x${PHONE.height}`;
+    const { frame, screen, plinth, reflection } = read;
+    if (!frame || !screen || !plinth || !reflection) return [`${where} part of the stage is not in the document`];
+
+    if (read.bar?.height) failures.push(`${where} the browser's titlebar is drawn over a phone's screen`);
+    const wanted = CLIPS.phone.width / CLIPS.phone.height;
+    if (Math.abs(screen.width / screen.height - wanted) > 0.005) {
+      failures.push(
+        `${where} the phone's screen is ${(screen.width / screen.height).toFixed(4)} and its recording is ` +
+          `${wanted.toFixed(4)} — the recording is cropped instead of filling it`,
+      );
+    }
+    if (read.named.length !== 6 || read.named.some((url) => !url.includes(`/${CLIPS.phone.file}.`))) {
+      failures.push(`${where} the recordings name ${[...new Set(read.named)].join(', ')} — clip.ts has not put the phone's in`);
+    }
+    const wide = record.responses.map(({ url }) => url).filter((url) => new RegExp(`/${CLIPS.desktop.file}\\.(webm|mp4)`).test(url));
+    if (wide.length > 0) failures.push(`${where} the wide recording was fetched as well: ${wide[0]}`);
+    if (Math.abs(reflection.left - frame.left) > 1 || Math.abs(reflection.right - frame.right) > 1) {
+      failures.push(`${where} the reflection runs ${reflection.left}–${reflection.right} under a phone at ${frame.left}–${frame.right}`);
+    }
+    if (plinth.left > frame.left || plinth.right < frame.right) failures.push(`${where} the phone stands off the end of the stone`);
     return failures;
   } finally {
     await context.close();
@@ -1718,6 +1776,8 @@ export const check = {
       }
     }
 
+    failures.push(...(await onPhone(browser, origin)));
+    notes.push("on a phone: the Frame is one, with only the phone's recording fetched");
     failures.push(...(await withoutScript(browser, origin)));
     notes.push('with no script: the marble is drawn, nothing is lying in it, and the copy is simply there');
     failures.push(...(await withoutMotion(browser, origin)));

@@ -1,9 +1,8 @@
 /* ============================================================================
    Typography variants — the single source of truth.
 
-   Both consumers load THIS file, so a variant is defined exactly once:
-     • design/type-lab.html      — interactive flipping in the browser
-     • design/tools/render.mjs   — Playwright, writes design/shots/*.png
+   A record of a finished comparison: design/tools/render.mjs made design/shots/
+   from this file, over the hand-written page, which is gone. design/README.md.
 
    How it works
    ------------

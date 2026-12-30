@@ -19,13 +19,13 @@ lives and why it has the value it has.
 
 Two rungs each, picked by `image-set()` on display density rather than by script
 — unlike the corner pictures in `../`, which vary in size with the window and so
-have to be measured. See THE EFFECT STACK in
-[`../../styles.css`](../../styles.css) for what is done with them.
+have to be measured. `src/kernel/effect-stack/effect-stack.css` is what is done
+with them.
 
 Both leave the script **centred on mid-grey**, which is the property everything
 downstream depends on, and both are then put through a levels stage in CSS that
 moves that field onto white or onto black depending on the theme. The reasoning
-is in the script's docstring and in THE LEVELS STAGE in the stylesheet.
+is in the script's docstring and in `design/README.md`.
 
 ## The four plinth renders
 
@@ -38,10 +38,10 @@ not the box it is drawn in — which is why the plate that came before this one,
 photograph warped onto a measured ramp, could never be made to look like a solid
 thing. It had no geometry to have a far side with.
 
-`.panel-plinth` in [`../../styles.css`](../../styles.css) stretches one over its
+`.projects-panel__plinth` in `src/sections/projects-panel/` stretches one over its
 box with `background-size: 100% 100%`, which is exact rather than approximate:
-build-slab.py frames its camera on the same four numbers the `.panel` block
-states, so stretching it to the box is an identity.
+build-slab.py frames its camera on the same four numbers that Section's Tokens
+state, so stretching it to the box is an identity.
 
 All four are the same block under the same camera and the same two lights, and
 differ only in the material. The light is fitted, not chosen — the render's own

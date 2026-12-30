@@ -26,6 +26,7 @@ Choosing which numbers those are is part of building each Section, not an
 afterthought.
 
 The five separate tuners the repository grew — plate, plinth, plinth-studio,
-morph, effects — are absorbed into the Editor and retired to `design/legacy/`.
+morph, effects — are absorbed into the Editor. The ones that still show something
+the Editor does not are in `design/legacy/`.
 Those five drive Python generators rather than styles, so the Editor has two
 speeds: Tokens update live, a baked parameter re-bakes and swaps the asset.
