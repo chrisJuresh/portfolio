@@ -313,8 +313,8 @@ throughout. `assemble.ts` lays it out, as shares of the Timeline:
 | the title's lines | 0.03 | 0.405 |
 | the copy's rule, then the copy | 0.02 | 0.48 |
 | the Points' rows, then their icons | 0.08 | 0.57 |
-| the Cards: details, lines, search | 0.24 | 1 |
-| the leader lines: details, lines, search, offline | 0.28 | 0.82 |
+| the Cards: details and lines together, then search | 0.24 | 1 |
+| the leader lines: details and lines, then search, offline | 0.28 | 0.82 |
 
 Each leader line draws while its Card is climbing; its tip pops as it lands and a
 ring goes out from it.
@@ -441,8 +441,9 @@ a re-vendoring that moves a surface fails until the Tokens follow. A raised Card
 `y + slide-y`, so change both together to keep the raised drawing where it is. `-y` also
 decides which piece of map the glass carries.
 
-On the phone the strip lies 8px above the sheet. Raised, it slides 0.09 up to clear the
-sheet's edge as well as its face.
+On the phone the strip lies 8px above the sheet. Raised, it slides across as far as the
+sheet does and 0.027 less far down, so the two stay a pair with a narrow gap. The author
+found them too far apart when the strip slid up on its own.
 
 ## The leader lines, and why a stylesheet cannot draw one
 

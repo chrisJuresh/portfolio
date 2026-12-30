@@ -26,7 +26,7 @@ import { assemble } from './assemble';
  * WHAT THE PROGRESS MEANS. 0 is flat and bare, 1 is raised and whole: the first
  * quarter is the ASSEMBLY — the grid, the words and the Points coming on
  * (assemble.ts) — and the back three quarters are the three Cards
- * climbing in the order the app stacks them, each rule drawing out to its part
+ * climbing, the sheet and its strip first and the search after, each rule drawing out to its part
  * as it goes. That mapping is fixed and holds at every window, so `seek(0.4)` is
  * a deterministic frame for a Check to read and for the Editor to scrub. The
  * FEEL is inside the Timeline since the assembly — each track carries its own
@@ -68,8 +68,13 @@ import { assemble } from './assemble';
 const LAG = 0.24;
 const RISE = 0.52;
 
-/** Between one Card and the next. Three Cards, so two steps: LAG + RISE + 2 x STAGGER = 1. */
-const STAGGER = 0.12;
+/**
+ * How long after LAG each Card leaves the map, in document order: the details, the stations
+ * strip, the search. The strip and the sheet are a pair and climb as one, because a strip
+ * that followed the sheet was tucked under it on the way. LAG + RISE + the last of them = 1.
+ */
+const LEAVES = [0, 0, 0.24];
+const leaves = (index: number) => LEAVES[index] ?? 0;
 
 /**
  * The climb's own ease, and it overshoots: each Card comes off the map a little
@@ -202,12 +207,11 @@ export default function mountLift(root: HTMLElement): gsap.core.Timeline | void 
   lift.to({ p: 0 }, { p: 1, duration: 1, ease: 'none' }, 0);
 
   lift
-    // In document order, which is the order the app stacks them: the detail panel
-    // leaves the map first and the search bar last.
+    // The detail panel and the strip over it leave the map first, and the search bar last.
     .fromTo(
       cards,
       { '--eater-map-card-lift': 0 },
-      { '--eater-map-card-lift': 1, duration: RISE, ease: CLIMB, stagger: STAGGER },
+      { '--eater-map-card-lift': 1, duration: RISE, ease: CLIMB, stagger: leaves },
       LAG,
     );
 
@@ -226,7 +230,7 @@ export default function mountLift(root: HTMLElement): gsap.core.Timeline | void 
   // THE ASSEMBLY, AFTER THE RULES ARE FIRST DRAWN, because it times each rule's
   // shoulder off the rule's own two legs — and before anything reads the gate.
   // assemble.ts has the choreography; none of it moves a box a rule is drawn from.
-  const gated = assemble(root, lift, cards, { lag: LAG, rise: RISE, stagger: STAGGER });
+  const gated = assemble(root, lift, cards, { lag: LAG, rise: RISE, leaves });
   gated.regime(collapsed(root));
 
   lift.eventCallback('onUpdate', () => {

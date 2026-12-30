@@ -456,13 +456,13 @@
      where that Card goes, which is what the reference actually shows, and none of
      them is larger than 0.11.
 
-     The strip is the one that travels: on the phone it lies against the sheet, and
-     raised it has to clear the sheet's edge as well as its face. */
+     The strip goes with the sheet: the same slide across, and a little less down,
+     so that raised they are still the pair they are on the phone. */
   --eater-map-card-search-slide-x: -0.0165;
   --eater-map-card-search-slide-y: 0.0115;
 
-  --eater-map-card-lines-slide-x: -0.0205;
-  --eater-map-card-lines-slide-y: -0.09;
+  --eater-map-card-lines-slide-x: -0.096;
+  --eater-map-card-lines-slide-y: 0.075;
 
   --eater-map-card-details-slide-x: -0.096;
   --eater-map-card-details-slide-y: 0.102;

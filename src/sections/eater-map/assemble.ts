@@ -26,7 +26,8 @@
 export interface Climb {
   readonly lag: number;
   readonly rise: number;
-  readonly stagger: number;
+  /** How long after `lag` a Card leaves, by its place in the document. */
+  readonly leaves: (index: number) => number;
 }
 
 export interface Assembly {
@@ -129,7 +130,7 @@ export function assemble(
     const beat = onCard.get(card!) ?? 0;
     onCard.set(card!, beat + 1);
 
-    const from = climb.lag + index * climb.stagger + 0.04 + beat * 0.04;
+    const from = climb.lag + climb.leaves(index) + 0.04 + beat * 0.04;
     const draw = 0.26;
     track(rule, '--eater-map-draw', from, draw, 'power2.inOut');
     // The shoulder's dot pops as the drawn line reaches it, which is the share of
