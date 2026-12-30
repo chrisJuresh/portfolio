@@ -1,83 +1,26 @@
-# Taking the project pictures again
+# Taking the pictures again
 
-One section per project. Work in a worktree, as always.
+Work in a worktree, as always. Everything writes to `portfolio/img/` through
+`design/work/`, which is ignored.
 
-## Eater Map
-
-```bash
-node design/tools/recapture-eater.mjs
-```
-
-About two minutes. It keeps an Eater checkout in this machine's temp folder, brings it up
-to `origin/main`, fetches its data with `gh`, takes the Slab and the Cards into this tree,
-stamps `slab.ts`, builds, and prints three pictures to look at. `--look` does only the
-last two. `EATER_CHECKOUT` uses a checkout as it stands.
-
-**Look at**
-
-1. `phone.png`: the app on the left, this page on the right. Everything but the map behind
-   and the Offline / Saved pill should be the same.
-2. `desk.png` and `short.png`: no piece on top of another, and each gold line ends on the
-   piece its Point describes.
-3. `git diff --stat`, then `pnpm check -- --no-build --only eater-map`.
-
-**When something moved**
-
-| what you see | where it is fixed |
+| when | run |
 | --- | --- |
-| the Check says a Card is not where the app puts it | `--eater-map-card-…-x` and `-y` in `tokens.css`: `x` and `y` from `cards.json` over 393, and the slide by as much the other way |
-| a surface or the search field was not found | the selectors in `design/eater-cards/config.json`. If a surface was renamed, `ANCHORED_AT` in `leaders.ts` too |
-| square corners on a raised piece | `ANCHORED_AT` names a box with no `border-radius`; name the one that has it |
-| the row cap did not take | `results.cap` in `config.json` |
-| something in a Card scrolls under a finger | `cards-shape.css` |
+| an app looks different | `node design/captures/shoot.mjs`, then `python design/captures/bake.py` |
+| other photographs | edit `design/photos/picks.json`, then `python design/photos/bake.py` |
+| the skyline | `python design/scene/dome.py`, `eye.py`, then `grade.py`; `sky.py` for the moon, stars and grain |
+| the social card | `pnpm build`, `pnpm preview`, then `node design/og/shoot.mjs <its address>` |
 
-**Then the words.** Read `src/sections/eater-map/content.ts` against the app: what search
-looks through, the size of the first download, the rule for which stations are listed
-(`stationsWithin`), and Quality Chop House's guides.
+`shoot.mjs` takes `vault`, `films`, `tf2` or `map` to do one. Each step takes under a
+minute. Then look at the pictures, and at the page.
 
-**Decided already**
-
-- Noble Rot Soho, searched as "Noble Rot", on a Thursday at 13:00. The Slab is centred on
-  the West End and not on the restaurant.
-- Below 1100px the drawing is the app's own screen, colours and places included. Above it
-  only the glass is changed, so the map shows through.
-- The pill says "Saved". Two results rows, not four.
-
-**Traps**
-
-- The restaurant data is from a private repository. It stays in the Eater checkout.
-- Never edit `assets/cards/`, and never the Eater checkout.
-- One browser at a time: the capture, then the Cards, then the pictures.
-
-Why each script works as it does: `design/eater-slab/README.md` and
-`design/eater-cards/README.md`.
-
-## Photos app
-
-```bash
-node design/censor/recapture.mjs <a scratch folder outside the repo>
-```
-
-About a minute. It needs the vault answering on `127.0.0.1:8770`, and `ffmpeg`. It films the
-vault's grid sorted by Best photos, once in a desktop window and once in the phone layout that
-readers on a phone get, puts the clips and posters in `portfolio/video/`, and changes `VERSION`
-in `clip.ts`.
-
-**Look at** `desktop-clip.png` and `phone-clip.png` in that folder, then run
-`pnpm check -- --only projects-panel`.
-
-**When it refuses**, the message or the selector it waited for names what moved:
-
-| what moved | where it is fixed |
-| --- | --- |
-| the vault's sort button or menu | `openVault` in `vault-page.mjs` |
-| its toolbar or title | `film` in `recapture.mjs`, and `top` in `capture-frame.mjs` |
-| pictures served from a new address, so tiles stay empty | `RENDITION` in `vault-page.mjs` |
-
-**Then the words.** Read `src/sections/projects-panel/content.ts` against the app.
-
-**Decided already**
-
-- Nobody the author knows is in it, by the vault's own filters. Do not review the photographs
-  for people. One the author does not want goes in `LEFT_OUT` in `vault-page.mjs`.
-- The Record Engine is not used. The script takes its own frames.
+- **The vault has to be running** on `127.0.0.1:8770` for the photographs and its own
+  capture. `vault-page.mjs` refuses any picture with somebody the author knows in it, and
+  only ever reads.
+- **The map's five levels share a centre**, one and a half zoom levels apart, and
+  `EaterMap.astro` depends on both.
+- **If a selector is not found**, the app's markup moved. They are all in `shoot.mjs` and
+  `vault-page.mjs`.
+- **Read the words against the app** afterwards: the counts and claims in that Section's
+  `content.ts` are the app's.
+- **A new filename for a new picture** if it must show at once. Images are cached for a
+  day.

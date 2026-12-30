@@ -1,5 +1,7 @@
 # A Timeline is the seam for motion
 
+> Replaced by [ADR 0009](0009-motion-is-css-on-the-scroll-position.md).
+
 A Section's motion is authored as one named, seekable Timeline — GSAP, with
 ScrollTrigger for scroll-driven choreography — and never as a bare
 `requestAnimationFrame` loop reading wall-clock time.

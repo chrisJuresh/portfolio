@@ -1,5 +1,8 @@
 # One document, navigated by scrolling
 
+> Sections are no longer mounted as they approach (ADR 0009): the whole document is
+> static, and its pictures load lazily.
+
 The Portfolio is a single document whose Sections are reached by scrolling, never
 by clicking, because the reading experience is meant to be continuous. Each
 Section is mounted as it approaches the viewport rather than at load, so a page

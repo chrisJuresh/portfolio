@@ -1,0 +1,63 @@
+---
+// The photographs, larger. One dialog for the whole strip.
+---
+
+<dialog class="lightbox" aria-label="Photograph">
+  <img class="lightbox__picture" alt="" />
+  <p class="lightbox__caption"></p>
+</dialog>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: clamp(0.75rem, 3vmin, 2.5rem);
+    border: 0;
+    background: rgb(7 9 14 / 0.96);
+    color: var(--dark-ink-soft);
+    cursor: zoom-out;
+    opacity: 0;
+    transition:
+      opacity 0.25s,
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 1rem;
+    opacity: 1;
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+    }
+  }
+
+  .lightbox::backdrop {
+    background: none;
+  }
+
+  .lightbox__picture {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .lightbox__caption {
+    font-size: 0.9375rem;
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox {
+      transition: none;
+    }
+  }
+</style>

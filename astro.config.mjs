@@ -144,19 +144,8 @@ export default defineConfig({
   // directory form at the bare path. It is also what puts the document at
   // dist/portfolio/index.html, beside the assets the assemble step lays in.
   build: { format: 'directory' },
-  // Astro scopes a component's rules by narrowing every compound in them, and
-  // the DEFAULT strategy narrows with a bare attribute selector — which adds
-  // (0,1,0) of specificity per compound. That makes a scoped rule's weight grow
-  // with the length of its selector, and a Variant, which is one fixed gate in
-  // front of the same selector, then wins or loses depending on how many
-  // compounds the composition happened to write. A two-compound selector was an
-  // exact tie, settled by whichever stylesheet the bundler emitted second.
-  //
-  // `where` wraps the same attribute in :where(), so it selects identically and
-  // weighs nothing. Scoped rules keep the specificity they are written with, and
-  // `:root[data-variant='…']` in front of one always outranks it by (0,2,0) —
-  // which is the whole mechanism a Variant is selected by. See
-  // src/sections/NOTES.md.
+  // A scoped rule keeps the specificity it is written with, so src/kernel/base.css and an
+  // Override can be reasoned about without counting compounds.
   scopedStyleStrategy: 'where',
   devToolbar: { enabled: false },
   integrations: [servesWhatAstroDoesNotBuild()],

@@ -24,8 +24,8 @@ The panel has six surfaces:
   speaks without drawing.
 - **Tokens**: a control per Token, for every Section and every part of the Kernel
   with a Tokens file.
-- **Motion**: a scrub per Timeline.
-- **Bakes**: the Python generators and every number each is run with.
+- **Bakes**: generators and the numbers each is run with. There are none in the tree
+  now, and the tab hides itself until a folder under `design/bake/` holds a `recipe.json`.
 - **Measure**: pick anything, move it, resize it, change its text size. It hands
   back an **Annotation** and, if asked, writes an **Override**.
 - **Recording**: every measurement of the session as one document to paste to an
@@ -204,21 +204,6 @@ generated geometry when an `--eater-map-` declaration in it changes. Preview any
 other way and those Tokens drag and move nothing, with no error. The Check drags
 one on a real page to hold this.
 
-## Scrubbing a Timeline
-
-The Motion surface is in `client/tokens.js` with the Tokens, because a duration and
-an easing are Tokens: change one, then scrub to the moment it shows.
-
-**Hold a Timeline before seeking it, always.** A scrubbed Timeline is recomputed
-from the scroll position on the next tick, so a bare seek lasts about one frame.
-Moving a scrub holds automatically, and the playhead stays until the author
-releases it back to the scroll. While nothing is held, each readout follows the
-scroll.
-
-**The list is not complete at load.** A Section registers its Timeline when it
-mounts, as the reader approaches, so the list is rebuilt from
-`window.portfolio.timelines` on every `section:mounted` event.
-
 ## The Bakes, which are the second speed
 
 A Token moves the page in the frame it is dragged in. A baked parameter moves
@@ -283,21 +268,6 @@ the page reloads.
 
 A re-bake therefore costs a build even when the generator takes seconds, and the
 report says separately whether the generator finished and whether the build did.
-
-### The recorded marble comparison is not re-run
-
-**The plinth Bake renders one stone and never a built-in, and never `all`.**
-`blender -b -P design/plinth/build-slab.py -- all` overwrites the plates the marble
-comparison was judged from. The Bake's parameters are one stone, which
-`tuned_stone()` in `build-slab.py` adds to `CANDIDATES`; a name the file already
-defines is refused. `BUILT_IN_PROC` is snapshotted before that, so the `proc` group
-still means the four built-ins.
-
-### Where the five went
-
-The HTML tuners the Bakes surface replaced are described in
-[`design/legacy/README.md`](../../design/legacy/README.md), including which are
-still there to open.
 
 ## Measuring: an Annotation, and optionally an Override
 
@@ -652,7 +622,7 @@ stylesheet afterwards has to leave the surface and come back before measuring.
 | file | what it is |
 | ---- | ---------- |
 | `client/editor.js` | Content, the panel, the report line and Publish |
-| `client/tokens.js` | Tokens and Motion |
+| `client/tokens.js` | Tokens |
 | `client/bakes.js` | the Bakes |
 | `client/measure.js` | Measure: Annotations, Overrides, the toggles, undo |
 | `client/changes.js` | the Recording |
@@ -695,48 +665,5 @@ stylesheet afterwards has to leave the surface and come back before measuring.
 
 ### The `editor` Check
 
-**It writes to a temporary copy** and compares the real files before and after. It
-runs from the pre-commit hook, so a Check that edited the tree would put its own
-writes into the commit it was gating.
-
-To change it without making it assert nothing:
-
-- **Dispatch pointer events on an injected element or a Section's mount point.** A
-  real click lands on whatever is deepest, so the Check would have to name part of a
-  composition and would fail on a rename. `.front-screen__col` is the one exception,
-  because the fill gesture needs a box with no size of its own.
-- **A dispatched event reaches an element that is not drawn.** One unclosed rule in
-  `client/editor.css` drops every rule after it and no gesture notices. So the
-  computed `position` of the marquee and handles is read before any drag.
-- **Inject the rule that makes a Token govern a length**, rather than looking for one
-  in a composition. Beside it goes a decoy, later in the sheet and inside a `@media`
-  that never holds.
-- **Use a fresh element per shape.** A picked element is not measured again by a
-  press inside it. Corners are dragged on a plain box and on a padded content box,
-  because only the second catches a border box written as a content box.
-- **Press select-all before typing into a text element.** Playwright's `type`
-  appends otherwise, and the result looks like a boundary that concatenated.
-- **Do not assert a clean console.** A refusal is a 400, and the browser logs it.
-
-These mutations have each been shown to fail it, or the unit test named. Keep it
-that way when changing it:
-
-- Content: the boundary writes nothing; the handshake is not required; nothing is
-  bound; empty values are allowed (`content.test.mjs`).
-- Tokens and Timelines: no Tokens discovered; a drag does not move the page; a drag
-  writes on every frame; a scrub does not hold; a scrub is wired to nothing.
-- Measuring: a drag writes a source file; an Override loses its `!important`
-  (`overrides.test.mjs`), does not reach the page, or leaves the inline styles
-  standing; a discard does not write; the stylesheet walk reads a style rule as a
-  group, or reads a `@media` that does not hold; a drag is not `!important`; an
-  inline box is not promoted.
-- Corners: a handle does not know its corner; every corner resizes as the bottom
-  right; `editor.css` stops parsing before the measuring section; a border box is
-  written as a content box; the lost-anchor line never fires, fires on a box that is
-  held, or is measured from the pick.
-- Undo: the Token is not written back; the redo key is wired to nothing; the key
-  stands down inside a number box.
-- A press inside the selection: it re-picks the child; a click picks nothing; the
-  slop is zero.
-- The Eater Map's redraw: it is not wired; the stage supplies nothing to it; it
-  builds without clearing the last one.
+It opens the Editor on the built page, writes nothing, and fails if a Section has no
+text the Editor can bind. The bytes each write produces are covered by the tests above.

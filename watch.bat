@@ -21,11 +21,10 @@ rem the page is served with the reload channel in it, before `</body>`. Nothing
 rem else is added, but a question about how something RENDERS should still be
 rem asked of site.bat, which serves the document and nothing more.
 rem
-rem The three windows beside this one are not this one. site.bat serves one build
+rem The two windows beside this one are not this one. site.bat serves one build
 rem and leaves it there, which is the one to read a fixed version in. editor.bat
 rem serves the same build with the Editor over it, which is how the site's words
-rem and numbers get CHANGED. run.bat serves the repository root as plain files,
-rem for the dev-only instruments under design/, and cannot serve the site at all.
+rem and numbers get CHANGED.
 
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"

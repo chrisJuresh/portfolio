@@ -1,2226 +1,607 @@
 ---
-// The Front Screen. NOTES.md is the reasoning: the one-screen budget, the Cut
-// Title's two regimes, what is deliberately not here yet, and which numbers are
-// Tokens and which are measurements of the drawing.
+// The résumé, and London behind it. Scrolling takes the scene from day to night
+// and lifts the word "Projects" behind the skyline. NOTES.md has what the
+// profile README's capture needs from this markup.
 import { content } from './content';
-import { TOGGLE } from './theme-toggle';
-import drawing from './assets/cut-title.svg?raw';
 import './tokens.css';
 
-// The Cut Title's word, taken apart so the <svg> is an element this component
-// compiles and Astro can therefore scope: `set:html` content carries no scope
-// attribute, so a scoped selector reaches nothing inside it. The picture's own
-// viewBox is where its proportion comes from — stated as width and height
-// attributes rather than restated as a CSS ratio, so there is one number and
-// nothing to disagree with it.
-const box = /viewBox="([\d.\s-]+)"/.exec(drawing)?.[1]?.trim();
-const inside = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(drawing)?.[1];
-const sides = box?.split(/\s+/) ?? [];
-const [wide, tall] = [sides[2], sides[3]];
-if (!box || !inside || !wide || !tall) {
-  throw new Error(
-    'front-screen: assets/cut-title.svg has no four-number viewBox, or no drawing inside it',
-  );
-}
+const listings = [content.work, content.education];
+const SCENE = '/portfolio/img/scene';
+const EAGER = 3;
 
-/* Each listing carries the key its Content is under, so an entry can say which
-   entry it is — `work.0`, `education.0` — and the stylesheet can hold the widths
-   measured off those particular words. Same address the Editor writes a Content
-   edit to, which is the point: one name for one entry, wherever it is named. */
-const listings = [
-  { key: 'work', listing: content.work },
-  { key: 'education', listing: content.education },
+/** The two buildings, each photographed by day and relit for night. */
+const buildings = [
+  { name: 'wheel', file: 'eye', small: 900, large: 1700, width: 1700, height: 1382, sizes: '(min-width: 1080px) 54vw, 150vw' },
+  { name: 'dome', file: 'paul', small: 820, large: 1500, width: 1500, height: 1707, sizes: '(min-width: 1080px) 44vw, 112vw' },
 ];
-
-/**
- * Where the photographs' bytes are, and the ONE LINE in this Section that knows.
- *
- * `/portfolio/img/` is not built by anything — it is laid into dist/ beside the
- * document by scripts/assemble-dist.mjs, which is what lets 15 MB of photographs
- * be served without passing through a bundler. `src/kernel/corners.ts` says the
- * same thing about the corner pictures.
- *
- * No `?v=` digest, and that is the live page's own posture for these files
- * rather than an omission: a photograph here is never re-baked, it is replaced by
- * a differently named one. The corner ladder carries a digest because the
- * generator rewrites the same filenames.
- */
-const PHOTO_BASE = '/portfolio/img/';
-
-/**
- * How many photographs are fetched before the reader has asked for any.
- *
- * The strip is a horizontal scroller, so everything past the second one is off
- * to the right and `loading="lazy"` is honoured on that axis too. Two, because
- * the first is on screen at first paint and the second is the one the dissolve
- * reaches over.
- */
-const EAGER = 2;
 ---
 
-{/* data-section is the loader's handle, and `id` is the Section's deep link —
-    `/portfolio/front-screen` is this same document opened here. No data-turn:
-    the Section is one screen, so `top top` and `bottom bottom` would be the same
-    scroll position and the page would open already crossed. The crossing spans
-    the Section AFTER this one, which starts at this one's foot. NOTES.md. */}
-<section
-  class="front-screen"
-  id="front-screen"
-  data-section="front-screen"
-  aria-labelledby="front-screen-name"
->
+<section class="front-screen" id="front-screen" data-section="front-screen" aria-labelledby="front-screen-name">
   <div class="front-screen__col">
     <header class="front-screen__masthead">
       <h1 class="front-screen__name" id="front-screen-name">{content.name}</h1>
-      {/* The masthead's second line, and it used to be a two-column grid: the
-          location, and a small "Projects" link set against the right edge. The
-          link is gone and the grid with it — the Cut Title says that word at the
-          foot of the same screen, at the size the whole page turns on, and one
-          word said twice is the smaller one saying nothing. */}
       <p class="front-screen__location">{content.location}</p>
+      <p class="front-screen__bio">{content.bio}</p>
     </header>
 
-    <div class="front-screen__intro">
-      <p class="front-screen__lead">{content.bio[0]}</p>
-      {content.bio.slice(1).map((paragraph) => <p class="front-screen__prose">{paragraph}</p>)}
-    </div>
-
-    {/* The photographs, and the box the one-screen budget spends its remainder
-        on. The strip bleeds to the page's own edges so a photograph can travel
-        off both of them; the track's padding brings the first and the last one
-        back onto the text column's own edges, and the two agree by construction
-        rather than by two expressions that have to be kept in step. NOTES.md.
-
-        `role="region"` with a name is what makes the strip a landmark a reader
-        can reach and then operate with the arrow keys, and it is on the TRACK
-        rather than on the box around it because the track is the thing that
-        takes focus and scrolls.
-
-        `__photos` and not `__track`, which reads better and is TAKEN: the theme
-        switch's pill is `.front-screen__track`, and reusing the name put the
-        switch's own width and height on this box — 1440px of strip with an 11px
-        scroller inside it, and the pill styled as a scroller in return. */}
-    <div class="front-screen__strip">
-      <div
-        class="front-screen__photos"
-        tabindex="0"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label={content.photos.label}
-      >
-        {
-          content.photos.items.map((photo, index) => (
-            <figure class="front-screen__slide" data-front-screen-slide style={`--front-screen-at: ${index}`}>
-              <img
-                src={`${PHOTO_BASE}${photo.file}`}
-                alt={photo.alt}
-                loading={index < EAGER ? undefined : 'lazy'}
-                decoding="async"
-                draggable="false"
-              />
-            </figure>
-          ))
-        }
-      </div>
-    </div>
-
-    {/* The strip's own scrollbar, and it stands in the text column rather than
-        in the bleed: it says where the reader is in the photographs, which is
-        a fact about the column's worth of them and not about the full-bleed box.
-        aria-hidden because it duplicates what the track already reports. */}
-    <div class="front-screen__bar" aria-hidden="true">
-      <div class="front-screen__bar-thumb"></div>
+    <div
+      class="front-screen__photos"
+      role="region"
+      tabindex="0"
+      aria-label={content.photos.label}
+      data-strip
+    >
+      {
+        content.photos.items.map((photo, index) => (
+          <button
+            class="front-screen__slide"
+            type="button"
+            aria-label={`${photo.alt}, larger`}
+            data-large={`/portfolio/img/photos/${photo.file}-large.avif`}
+          >
+            <img
+              src={`/portfolio/img/photos/${photo.file}.avif`}
+              alt={photo.alt}
+              width="660"
+              height="880"
+              loading={index < EAGER ? 'eager' : 'lazy'}
+              decoding="async"
+              draggable="false"
+            />
+          </button>
+        ))
+      }
     </div>
 
     {
-      listings.map(({ key, listing }, place) => (
-        <section class="front-screen__listing" style={`--front-screen-listing-at: ${place}`}>
+      listings.map((listing) => (
+        <section class="front-screen__listing">
           <h2 class="front-screen__heading">{listing.heading}</h2>
-          {/* One line each, and it used to be two: an italic role or subject
-              stood under the organisation. An entry is still the content's own
-              unit — an organisation and the years beside it — so the box stays,
-              and what its margin separates is now one line from the next. */}
-          {listing.entries.map((entry, index) => (
-            <div
-              class="front-screen__entry"
-              data-front-screen-entry={`${key}.${index}`}
-              style={`--front-screen-at: ${index}`}
-            >
-              <p class="front-screen__line">
-                {/* Every form of the organisation is in the markup and the
-                    stylesheet shows the longest one the column can hold — the
-                    same posture the theme toggle's two words take, and for the
-                    same reason: the right one is on the page at first paint
-                    rather than a script-load later. */}
-                <span class="front-screen__org">
-                  <span>{entry.org}</span>
-                  {(entry.orgNarrow ?? []).map((form) => <span>{form}</span>)}
-                </span>
-                {entry.grade && <em class="front-screen__grade">{entry.grade}</em>}
-                <em class="front-screen__years">{entry.years}</em>
-              </p>
+          {listing.entries.map((entry) => (
+            <div class="front-screen__entry">
+              <p>{entry.org}</p>
+              <p class="front-screen__years">{entry.years}</p>
+              {entry.grade && <p class="front-screen__grade">{entry.grade}</p>}
             </div>
           ))}
         </section>
       ))
     }
 
-    <section class="front-screen__listing" style={`--front-screen-listing-at: ${listings.length}`}>
+    <section class="front-screen__listing">
       <h2 class="front-screen__heading">{content.contact.heading}</h2>
-      <div class="front-screen__corner">
-        <ul class="front-screen__contact">
-          {
-            content.contact.entries.map((entry, index) => (
-              <li
-                class={index === 0 ? 'front-screen__contact-first' : undefined}
-                style={`--front-screen-at: ${index}`}
-              >
-                <a href={entry.href}>{entry.text}</a>
-              </li>
-            ))
-          }
-        </ul>
-        {/* One name, and the state in aria-checked rather than in the name — a
-            switch's label does not change when it is thrown. The two words are
-            both in the markup and the stylesheet shows one, so the visible word
-            is right before any script runs. */}
-        <button
-          class="front-screen__toggle"
-          type="button"
-          role="switch"
-          aria-checked="false"
-          aria-label={content.toggle.name}
-          {...{ [TOGGLE]: '' }}
-        >
-          <span class="front-screen__word-paper" aria-hidden="true">{content.toggle.onPaper}</span>
-          <span class="front-screen__word-dark" aria-hidden="true">{content.toggle.onDark}</span>
-          <span class="front-screen__track" aria-hidden="true"><span class="front-screen__thumb"></span></span>
-        </button>
-      </div>
+      <ul>
+        {content.contact.entries.map((entry) => <li><a href={entry.href}>{entry.text}</a></li>)}
+      </ul>
     </section>
+
+    <div class="front-screen__foot">
+      <a href="#projects">{content.projects}<span aria-hidden="true">&nbsp;↓</span></a>
+      <button class="front-screen__toggle" type="button" role="switch" aria-checked="false" aria-label={content.toggle.name} data-theme-toggle>
+        <span class="front-screen__on-paper" aria-hidden="true">{content.toggle.onPaper}</span>
+        <span class="front-screen__on-dark" aria-hidden="true">{content.toggle.onDark}</span>
+        <span class="front-screen__pill" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 
-  {/* The Cut Title. The word is a picture of Friz Quadrata rather than type, so
-      the text beside it is what a screen reader announces and a crawler indexes —
-      the only text in here, and the reason the picture is allowed to be one.
-
-      THE ROOF IS FIRST, AND IT IS FURNITURE (#193). While the word is held at
-      the landing the document turns UNDERNEATH it, so the Section going past
-      would otherwise draw its subheading and its four points straight through
-      the letters. This is what they go behind: the word's own column, from the
-      window's top edge down to its baseline, dissolving across the J's
-      descender. Empty and decorative — `aria-hidden`, and it says nothing the
-      word does not — and it is up only while the page is between two resting
-      places, which is the stylesheet's business and not this element's. */}
-  <div class="front-screen__cut">
-    <span class="front-screen__cut-roof" aria-hidden="true"></span>
-    <a href={content.projects.href}>
-      <svg
-        class="front-screen__cut-word"
-        width={wide}
-        height={tall}
-        viewBox={box}
-        fill="currentColor"
-        aria-hidden="true"
-        set:html={inside}
-      />
-      <span class="front-screen__cut-text">{content.cut}</span>
-    </a>
+  <div class="front-screen__scene">
+  <div class="front-screen__stage">
+    <div class="front-screen__sky front-screen__sky--night" aria-hidden="true"></div>
+    <div class="front-screen__stars" aria-hidden="true"></div>
+    <img class="front-screen__moon" src={`${SCENE}/moon.avif`} width="420" height="420" alt="" loading="lazy" decoding="async" />
+    <div class="front-screen__sky front-screen__sky--dusk" aria-hidden="true"></div>
+    <div class="front-screen__sky front-screen__sky--day" aria-hidden="true"></div>
+    <h2 class="front-screen__word">{content.projects}</h2>
+    {
+      buildings.map((building) => (
+        <div class={`front-screen__building front-screen__building--${building.name}`} aria-hidden="true">
+          {['day', 'night'].map((light) => (
+            <img
+              class={`front-screen__${light}`}
+              src={`${SCENE}/${building.file}-${light}-${building.large}.avif`}
+              srcset={`${SCENE}/${building.file}-${light}-${building.small}.avif ${building.small}w, ${SCENE}/${building.file}-${light}-${building.large}.avif ${building.large}w`}
+              sizes={building.sizes}
+              width={building.width}
+              height={building.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
+      ))
+    }
+    <div class="front-screen__haze" aria-hidden="true"></div>
+    <div class="front-screen__ground" aria-hidden="true"></div>
+  </div>
+  <div class="front-screen__landing" id="projects"></div>
   </div>
 </section>
 
 <script>
-  import { mountThemeToggle } from './theme-toggle';
+  import { mountStrip } from './strip';
+  import { mountToggle } from './toggle';
 
-  mountThemeToggle();
+  mountStrip(document.querySelector('[data-strip]'), document.querySelector('.lightbox'));
+  mountToggle(document.querySelector('[data-theme-toggle]'));
 </script>
 
 <style>
-  /* Scoped by the build: every selector below is narrowed with this component's
-     own attribute, so none of them can match an element in another Section. */
-
-  .front-screen,
-  .front-screen * {
-    box-sizing: border-box;
-  }
-
-  /* ---- the drawing's own measurements, and the faces' ----------------------
-     Not Tokens. The first two are properties of assets/cut-title.svg, printed by
-     design/cut-title/build-cut-title.py and re-pasted with the file; the second
-     two are measured off the faces. NOTES.md says what each is and what dragging
-     one would break. */
-  .front-screen {
-    --front-screen-cut-cap-share: 0.154521;
-    --front-screen-cut-overshoot: 0.003926;
-    --front-screen-cut-ink: 97.7592cqw;
-    --front-screen-cut-lead: 1.0086cqw;
-
-    --front-screen-half-leading: calc(0.294 * var(--front-screen-name-size));
-    --front-screen-contact-tail: 0.4075rem;
-
-    /* Where the track's photographs start and end: the text column's own edges,
-       as a percentage of the full-bleed box so the bleed and the inset cannot
-       disagree. Floored at the page's margin, which is where the column's text
-       starts once the window is narrower than the measure. */
-    --front-screen-edge: max(
-      var(--front-screen-side),
-      calc(50% - var(--front-screen-measure) / 2)
-    );
-
-    /* THE DISSOLVE'S RAMP, AS TWO INTERPOLATION HINTS, and 0.1036 is a
-       derivation rather than a taste: a hint at a quarter of the ramp's width is
-       the linear case, and 0.25 + 0.1036 — that is, 0.5^0.5 / 2 — is the
-       power-of-two ease that matches a smoothstep. `--front-screen-fade-ease`
-       slides between the two, and past linear the other way. */
-    --front-screen-fade-bend: 0.1036;
-
-    /* THE TWO VALUES THE TIMELINE WRITES, declared here so the strip is dressed
-       before any script has run and so there is one place that says what each
-       one means.
-
-       `--front-screen-slide-w` is a MEASURED length and cannot be derived here:
-       inside the one-screen band a photograph's height is the budget's remainder,
-       which layout works out and CSS cannot read back. So the Timeline measures
-       the first slide and writes it, and this is the stand-in until it does —
-       what the photograph would be at the slot's ceiling.
-
-       `--front-screen-fade-open` is where the strip is between its two rests, and
-       0 is right before a script runs for the reason the live sheet gives: the
-       strip cannot have moved yet. */
-    --front-screen-slide-w: calc(
-      var(--front-screen-strip-max) * var(--front-screen-slide-ratio)
-    );
-    --front-screen-fade-open: 0;
-
-    /* Where the type stands in the Effect Stack. The layers carry EVEN
-       z-indexes so excluded content has an odd one to stand on between any two
-       of them; 5 is above `paper` (2) and `halftone` (4), which is the pair the
-       Shell lights by default, and below everything else. Read
-       effect-stack.css before changing it. */
-    --front-screen-type-z: 5;
-
-    --front-screen-cut-gap: calc(
-      var(--front-screen-rhyme) + var(--front-screen-half-leading) -
-        var(--front-screen-contact-tail)
-    );
-    --front-screen-cut-slab: calc(
-      var(--front-screen-cut-cap-share) * var(--front-screen-cut-ink)
-    );
-  }
-
-  /* ---- the page ---------------------------------------------------------- */
-  /* `position: relative` AND NO z-index, so this is not a stacking context: it is
-     here for the keyframes below, which have a z to put somewhere and nowhere to
-     put it on an unpositioned block. The Section is only animated for a reader
-     who asked for less motion now (the reveal, below), but what that stands on
-     has to be there at every window regardless. It moves nothing else: every
-     absolutely positioned box in this Section already has a nearer positioned
-     ancestor. */
   .front-screen {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: var(--fold);
-    padding: var(--front-screen-rhyme) var(--front-screen-side) 0;
-    font-family: var(--face-body);
-    font-size: var(--front-screen-body-size);
-    line-height: var(--front-screen-body-leading);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--paper);
+    color: var(--paper-ink);
+    container-type: inline-size;
+    --word: var(--front-screen-word);
+    --word-at: var(--front-screen-word-at);
+    --dome: var(--front-screen-dome);
+    --dome-at: var(--front-screen-dome-at);
+    --wheel: var(--front-screen-wheel);
+    --wheel-at: var(--front-screen-wheel-at);
+    --sink: var(--front-screen-sink);
   }
 
-  /* ---- the reveal ----------------------------------------------------------
-     The first screen composing itself as the page opens, one track per part of
-     it and every track a CSS animation. NOTES.md, under the reveal, has the
-     order and the three rules it is built round; the short form:
+  /* ---- the résumé ------------------------------------------------------- */
 
-     IT RUNS WITHOUT A SCRIPT, AND ENDS ON THE MARKUP. Every track fills
-     `backwards` and none fills forwards, so a dead network or scripting off still
-     ends with the composition up, and once it has run nothing it drew is left in
-     the cascade — no mask, no clip, no filter, no translate, no layer.
-
-     IT MOVES NO BOX A SCRIPT MEASURES. The strip's Timeline reads the slides'
-     rects to find its resting places and the landing reads the Cut Title's, so
-     a slide is uncovered by a clip and never moved, and the word is uncovered by
-     a mask and never moved.
-
-     IT SEALS NOTHING. Every element it animates is one of the blocks this
-     Section lifts out of the Effect Stack or is inside one, so any stacking
-     context an animation makes is made at the type's z or within it — which is
-     what the Section-wide fade this replaced had to carry a z-index in its
-     keyframes to survive. `front-screen` holds it half way and asserts it.
-
-     Every delay and duration is a share of `--front-screen-reveal`, so one
-     Token is the whole tempo. */
-  .front-screen {
-    --front-screen-in-ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --front-screen-in-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  /* A soft edge carried across a box by its mask's POSITION, which interpolates
-     where a gradient does not. The picture is 230% of the box with a ramp 13% of
-     it wide at its middle — 0.3 of the box — and the three numbers are one
-     derivation: the ramp starts just past the box's far edge at one end of the
-     travel and finishes just short of its near edge at the other, so no share of
-     the track is spent with the edge outside the box. The image and its size are
-     the same at both ends, so they hold for the span and go with it. */
-  @keyframes front-screen-type-in {
-    from {
-      translate: 0 var(--front-screen-reveal-rise);
-      filter: blur(var(--front-screen-reveal-blur));
-      mask-image: linear-gradient(to right, #000 43.48%, transparent 56.52%);
-      mask-size: 230% 100%;
-      mask-repeat: no-repeat;
-      mask-position: 100% 0;
-    }
-    to {
-      translate: 0 0;
-      filter: blur(0);
-      mask-image: linear-gradient(to right, #000 43.48%, transparent 56.52%);
-      mask-size: 230% 100%;
-      mask-repeat: no-repeat;
-      mask-position: 0 0;
-    }
-  }
-
-  /* A heading hangs out into the margin, so it comes in from that side. */
-  @keyframes front-screen-heading-in {
-    from {
-      translate: calc(-1 * var(--front-screen-reveal-rise)) 0;
-      filter: blur(var(--front-screen-reveal-blur));
-      mask-image: linear-gradient(to right, #000 43.48%, transparent 56.52%);
-      mask-size: 230% 100%;
-      mask-repeat: no-repeat;
-      mask-position: 100% 0;
-    }
-    to {
-      translate: 0 0;
-      filter: blur(0);
-      mask-image: linear-gradient(to right, #000 43.48%, transparent 56.52%);
-      mask-size: 230% 100%;
-      mask-repeat: no-repeat;
-      mask-position: 0 0;
-    }
-  }
-
-  /* The location closes up out of wide tracking as it is uncovered. It is one
-     short line in a block of its own, so the tracking reflows nothing but it. */
-  @keyframes front-screen-label-in {
-    from {
-      letter-spacing: calc(
-        var(--front-screen-label-tracking) + var(--front-screen-reveal-tracking)
-      );
-      mask-image: linear-gradient(to right, #000 43.48%, transparent 56.52%);
-      mask-size: 230% 100%;
-      mask-repeat: no-repeat;
-      mask-position: 100% 0;
-    }
-    to {
-      letter-spacing: var(--front-screen-label-tracking);
-      mask-image: linear-gradient(to right, #000 43.48%, transparent 56.52%);
-      mask-size: 230% 100%;
-      mask-repeat: no-repeat;
-      mask-position: 0 0;
-    }
-  }
-
-  /* A paragraph is uncovered downwards, which reads as its lines coming up one
-     after another — the page cannot know where a line breaks, and this is the
-     same edge travelling the other axis rather than a guess at them. */
-  @keyframes front-screen-prose-in {
-    from {
-      translate: 0 calc(0.5 * var(--front-screen-reveal-rise));
-      mask-image: linear-gradient(to bottom, #000 43.48%, transparent 56.52%);
-      mask-size: 100% 230%;
-      mask-repeat: no-repeat;
-      mask-position: 0 100%;
-    }
-    to {
-      translate: 0 0;
-      mask-image: linear-gradient(to bottom, #000 43.48%, transparent 56.52%);
-      mask-size: 100% 230%;
-      mask-repeat: no-repeat;
-      mask-position: 0 0;
-    }
-  }
-
-  /* The years slide in off the right edge they are set against. */
-  @keyframes front-screen-years-in {
-    from {
-      opacity: 0;
-      translate: var(--front-screen-reveal-reach) 0;
-      filter: blur(var(--front-screen-reveal-blur));
-    }
-    to {
-      opacity: 1;
-      translate: 0 0;
-      filter: blur(0);
-    }
-  }
-
-  /* A photograph's box is uncovered from its foot, and the picture in it
-     settles out of a zoom and develops out of grey. The slide is clipped and
-     the picture moves, never the other way round: the slide's rect is what the
-     strip's Timeline measures. */
-  @keyframes front-screen-slide-in {
-    from {
-      clip-path: inset(100% 0 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-
-  @keyframes front-screen-picture-in {
-    from {
-      scale: var(--front-screen-reveal-zoom);
-      filter: grayscale(1) brightness(1.18) contrast(0.86);
-    }
-    to {
-      scale: 1;
-      filter: grayscale(0) brightness(1) contrast(1);
-    }
-  }
-
-  /* A pill drawn from its left end — the strip's own bar and the switch's. */
-  @keyframes front-screen-wipe-in {
-    from {
-      clip-path: inset(-2px calc(100% + 2px) -2px -2px round 1rem);
-    }
-    to {
-      clip-path: inset(-2px -2px -2px -2px round 1rem);
-    }
-  }
-
-  @keyframes front-screen-pop-in {
-    from {
-      scale: 0;
-    }
-    to {
-      scale: 1;
-    }
-  }
-
-  /* A rule drawn across and taken away again the way it came — the layout's
-     own guides, put down and erased. Nothing at rest: the pseudo-elements that
-     wear it stand at `scaleX(0)`. */
-  @keyframes front-screen-rule {
-    0% {
-      transform: scaleX(0);
-      transform-origin: 0 50%;
-    }
-    45% {
-      transform: scaleX(1);
-      transform-origin: 0 50%;
-    }
-    45.01% {
-      transform: scaleX(1);
-      transform-origin: 100% 50%;
-    }
-    100% {
-      transform: scaleX(0);
-      transform-origin: 100% 50%;
-    }
-  }
-
-  /* The Cut Title rises out of the fold: the same soft edge, travelling up. */
-  @keyframes front-screen-cut-in {
-    from {
-      mask-image: linear-gradient(to top, #000 43.48%, transparent 56.52%);
-      mask-size: 100% 230%;
-      mask-repeat: no-repeat;
-      mask-position: 0 0;
-    }
-    to {
-      mask-image: linear-gradient(to top, #000 43.48%, transparent 56.52%);
-      mask-size: 100% 230%;
-      mask-repeat: no-repeat;
-      mask-position: 0 100%;
-    }
-  }
-
-  /* The line the word is cut on is drawn first and the word comes up through
-     it; the line is held while it does and is gone once the word has arrived. */
-  @keyframes front-screen-cut-rule {
-    0% {
-      transform: scaleX(0);
-      transform-origin: 0 50%;
-      opacity: 1;
-    }
-    30% {
-      transform: scaleX(1);
-      transform-origin: 0 50%;
-      opacity: 1;
-    }
-    75% {
-      transform: scaleX(1);
-      transform-origin: 0 50%;
-      opacity: 1;
-    }
-    100% {
-      transform: scaleX(1);
-      transform-origin: 0 50%;
-      opacity: 0;
-    }
-  }
-
-  /* Every track, gated on the reader not having asked for stillness — the block
-     below gives that reader the Section-wide fade instead. Longhands, so each
-     delay and duration can be a share of the one Token; a track names where it
-     starts and how long it takes, as shares, and nothing else. */
-  @media (prefers-reduced-motion: no-preference) {
-    .front-screen__name,
-    .front-screen__location,
-    .front-screen__intro > p,
-    .front-screen__slide,
-    .front-screen__slide img,
-    .front-screen__bar,
-    .front-screen__heading,
-    .front-screen__entry,
-    .front-screen__years,
-    .front-screen__grade,
-    .front-screen__contact li,
-    .front-screen__toggle > :is(.front-screen__word-paper, .front-screen__word-dark),
-    .front-screen__track,
-    .front-screen__thumb,
-    .front-screen__masthead::after,
-    .front-screen__line::after,
-    .front-screen__cut-word,
-    .front-screen__cut > a::before {
-      animation-delay: calc(var(--front-screen-reveal) * var(--front-screen-in-at, 0));
-      animation-duration: calc(var(--front-screen-reveal) * var(--front-screen-in-for, 0.3));
-      animation-timing-function: var(--front-screen-in-ease);
-      animation-fill-mode: backwards;
-    }
-
-    /* the masthead: the name, the rule under it, the place */
-    .front-screen__name {
-      animation-name: front-screen-type-in;
-      --front-screen-in-for: 0.3;
-    }
-
-    .front-screen__masthead::after {
-      animation-name: front-screen-rule;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-      --front-screen-in-at: 0.02;
-      --front-screen-in-for: 0.42;
-    }
-
-    .front-screen__location {
-      animation-name: front-screen-label-in;
-      --front-screen-in-at: 0.08;
-      --front-screen-in-for: 0.32;
-    }
-
-    /* the bio, a paragraph at a time */
-    .front-screen__intro > p {
-      animation-name: front-screen-prose-in;
-      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
-      --front-screen-in-at: 0.14;
-      --front-screen-in-for: 0.34;
-    }
-
-    .front-screen__intro > p:nth-child(2) {
-      --front-screen-in-at: 0.2;
-    }
-
-    .front-screen__intro > p:nth-child(n + 3) {
-      --front-screen-in-at: 0.26;
-    }
-
-    /* the photographs, dealt left to right; past the eighth they are off the
-       screen, and arrive together */
-    .front-screen__slide {
-      --front-screen-slide-in: calc(0.22 + 0.04 * min(var(--front-screen-at, 0), 8));
-      --front-screen-in-at: var(--front-screen-slide-in);
-      --front-screen-in-for: 0.26;
-      animation-name: front-screen-slide-in;
-      animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
-    }
-
-    .front-screen__slide img {
-      --front-screen-in-at: var(--front-screen-slide-in);
-      --front-screen-in-for: 0.52;
-      animation-name: front-screen-picture-in;
-    }
-
-    .front-screen__bar {
-      animation-name: front-screen-wipe-in;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-      --front-screen-in-at: 0.46;
-      --front-screen-in-for: 0.22;
-    }
-
-    /* work, education, contact: each listing's heading, then its entries down
-       it, each entry's years a beat behind its words and a rule drawn under the
-       line between them */
-    .front-screen__listing {
-      --front-screen-listing-in: calc(0.44 + 0.08 * var(--front-screen-listing-at, 0));
-    }
-
-    .front-screen__heading {
-      animation-name: front-screen-heading-in;
-      --front-screen-in-at: var(--front-screen-listing-in);
-      --front-screen-in-for: 0.26;
-    }
-
-    .front-screen__entry,
-    .front-screen__contact li {
-      --front-screen-entry-in: calc(
-        var(--front-screen-listing-in) + 0.04 + 0.035 * var(--front-screen-at, 0)
-      );
-      --front-screen-in-at: var(--front-screen-entry-in);
-      --front-screen-in-for: 0.28;
-      animation-name: front-screen-type-in;
-    }
-
-    .front-screen__line::after {
-      animation-name: front-screen-rule;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-      --front-screen-in-at: var(--front-screen-entry-in);
-      --front-screen-in-for: 0.34;
-    }
-
-    .front-screen__years {
-      animation-name: front-screen-years-in;
-      --front-screen-in-at: calc(var(--front-screen-entry-in) + 0.06);
-      --front-screen-in-for: 0.26;
-    }
-
-    .front-screen__grade {
-      animation-name: front-screen-years-in;
-      --front-screen-in-at: calc(var(--front-screen-entry-in) + 0.1);
-      --front-screen-in-for: 0.26;
-    }
-
-    /* the switch: its word, then its pill drawn round, then its thumb */
-    .front-screen__toggle > :is(.front-screen__word-paper, .front-screen__word-dark) {
-      animation-name: front-screen-type-in;
-      --front-screen-in-at: 0.66;
-      --front-screen-in-for: 0.24;
-    }
-
-    .front-screen__track {
-      animation-name: front-screen-wipe-in;
-      animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-      --front-screen-in-at: 0.7;
-      --front-screen-in-for: 0.14;
-    }
-
-    .front-screen__thumb {
-      animation-name: front-screen-pop-in;
-      animation-timing-function: var(--front-screen-in-snap);
-      --front-screen-in-at: 0.8;
-      --front-screen-in-for: 0.14;
-    }
-
-    /* the Cut Title, last and slowest: the line it is cut on, and the word
-       coming up through it */
-    .front-screen__cut > a::before {
-      animation-name: front-screen-cut-rule;
-      animation-timing-function: linear;
-      --front-screen-in-at: 0.52;
-      --front-screen-in-for: 0.48;
-    }
-
-    .front-screen__cut-word {
-      animation-name: front-screen-cut-in;
-      animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
-      --front-screen-in-at: 0.56;
-      --front-screen-in-for: 0.44;
-    }
-  }
-
-  /* The two rules the reveal draws, and at rest they are nothing: no length
-     across and no paint. Out of the pointer's way, so hit-testing answers the
-     words under them. */
-  .front-screen__masthead::after,
-  .front-screen__line::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: var(--front-screen-hairline);
-    background: var(--front-screen-rule);
-    transform: scaleX(0);
-    pointer-events: none;
-  }
-
-  .front-screen__masthead::after {
-    bottom: calc(-0.5 * var(--front-screen-space-m));
-    background: currentcolor;
-  }
-
-  .front-screen__line::after {
-    bottom: 0.1em;
-  }
-
-  /* `backwards` and not `both`: a forward fill holds its last keyframe for ever,
-     and a Section left a stacking context would seal the Cut Title's tail inside
-     itself instead of letting it stand over the one below.
-
-     AND THE Z IS IN THE KEYFRAMES, WHICH IS THE OTHER HALF OF THAT SENTENCE.
-     The stacking context is not permanent, but while the fade runs it is real
-     — and it SEALS every block this Section lifts out of the Effect Stack,
-     standing the Section's own z against the layers in their place. At `auto`
-     that is under `paper` and `halftone`, so the page opened with both printed
-     through the composition and corrected itself when the animation ended. The
-     animation carries the type's own Token at both ends instead: the Section
-     stands where its contents stand for exactly as long as it is a group, and
-     goes back to `auto` after. NOTES.md, under the reveal. */
-  @keyframes front-screen-in {
-    from {
-      opacity: 0;
-      z-index: var(--front-screen-type-z);
-    }
-    to {
-      opacity: 1;
-      z-index: var(--front-screen-type-z);
-    }
-  }
-
-  /* A reader who asked for less motion gets the composition arriving without
-     travelling: one fade of the whole Section, because a fade is what covers the
-     faces resolving, and none of the tracks above. A third of the tempo, since
-     there is nothing to wait for but the fade. */
-  @media (prefers-reduced-motion: reduce) {
-    .front-screen {
-      animation: front-screen-in calc(var(--front-screen-reveal) * 0.3)
-        cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    }
-
-    /* The dissolve still happens, it just stops travelling: it is a state of the
-       strip rather than a movement of it, and the ramp is the only part of it
-       that moves. The Timeline's own answer to this reader is in timeline.ts —
-       every leg arrives at once instead of being eased.
-
-       THE THREE DURATIONS AND NOT `transition: none`, and that is not belt and
-       braces. Three rules further down set `transition-duration` on its own — the
-       cramped strip and the two ways the reader asks to see the photographs — and
-       every one of them is later in the sheet than this block, so a shorthand
-       here is overwritten by whichever of them applies and the ramp comes back at
-       0.4s for a reader who is merely hovering. Zeroing the Tokens those rules
-       READ cannot be undone by source order. The shorthand stays as the answer
-       for the resting state. */
-    .front-screen__strip {
-      --front-screen-fade-ramp: 0s;
-      --front-screen-fade-reveal: 0s;
-      --front-screen-fade-cramped: 0s;
-      transition: none;
-    }
-
-    /* And a native scroll of the track — which is what the browser does for
-       Home, End and the page keys — arrives rather than glides. */
-    .front-screen__photos {
-      scroll-behavior: auto;
-    }
-  }
-
-  /* margin-bottom auto, so on a screen the composition does not fill the slack
-     ends up ABOVE the Cut Title and the cut stays on the page's own bottom edge. */
   .front-screen__col {
-    width: 100%;
-    max-width: var(--front-screen-measure);
-    margin: 0 auto auto;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* AND ON A TALL WINDOW THE SLACK IS SPENT AT BOTH ENDS. Out of the band the
-     Section is floored at the fold and the composition is usually shorter than
-     one, so the auto margin above put every pixel of the surplus under the last
-     contact line and left the page hanging off the top of the screen — a phone
-     held in portrait, or any window taller than it is wide, met the whole resume
-     pressed into its first third. The column takes the free space as its own BOX
-     and centres what is in it: half above the name, half below the last contact
-     line, which is the same sentence the band writes one block down and for the
-     same reason — the page's one vertical rhyme has to survive a screen taller
-     than the composition.
-
-     THIS GROWS THE COLUMN RATHER THAN SPLITTING THE AUTO MARGIN IN TWO, and the
-     Cut Title is why. `margin: auto` top and bottom would hand half the surplus
-     to the space ABOVE the column and lift the word half a screen off the fold —
-     and the fold is what takes the bite out of it out here (see the last block in
-     this sheet). Growing the column spends the whole surplus inside the column,
-     so the Cut Title's box stays flush with the Section's bottom edge and the
-     bite is the one it was.
-
-     Inert once the composition is taller than the fold: there is then no free
-     space to distribute and the column is its content's height either way. */
-  @media not all and (min-width: 1100px) and (min-height: 700px) {
-    .front-screen__col {
-      flex: 1 1 auto;
-      justify-content: center;
-      margin-bottom: 0;
-    }
-  }
-
-  /* Every gap down the column is stated as a margin-top on the block below it,
-     and nothing declares a margin-bottom. In a flex column margins do not
-     collapse, so a pair of them would add where they used to merge. */
-  .front-screen__col > * {
-    flex: none;
-    margin-top: var(--front-screen-space-m);
-  }
-
-  .front-screen__masthead {
-    margin-top: 0;
-  }
-
-  /* Keeping the paper and the halftone off the type. Paint order and not a hole:
-     the type is lifted above those two layers, so the glyphs come out untouched
-     while the paper around them still takes the texture. The four blocks and not
-     the column, because the column also holds the photographs' slot and the two
-     are separately excluded. */
-  .front-screen__masthead,
-  .front-screen__intro,
-  .front-screen__listing {
     position: relative;
-    z-index: var(--front-screen-type-z);
+    z-index: 1;
+    grid-area: 1 / 1;
+    width: min(var(--front-screen-measure), 100% - 3rem);
+    margin-inline: auto;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
 
-  /* WHAT THAT LIFT COSTS ON A PHONE, AND THE ONE LINE THAT PAYS IT. Being above
-     the stack means being painted AFTER it, so on Chrome for Android these
-     blocks are rastered as part of the same tiles as a `mix-blend-mode` layer
-     the height of the whole DOCUMENT — the halftone is that layer, oversized to
-     150% and rotated, which on a phone is a texture several times taller than
-     the compositor will hand out in one piece. Scroll to the foot of the page
-     and back and the tiles come back without the type in them: the boxes are
-     still laid out, the photographs are still there, and the words are gone.
-     Reported from a phone, and the reader's own description is the diagnosis —
-     the gap the type used to fill was still the right size.
-
-     `will-change: transform` puts each block on a layer of its own, so its
-     raster no longer depends on that blend group's.
-
-     THE STRIP IS ON THIS LIST BECAUSE THE REASON IT WAS LEFT OFF IT WAS WRONG.
-     That reason was that the photographs were saved by accident —
-     `.front-screen__photos` is a scroll container, so it has a layer anyway, and
-     it was the one lifted block of the four that never went missing. But the
-     layer that has to survive is the STRIP's and not the scroller's inside it:
-     `.front-screen__strip` is MASKED, and a mask renders its whole subtree
-     through the masked element, so the scroller having a layer of its own buys
-     the photographs nothing once the strip's tiles are the ones that go. The
-     second report is that one: the photographs cut straight across at one
-     height with the bottom of every one of them gone, which is a tile row and
-     not a length. The boxes measure identically before and after three sweeps of
-     the document on a phone-shaped window — the strip 412x336, every slide
-     252x336, every picture filling its slide — so the layout is right and it is
-     the pixels that are wrong, which is the same signature the words had.
-
-     GATED ON TOUCH, and that is not a guess at where the bug is — it is where
-     the fix is free. Promoting a block of text takes it off subpixel
-     antialiasing, which a phone never had and a desktop does, so the gate buys
-     the phone its layers without softening a single glyph on the screens this
-     composition was drawn on. The strip has no glyphs to soften and would be
-     safe at every window, but it is gated with the rest of them because a layer
-     is memory a desktop is being asked to spend on a phone's bug.
-
-     `.front-screen__bar` and `.front-screen__cut` carry the same lift and are
-     deliberately NOT here: neither has been reported missing, and a promotion
-     nobody has asked for is a layer nobody has paid for. If either goes, this is
-     the rule it joins.
-
-     If any of them still goes missing after this, the next lever is the layer
-     itself rather than what stands on it: the stack spans the document because
-     of one seam at the fold (effect-stack.css says which), and a stack the
-     height of the VIEWPORT has no oversized texture to lose. */
-  @media (hover: none) and (pointer: coarse) {
-    .front-screen__masthead,
-    .front-screen__intro,
-    .front-screen__listing,
-    .front-screen__strip {
-      will-change: transform;
-    }
+  .front-screen {
+    padding-top: clamp(2.5rem, 7svh, 4.5rem);
   }
 
-  /* ---- the masthead ------------------------------------------------------ */
   .front-screen__name {
-    margin: 0;
-    font-family: var(--face-label);
-    font-size: var(--front-screen-name-size);
-    font-weight: 400;
-    letter-spacing: var(--front-screen-name-tracking);
-    text-transform: lowercase;
+    font: 400 2.75rem/1 var(--face-display);
+    letter-spacing: -0.01em;
   }
 
   .front-screen__location {
-    margin: var(--front-screen-space-2xs) 0 0;
-    font-family: var(--face-label);
-    font-size: var(--front-screen-label-size);
-    letter-spacing: var(--front-screen-label-tracking);
-    color: var(--front-screen-muted);
-  }
-
-  /* ---- the bio ----------------------------------------------------------- */
-  .front-screen__lead {
-    margin: 0;
-    font-family: var(--face-lead);
-    font-size: var(--front-screen-lead-size);
+    margin-top: 0.35rem;
     font-style: italic;
-    line-height: var(--front-screen-lead-leading);
   }
 
-  .front-screen__prose {
-    margin: var(--front-screen-space-s) 0 0;
-    color: var(--ink-soft);
-    text-indent: var(--front-screen-indent);
+  .front-screen__bio {
+    margin-top: 1rem;
+    text-wrap: pretty;
   }
 
-  /* ---- the photographs ---------------------------------------------------
-     NOTES.md carries the reasoning: the bleed and the inset that agree by
-     construction, the mask that dissolves the strip rather than covering it, and
-     why the photograph's width is measured by the Timeline instead of derived.
-
-     Outside the band this is a stated height — the live page's own clamp, with
-     its floor and its ceiling. Inside the band it is the budget's remainder. */
-  .front-screen__strip {
-    height: clamp(
-      var(--front-screen-strip-min),
-      var(--front-screen-strip-fill),
-      var(--front-screen-strip-max)
-    );
-  }
-
-  /* THE BLEED AND THE INSET ARE THE SAME PERCENTAGE OF THE SAME BOX, which is
-     the whole of why the first and last photographs land exactly on the text
-     column's edges. `50% - --page-across / 2` off the column's own width takes
-     the strip out to the page's full width; `--front-screen-edge` is 50% of that
-     same box less half the measure. So whatever moves one moves the other, and it
-     cancels. Two separate expressions in absolute lengths — which is how the live
-     sheet writes it — each carry half the error, and the photographs stand off
-     the column by it.
-
-     --page-across AND NOT `100vw`, which is what the bleed was and what made the
-     whole DOCUMENT scroll sideways (#186). `100vw` counts a classic scrollbar's
-     gutter and the column this is laid out in does not, so the strip came out
-     about 15px wider than the page and CENTRED in what it overflowed — 7.5px past
-     each edge, measured at 390x844 as x=-7.5 to x=382.5 in a 375px client width.
-     Invisible on a phone, where the bar is an overlay and the two lengths agree;
-     a horizontal scrollbar under every screen of the page on a narrow desktop
-     window. ground.css owns that length and says why it cannot be a viewport
-     unit, and it is the same trap the Plinth was fixed for. */
-  .front-screen__strip {
-    position: relative;
-    z-index: var(--front-screen-type-z);
-    margin-inline: calc(50% - var(--page-across) / 2);
-  }
-
-  /* OUT OF FLOW, AND THAT IS WHAT MAKES THE PHOTOGRAPHS HAVE A HEIGHT. Inside
-     the one-screen band the strip is a flex item whose height comes from the flex
-     layout, so its `height` computes to `auto` — and a percentage height against
-     an `auto` containing block behaves as `auto` itself. `height: 100%` on the
-     track therefore resolved to nothing, the slides took their height from their
-     own content, and the photographs came out ten pixels tall at every window
-     size: a strip that measured 194px with a 10px picture in it, which reads as a
-     broken image rather than as a broken length. An absolutely positioned box
-     with `inset: 0` has a definite height by construction, so the percentages
-     below it resolve, at both ends of the band and outside it. */
   .front-screen__photos {
-    position: absolute;
-    inset: 0;
     display: flex;
-    gap: var(--front-screen-slide-gap);
-    padding-inline: var(--front-screen-edge);
+    column-gap: var(--front-screen-photo-gap);
+    --bleed: calc((100cqw - min(var(--front-screen-measure), 100cqw - 3rem)) / 2);
+    margin: 1.5rem calc(var(--bleed) * -1);
+    padding-inline: var(--bleed);
+    scroll-padding-inline: var(--bleed);
     overflow-x: auto;
-    overflow-y: hidden;
-    cursor: grab;
-    /* The native bar is hidden because the strip draws its own, in the text
-       column where it belongs rather than across the full bleed. */
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
-  }
-
-  .front-screen__photos::-webkit-scrollbar {
-    display: none;
+    cursor: grab;
   }
 
   .front-screen__photos.is-dragging {
     cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
   }
 
-  /* `aspect-ratio` and not a width: the photograph's height is the slot's, so its
-     width follows from it, and the box has its shape before the picture lands. */
-  /* `overflow: clip`, so the picture can be scaled inside its own box — by the
-     reveal, and under the pointer — without the box or its neighbours moving. */
   .front-screen__slide {
-    flex: 0 0 auto;
-    margin: 0;
-    height: 100%;
-    aspect-ratio: var(--front-screen-slide-ratio);
-    background: var(--front-screen-soft);
-    overflow: clip;
+    flex: none;
+    width: var(--front-screen-photo);
+    max-width: 78cqw;
+    padding: 0;
+    border: 0;
+    background: rgb(128 128 128 / 0.18);
+    cursor: inherit;
+    scroll-snap-align: start;
+  }
+
+  .front-screen__slide:focus-visible {
+    outline-offset: -4px;
+    outline-color: #fff;
   }
 
   .front-screen__slide img {
-    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    user-select: none;
-    -webkit-user-drag: none;
-    transition: scale var(--front-screen-slide-lean) cubic-bezier(0.22, 1, 0.36, 1);
+    height: auto;
   }
 
-  /* The photograph under the pointer leans in, slowly; and not while it is
-     being dragged, when the picture moving under the hand would be a second
-     motion arguing with the first. A pointer that hovers — a touch has no
-     "under", and a tap would leave the picture stuck in — and a reader who has
-     not asked for stillness. */
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .front-screen__photos:not(.is-dragging) .front-screen__slide:hover img {
-      scale: var(--front-screen-slide-lean-by);
-    }
-  }
-
-  /* ---- the strip's own scrollbar ---------------------------------------- */
-  .front-screen__bar {
-    position: relative;
-    z-index: var(--front-screen-type-z);
-    height: var(--front-screen-bar-h);
-    /* Tight to the photographs on purpose: it is the strip's own scrollbar and
-       not a block of the column, so it reads as part of what it reports on. The
-       gap that matters here is the one BELOW it, to the first listing, and that
-       is the column's own. */
-    margin-top: var(--front-screen-space-3xs);
-    background: var(--front-screen-soft);
-    border-radius: var(--front-screen-bar-h);
-    cursor: pointer;
-    touch-action: none;
-  }
-
-  /* The width and the offset are the Timeline's: both are functions of where the
-     strip is, and the Timeline is the only thing that knows where that is. */
-  .front-screen__bar-thumb {
-    position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 0;
-    background: var(--front-screen-muted);
-    border-radius: var(--front-screen-bar-h);
-  }
-
-  /* ---- the edge dissolve --------------------------------------------------
-     The strip fades out at both ends by being MASKED rather than by having paper
-     painted over it, and that is not a preference. The Kernel's corner plate
-     stands in the bottom-left gutter, which is exactly where the left-hand
-     dissolve reaches: paper painted over the strip is paper painted over the
-     plate, and no z-order fixes it — the cover has to be above the photographs
-     and the plate has to be below them, so whatever sits between gets covered. A
-     mask takes the strip's own pixels away instead, so the photographs dissolve
-     into whatever is actually behind them, plate included.
-
-     The two numbers are registered as <number>s so they can be transitioned. An
-     unregistered custom property is a token stream to the cascade and
-     interpolates in no useful way — the ramp below simply would not run, and
-     nothing would say so.
-
-     THESE REGISTRATIONS ARE DOCUMENT-GLOBAL — these two and the roof's two
-     below — and are the one global thing this Section writes. Astro scopes
-     selectors and `@property` has none, so scoping
-     does not reach it and `check-source.mjs` does not catch it. NOTES.md records
-     why it is here rather than in the Kernel and what makes it safe. */
-  @property --front-screen-fade-l {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 0;
-  }
-
-  @property --front-screen-fade-r {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 0;
-  }
-
-  /* The roof's two distances into and out of the held crossing, registered so a
-     scroll timeline can interpolate them on the roof alone. Their initial value
-     is further than any page, which is the whole column covered — the roof as
-     it was — for a browser that never runs the animation. */
-  @property --front-screen-roof-since {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 100000px;
-  }
-
-  @property --front-screen-roof-until {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 100000px;
-  }
-
-  @keyframes front-screen-roof-travel {
-    from {
-      --front-screen-roof-since: 0px;
-      --front-screen-roof-until: calc(var(--landing-to) - var(--landing-from));
-    }
-    to {
-      --front-screen-roof-since: calc(var(--landing-to) - var(--landing-from));
-      --front-screen-roof-until: 0px;
-    }
-  }
-
-  /* The held word's travel past the last port, registered for the same reason
-     and on the word alone: a length on this one box restyles this one box, where
-     the Kernel's `--landing-past` on the root restyled the whole document. Its
-     initial value is no travel, which is the word held where it rests. */
-  @property --front-screen-cut-past {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
-  }
-
-  /* One screen of scroll is one screen of travel, so the word goes up at exactly
-     the document's rate — the range that spends this is the same screen, and the
-     two cancel whatever `100vh` resolves to. */
-  @keyframes front-screen-cut-release {
-    from {
-      --front-screen-cut-past: 0px;
-    }
-    to {
-      --front-screen-cut-past: 100vh;
-    }
-  }
-
-  /* Two mask layers, one per end, intersected. Each is a full-width gradient
-     whose ramp sits in the last `-fade-w` before `-fade-reach`, so the flat
-     regions of the two overlap harmlessly in the middle and only the ends do any
-     work. The alpha runs `1 - max` at the outer edge up to 1 at the reach, which
-     is a veil's alpha subtracted from opaque — a max below 1 leaves the
-     photographs showing through at the very edge. `to left` for the second layer
-     measures from the right-hand edge, so one stop list serves both ends: the
-     hints are symmetric, so reading the ramp backwards does not change its
-     shape. */
-  .front-screen__strip {
-    /* The live numbers: the two ends mixed by where the strip has got to. Only
-       these are read below, so neither gradient needs to know that there are two
-       ends to travel between. */
-    --front-screen-fade-x-now: calc(
-      var(--front-screen-fade-x) +
-        (var(--front-screen-fade-x-open) - var(--front-screen-fade-x)) *
-        var(--front-screen-fade-open)
-    );
-    --front-screen-fade-span-now: calc(
-      var(--front-screen-fade-span) +
-        (var(--front-screen-fade-span-open) - var(--front-screen-fade-span)) *
-        var(--front-screen-fade-open)
-    );
-    --front-screen-fade-max-now: calc(
-      var(--front-screen-fade-max) +
-        (var(--front-screen-fade-max-open) - var(--front-screen-fade-max)) *
-        var(--front-screen-fade-open)
-    );
-    --front-screen-fade-ease-now: calc(
-      var(--front-screen-fade-ease) +
-        (var(--front-screen-fade-ease-open) - var(--front-screen-fade-ease)) *
-        var(--front-screen-fade-open)
-    );
-
-    --front-screen-fade-w: calc(
-      var(--front-screen-slide-w) * var(--front-screen-fade-span-now)
-    );
-    --front-screen-fade-hint-a: calc(
-      var(--front-screen-fade-w) *
-        (0.25 + var(--front-screen-fade-bend) * var(--front-screen-fade-ease-now))
-    );
-    --front-screen-fade-hint-b: calc(
-      var(--front-screen-fade-w) *
-        (0.75 - var(--front-screen-fade-bend) * var(--front-screen-fade-ease-now))
-    );
-    /* How far in from each edge the dissolve finishes. Back from the edge to
-       where the text column ends, shifted by `-fade-x-now`. The outer `max()` is
-       a floor: pushed further out than the gutter is wide, there would be no room
-       left for the ramp and it would meet the viewport as a hard line instead. */
-    --front-screen-fade-reach: max(
-      var(--front-screen-fade-w),
-      calc(
-        max(var(--front-screen-edge), var(--front-screen-fade-w)) -
-          var(--front-screen-slide-w) * var(--front-screen-fade-x-now)
-      )
-    );
-
-    --front-screen-fade-l: 0;
-    --front-screen-fade-r: 0;
-    transition:
-      --front-screen-fade-l var(--front-screen-fade-ramp) cubic-bezier(0.22, 1, 0.36, 1),
-      --front-screen-fade-r var(--front-screen-fade-ramp) cubic-bezier(0.22, 1, 0.36, 1);
-    mask-image:
-      linear-gradient(
-        to right,
-        rgb(0 0 0 / calc(1 - var(--front-screen-fade-max-now) * var(--front-screen-fade-l)))
-          calc(var(--front-screen-fade-reach) - var(--front-screen-fade-w)),
-        calc(
-          var(--front-screen-fade-reach) - var(--front-screen-fade-w) +
-            var(--front-screen-fade-hint-a)
-        ),
-        rgb(0 0 0 / calc(1 - 0.5 * var(--front-screen-fade-max-now) * var(--front-screen-fade-l)))
-          calc(var(--front-screen-fade-reach) - var(--front-screen-fade-w) * 0.5),
-        calc(
-          var(--front-screen-fade-reach) - var(--front-screen-fade-w) +
-            var(--front-screen-fade-hint-b)
-        ),
-        #000 var(--front-screen-fade-reach)
-      ),
-      linear-gradient(
-        to left,
-        rgb(0 0 0 / calc(1 - var(--front-screen-fade-max-now) * var(--front-screen-fade-r)))
-          calc(var(--front-screen-fade-reach) - var(--front-screen-fade-w)),
-        calc(
-          var(--front-screen-fade-reach) - var(--front-screen-fade-w) +
-            var(--front-screen-fade-hint-a)
-        ),
-        rgb(0 0 0 / calc(1 - 0.5 * var(--front-screen-fade-max-now) * var(--front-screen-fade-r)))
-          calc(var(--front-screen-fade-reach) - var(--front-screen-fade-w) * 0.5),
-        calc(
-          var(--front-screen-fade-reach) - var(--front-screen-fade-w) +
-            var(--front-screen-fade-hint-b)
-        ),
-        #000 var(--front-screen-fade-reach)
-      );
-    mask-composite: intersect;
-    mask-repeat: no-repeat;
-  }
-
-  /* Each end is off while the strip is standing against it and there is nothing
-     behind it to dissolve, and on the moment it pulls away. Every selector from
-     here down weighs the same as every other, so SOURCE ORDER decides which
-     wins — which is the order they are written in. */
-  .front-screen__strip:not(.is-at-start) {
-    --front-screen-fade-l: 1;
-  }
-
-  .front-screen__strip:not(.is-at-end) {
-    --front-screen-fade-r: 1;
-  }
-
-  /* Until a centred photograph plus two-thirds of each neighbour fits, both ends
-     stay off: on a strip that short the two dissolves would eat the photograph
-     between them. */
-  .front-screen__strip:not(.has-fade-room) {
-    --front-screen-fade-l: 0;
-    --front-screen-fade-r: 0;
-    transition-duration: var(--front-screen-fade-cramped);
-  }
-
-  /* Withdrawn while the reader is looking at the photographs — released the
-     moment the pointer leaves, and quicker on the way off than on. */
-  .front-screen__strip:hover,
-  .front-screen__strip:has(.front-screen__photos:focus-visible) {
-    --front-screen-fade-l: 0;
-    --front-screen-fade-r: 0;
-    transition-duration: var(--front-screen-fade-reveal);
-  }
-
-  /* ---- work, education, contact ------------------------------------------
-     A HANGING HEADING, WHICH IS ONE STEP WRITTEN IN TWO PLACES. The listing is
-     padded in on its left and the heading is pulled back out by the same length,
-     so the heading stands on the column's own left edge and everything under it
-     — the organisations, the years' line, the details, the contact links and the
-     switch — starts one indent in. Written this way round rather than as a
-     padding on each entry because it is the listing's LEFT padding: the content
-     box still ends on the column's right edge, so the years and the switch stay
-     flush with it, and with the last photograph's edge one block up. */
-  .front-screen__listing {
-    padding-left: var(--front-screen-listing-indent);
+  .front-screen__listing + .front-screen__listing {
+    margin-top: 1.35rem;
   }
 
   .front-screen__heading {
-    margin: 0 0 var(--front-screen-space-2xs)
-      calc(-1 * var(--front-screen-listing-indent));
-    font-family: var(--face-body);
-    font-size: var(--front-screen-heading-size);
-    font-weight: var(--front-screen-heading-weight);
-    /* Its own, and not the body's — the ladder's Token says why. */
-    line-height: var(--front-screen-heading-leading);
-    letter-spacing: var(--front-screen-heading-tracking);
+    margin-bottom: 0.2rem;
+    font: 400 1.5rem/1.2 var(--face-display);
   }
 
   .front-screen__entry {
-    margin-bottom: var(--front-screen-space-xs);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
   }
 
-  .front-screen__entry:last-child {
-    margin-bottom: 0;
-  }
-
-  /* Positioned so the grade below has an edge to be pinned to, and so it is the
-     LINE rather than the entry's containment that owns it. */
-  .front-screen__line {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    gap: var(--front-screen-gutter);
-    margin: 0;
-  }
-
-  /* The year column, and it exists for one property: old-style figures, so a date
-     does not read as loud as the organisation beside it. */
-  .front-screen__years {
-    margin-left: auto;
-    font-family: var(--face-year);
-    font-variant-numeric: oldstyle-nums;
-    font-style: normal;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-
-  /* What the entry was awarded, standing directly under the years — and STANDING
-     OUT OF FLOW, which is the whole of why it costs the composition nothing.
-
-     THE SECTION IS ONE SCREEN, so a real second line here is a line taken off the
-     photograph strip, which is the budget's remainder. Out of flow it is a line
-     drawn in white the column already had: the gap under the last listing is
-     `--front-screen-space-m`, the line box it needs is the body's size times its
-     leading, and the first is the larger of the two. Nothing below it moves, at
-     any window in the band or out of it.
-
-     THE YEAR FACE, AND THAT IS THE WHOLE REASON IT IS A FIELD OF ITS OWN. A
-     figure on this page is set in `--face-year`, so a class and a mark — which
-     are figures and almost nothing else — belong to the years' own column and
-     not to the body face beside them. Written into the organisation's string
-     instead, the seam between the two faces would fall inside a word. Muted,
-     because the qualification is the entry's subject and this is a footnote to
-     it.
-
-     `right: 0` and not an alignment: the years are pinned to the column's right
-     edge by their own `margin-left: auto`, and this is pinned to the same edge,
-     so the two agree by construction rather than by a number. */
+  .front-screen__years,
   .front-screen__grade {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    font-family: var(--face-year);
-    font-variant-numeric: oldstyle-nums;
-    font-style: normal;
-    color: var(--front-screen-muted);
-    white-space: nowrap;
+    font-style: italic;
+    font-variant-ligatures: none;
+    color: var(--paper-ink-soft);
   }
 
-  /* ---- the organisation, said as short as the column needs ----------------
-     One entry is ONE LINE. When the column is too narrow for the organisation's
-     full form the words give way, in the order the author put them in
-     `orgNarrow`, rather than the line wrapping under the years.
-
-     A CONTAINER AND NOT THE VIEWPORT, because what decides this is the width of
-     the entry and nothing else: `min(100%, --front-screen-measure)` less the
-     listing's indent, which a media query would have to restate and then keep in
-     step. `em` in the query resolves against the container's own font-size —
-     the body size — so every threshold below is in the same units the words are
-     drawn in, and the whole ladder moves with `--type-zoom` instead of drifting
-     off it.
-
-     THE THRESHOLDS ARE MEASUREMENTS AND NOT CHOICES, which is why they are here
-     and not in tokens.css: each is the width at which the form above it stops
-     fitting beside the years, measured on the page. Re-measure them if the words
-     change; nudging one only makes a line wrap somewhere else. */
-  .front-screen__entry {
-    container: front-screen-entry / inline-size;
-  }
-
-  /* The longest form is the one on the page, and the rest are not. */
-  .front-screen__org > :not(:first-child) {
-    display: none;
-  }
-
-  /* EVERY LADDER IS ONE ENTRY'S, and that is the thing this is easy to get wrong
-     by not doing. Where a form stops fitting is a fact about ITS OWN words beside
-     ITS OWN years, and the three entries here disagree by three ems: the degree
-     runs out of room at 22.0em, Third Bridge Group Limited at 19.5em and Royal
-     College of Radiologists at 18.6em. On one shared ladder the two shorter names
-     would give way at the widest of those, three and a half ems before they had
-     to — a phone's whole width of column, given up while the words still fitted.
-     So each ladder is gated on the entry it was measured from, named as the
-     Content key its words are at.
-
-     A KEY AND NOT THE WORDS. Reordering a listing therefore moves a ladder onto
-     the wrong entry, silently, which is the one way to break this that a glance
-     does not catch. It is the same address the Editor writes to, so the entry a
-     ladder belongs to is findable by grep from either end.
-
-     Within a ladder the steps are widest first, so the narrowest one that matches
-     is read last and wins, and each step hides everything above it. The hides
-     carry one more compound than the shows they meet, which settles the rest.
-     `:not(:last-child)` is the floor under all of it: whatever the thresholds
-     say, the shortest form the author wrote cannot be hidden, so no entry is ever
-     left showing no name at all. */
-
-  /* work.0 — Third Bridge Group Limited · Third Bridge Group · Third Bridge */
-  @container front-screen-entry (max-width: 19.6em) {
-    [data-front-screen-entry='work.0'] .front-screen__org > :first-child:not(:last-child) {
-      display: none;
-    }
-    [data-front-screen-entry='work.0'] .front-screen__org > :nth-child(2) {
-      display: inline;
-    }
-  }
-
-  @container front-screen-entry (max-width: 16em) {
-    [data-front-screen-entry='work.0'] .front-screen__org > :nth-child(-n + 2):not(:last-child) {
-      display: none;
-    }
-    [data-front-screen-entry='work.0'] .front-screen__org > :nth-child(3) {
-      display: inline;
-    }
-  }
-
-  /* work.1 — Royal College of Radiologists · RCR. One step and a long one: the
-     initials are the only shorter form the name has, so there is nothing to put
-     between them. */
-  @container front-screen-entry (max-width: 18.7em) {
-    [data-front-screen-entry='work.1'] .front-screen__org > :first-child:not(:last-child) {
-      display: none;
-    }
-    [data-front-screen-entry='work.1'] .front-screen__org > :nth-child(2) {
-      display: inline;
-    }
-  }
-
-  /* education.0 — the degree, giving up the honours, then the subject's full
-     name, then the degree itself. */
-  @container front-screen-entry (max-width: 22.2em) {
-    [data-front-screen-entry='education.0'] .front-screen__org > :first-child:not(:last-child) {
-      display: none;
-    }
-    [data-front-screen-entry='education.0'] .front-screen__org > :nth-child(2) {
-      display: inline;
-    }
-  }
-
-  @container front-screen-entry (max-width: 19.1em) {
-    [data-front-screen-entry='education.0'] .front-screen__org > :nth-child(-n + 2):not(:last-child) {
-      display: none;
-    }
-    [data-front-screen-entry='education.0'] .front-screen__org > :nth-child(3) {
-      display: inline;
-    }
-  }
-
-  @container front-screen-entry (max-width: 15.3em) {
-    [data-front-screen-entry='education.0'] .front-screen__org > :nth-child(-n + 3):not(:last-child) {
-      display: none;
-    }
-    [data-front-screen-entry='education.0'] .front-screen__org > :nth-child(4) {
-      display: inline;
-    }
-  }
-
-  .front-screen__contact {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .front-screen__contact li {
-    margin-top: var(--front-screen-space-3xs);
-  }
-
-  .front-screen__contact-first {
-    margin-bottom: var(--front-screen-space-xs);
-  }
-
-  .front-screen__contact a {
-    color: var(--ink);
-    text-decoration: none;
-    border-bottom: var(--front-screen-hairline) solid var(--front-screen-rule);
-    overflow-wrap: break-word;
-    transition: border-color var(--front-screen-hover-fade) ease;
-  }
-
-  .front-screen__contact a:focus-visible {
-    border-color: var(--ink);
-  }
-
-  /* Under the pointer the ink is DRAWN along the rule rather than faded into it,
-     from the link's first letter, and taken back off the way the Cut Title's
-     line is — one gesture for every link on this screen. It lies exactly on the
-     border, so it costs the line box nothing and the rule is what it covers. */
-  .front-screen__contact a {
-    position: relative;
-  }
-
-  .front-screen__contact a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(-1 * var(--front-screen-hairline));
-    height: var(--front-screen-hairline);
-    background: var(--ink);
-    transform: scaleX(0);
-    transform-origin: 100% 50%;
-    transition: transform var(--front-screen-cut-draw) cubic-bezier(0.65, 0, 0.35, 1);
-    pointer-events: none;
-  }
-
-  .front-screen__contact a:hover::after {
-    transform: scaleX(1);
-    transform-origin: 0 50%;
-  }
-
-  /* ---- the theme toggle, in the corner of the contact block --------------
-     Baseline alignment and not box alignment: the switch's word sits on the same
-     line as the last contact link, whatever either one's line height is. */
-  /* A WRAPPING ROW AND NOT A TWO-COLUMN GRID. The grid gave the switch its width
-     first and the links what was left, so at 360px the list was ~205px and the
-     email and LinkedIn addresses broke mid-word. Here the list keeps its longest
-     link whole, and on a window too narrow for both the switch drops to a row of
-     its own, still at the right edge and still the column's last line. */
-  .front-screen__corner {
+  .front-screen__foot {
     display: flex;
-    flex-wrap: wrap;
-    align-items: last baseline;
-    column-gap: var(--front-screen-gutter);
-    row-gap: var(--front-screen-space-3xs);
-  }
-
-  .front-screen__contact {
-    flex: 1 1 auto;
-    min-width: 0;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 1.75rem;
+    padding-bottom: 3rem;
   }
 
   .front-screen__toggle {
     display: inline-flex;
-    align-items: baseline;
-    gap: var(--front-screen-toggle-gap);
-    min-height: 1.5rem;
-    margin: 0 0 0 auto;
-    padding: 0.2rem 0;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
     border: 0;
-    background: transparent;
-    color: var(--ink);
-    font-family: var(--face-label);
-    font-size: var(--front-screen-body-size);
-    font-weight: 400;
-    line-height: var(--front-screen-body-leading);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-style: italic;
     cursor: pointer;
   }
 
-  /* Both words are in the markup and one of them is on screen. Which is decided
-     in tokens.css, because that is the Section's only stylesheet the compiler
-     does not narrow and so the only one that can be gated on the theme. */
-  .front-screen__word-paper {
-    display: var(--front-screen-word-paper);
-  }
-
-  .front-screen__word-dark {
-    display: var(--front-screen-word-dark);
-  }
-
-  /* A box with no text baselines aligns on its bottom edge, which drops the
-     pill's midline half its own height below the word's. The lift is measured
-     off the face rather than nudged in px, and lands halfway between the
-     x-height midline and the cap-height midline — no single lift is right for
-     both `dark`, which has no descender, and `light`, which has one. The first
-     declaration is the fallback where `cap` is not understood. */
-  .front-screen__track {
-    position: relative;
-    flex: none;
-    width: var(--front-screen-track-w);
-    height: var(--front-screen-track-h);
-    border: var(--front-screen-hairline) solid currentcolor;
+  .front-screen__pill {
+    display: flex;
+    width: 1.75rem;
+    height: 0.95rem;
+    padding: 0.16rem;
+    border: 1px solid currentColor;
     border-radius: 1rem;
-    transform: translateY(calc(var(--front-screen-track-h) / 2 - 0.5ex));
-    transform: translateY(calc(var(--front-screen-track-h) / 2 - 0.25ex - 0.25cap));
   }
 
-  .front-screen__thumb {
-    position: absolute;
-    top: 50%;
-    left: var(--front-screen-thumb-inset);
-    width: var(--front-screen-thumb);
-    height: var(--front-screen-thumb);
-    border-radius: 50%;
-    background: currentcolor;
-    transform: translate(var(--front-screen-thumb-at), -50%);
-    transition: transform var(--front-screen-thumb-travel) cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* ---- the Cut Title ----------------------------------------------------
-     Three boxes, each doing one job: the container the word's size is a
-     proportion OF, the cut, and the drawing. NOTES.md carries the rest. */
-  /* It takes the type's z and never gets `position` written on it here: it is
-     `absolute` in the one-screen band, and a `relative` from a later rule would
-     move it out of the corner rather than lift it out of the stack. */
-  .front-screen__cut {
-    container-type: inline-size;
-    position: relative;
-    z-index: var(--front-screen-type-z);
-    width: 100%;
-    max-width: var(--front-screen-measure);
-    margin: var(--front-screen-cut-gap) auto 0;
-  }
-
-  .front-screen__cut > a {
-    display: block;
-    /* clip and not hidden: hidden would make this a scroll container, which a
-       stray focus can scroll the cut word into view inside. */
-    overflow: clip;
-    height: calc(var(--front-screen-cut-show) * var(--front-screen-cut-slab));
-    color: var(--ink);
-    /* For the line below to stand on, and nothing else: no z, so no group. */
-    position: relative;
-  }
-
-  /* A display word gives nothing to underline — its baseline is below the cut —
-     so the site's hairline goes on the cut itself: a line on the box's foot,
-     absolutely placed so it costs the clip box no height. It is DRAWN rather
-     than faded in, from the word's first letter, and it is the same line the
-     reveal draws before the word comes up through it — so the page's one
-     underline and the page's opening are one gesture. */
-  .front-screen__cut > a::before {
+  .front-screen__pill::before {
     content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: currentcolor;
-    transform: scaleX(0);
-    transform-origin: 100% 50%;
-    transition: transform var(--front-screen-cut-draw) cubic-bezier(0.65, 0, 0.35, 1);
-    pointer-events: none;
+    height: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    transition: translate 0.3s var(--ease);
   }
 
-  .front-screen__cut > a:hover::before,
-  .front-screen__cut > a:focus-visible::before {
-    transform: scaleX(1);
-    transform-origin: 0 50%;
+  :root[data-theme='dark'] .front-screen__pill::before {
+    translate: 0.78rem 0;
   }
 
-  /* `top` and not a negative margin: in the one-screen band the link runs
-     `overflow: visible` and is no longer a block formatting context, so a margin
-     here would collapse into the link's own and the correction would vanish. */
-  .front-screen__cut-word {
-    display: block;
-    width: var(--front-screen-cut-ink);
-    height: auto;
-    margin-left: var(--front-screen-cut-lead);
-    position: relative;
-    top: calc(-1 * var(--front-screen-cut-overshoot) * var(--front-screen-cut-ink));
-  }
-
-  /* THE ROOF IS THE LANDING BAND'S ALONE, and off by default rather than gated
-     into existence later. Outside the band there is no page turn for a word to
-     stand still across (src/kernel/hold.ts), so there is nothing for this to
-     hide and a box that painted the ground over the first screen's own column
-     would be the whole of what the reader saw. The band's block at the foot of
-     this sheet is the only place it is ever anything. */
-  .front-screen__cut-roof {
+  .front-screen__on-dark,
+  :root[data-theme='dark'] .front-screen__on-paper {
     display: none;
   }
 
-  .front-screen__cut-text {
+  :root[data-theme='dark'] .front-screen__on-dark {
+    display: inline;
+  }
+
+  /* ---- the scene -------------------------------------------------------- */
+
+  .front-screen__scene {
+    position: relative;
+    height: calc(100svh + var(--front-screen-hold));
+    view-timeline: --front-screen block;
+    --lead: 0%;
+  }
+
+  .front-screen__stage {
+    position: relative;
+    height: 100svh;
+    overflow: clip;
+    background: var(--dark);
+    color: var(--dark-ink);
+    contain: strict;
+  }
+
+  .front-screen__sky,
+  .front-screen__stars,
+  .front-screen__haze,
+  .front-screen__ground {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    inset: 0;
+  }
+
+  .front-screen__sky--night {
+    background: linear-gradient(#070a11, #0f1521 45%, #232b40 88%);
+  }
+
+  .front-screen__sky--dusk {
+    background: linear-gradient(#1f2b49, #4b4c70 34%, #a0667a 60%, #e39a6b 80%, #f2c48a);
+  }
+
+  .front-screen__sky--day {
+    background: linear-gradient(var(--paper), #a9c3da 26%, #cddae3 62%, #ece9e0 92%);
+  }
+
+  .front-screen__stars {
+    background: url('/portfolio/img/scene/stars.webp') 50% 0 / max(100%, 2200px * 0.6) auto repeat-x;
+  }
+
+  .front-screen__moon {
+    position: absolute;
+    top: 7%;
+    right: 6%;
+    width: clamp(3.5rem, 6.5cqw, 6.5rem);
+    height: auto;
+  }
+
+  .front-screen__word {
+    position: absolute;
+    left: 50%;
+    top: var(--word-at);
+    translate: -50% 0;
+    font: 400 var(--word) / 1 var(--face-display);
+    letter-spacing: -0.03em;
     white-space: nowrap;
-    border: 0;
   }
 
-  /* The strip's track is in here rather than carrying a ring of its own: it is
-     a control the reader tabs to, and every control on this Section is ringed the
-     same way. Losing it makes the photographs unoperable by anyone who cannot
-     see where the focus went — which is why #137 asks for it by name. */
-  .front-screen__toggle:focus-visible,
-  .front-screen__contact a:focus-visible,
-  .front-screen__photos:focus-visible,
-  .front-screen__cut > a:focus-visible {
-    outline: 1px solid currentcolor;
-    outline-offset: 3px;
+  .front-screen__building {
+    position: absolute;
+    bottom: 0;
   }
 
-  /* ---- composing to one screen ------------------------------------------
-     The band, its two limits and what absorbs the difference are all in
-     NOTES.md. The two numbers are a viewport's and cannot be Tokens: a Token is
-     a value the Editor writes, not a breakpoint. */
-  @media (min-width: 1100px) and (min-height: 700px) {
+  .front-screen__building img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .front-screen__building--dome {
+    left: var(--dome-at);
+    width: var(--dome);
+    aspect-ratio: 1500 / 1707;
+    translate: -51.2% 0;
+  }
+
+  .front-screen__building--wheel {
+    left: var(--wheel-at);
+    bottom: -4%;
+    width: var(--wheel);
+    aspect-ratio: 1700 / 1382;
+    translate: -49.5% 0;
+  }
+
+  .front-screen__haze {
+    top: auto;
+    height: 26%;
+    background: linear-gradient(transparent, #ece9e0 90%);
+  }
+
+  .front-screen__ground {
+    top: auto;
+    height: 20%;
+    background: linear-gradient(transparent, var(--dark) 94%);
+  }
+
+  .front-screen__landing {
+    position: absolute;
+    bottom: 0;
+  }
+
+  /* Where scrolling cannot drive an animation the scene stays at the hour it
+     opened on, and the next Section carries the word instead. */
+  .front-screen__word,
+  :root[data-theme='light'] :is(.front-screen__night, .front-screen__ground, .front-screen__moon) {
+    visibility: hidden;
+  }
+
+  /* At night there is no day to draw, and none of its pictures are fetched. */
+  :root[data-theme='dark']
+    :is(.front-screen__sky--day, .front-screen__sky--dusk, .front-screen__day, .front-screen__haze) {
+    display: none;
+  }
+
+  /* With room either side of the résumé, the scene stands behind it. */
+  @media (min-width: 1080px) and (min-height: 600px) {
     .front-screen {
-      /* Out here the word is fitted to its own INK rather than to the advance box
-         a line of type would have carried, because it is no longer the last line
-         of the column but a word standing on the page's margin, and the margin is
-         exact. */
-      --front-screen-cut-ink: 100cqw;
-      --front-screen-cut-lead: 0px;
-
-      /* THE WORD IS DRAWN AT THE MASTHEAD IT IS ABOUT TO BE. The drawing is
-         fitted to whatever width puts its cap on --landing-cap, which is the
-         Section below's masthead cap published by the Kernel — so the same word
-         at the same size is cut by the fold on this screen and printed as the
-         Projects Panel's masthead on the next, and the morph between them is a
-         change of letterform and nothing else.
-
-         WHAT IT COSTS IS THE TWO EQUAL MARGINS, retired here rather than quietly
-         broken. The white to the LEFT of the word — page edge to the P — and the
-         white to its right used to be the same measure, and the word was sized to
-         make them so. That was the right rule while the word answered to nothing
-         but the corner it stood in. It answers to the composition below it now,
-         and the two cannot both hold: the gutter is a function of the window's
-         WIDTH and the masthead is a function of whichever of width and height
-         binds the drawing. The word is still set flush to the left margin; the
-         white on its right is whatever is left.
-
-         --landing-cap is declared under this same band and no other, so there is
-         no regime where this reads a property nothing published. */
-      --front-screen-cut-fit: calc(var(--landing-cap) / var(--front-screen-cut-cap-share));
-
-      /* ---- WHERE THE WORD STANDS WHILE IT IS HELD (#193) ------------------
-         DERIVED, NOT MEASURED, which is the one thing about the hold worth
-         reading twice. The obvious build reads the box's own position at the
-         landing and writes it back as an offset, and the demo that proved this
-         device did exactly that — measured with `offsetTop` rather than a client
-         rect, because this Section then spent its first 0.9s translated 8px
-         down by its own reveal and a rect carries that transform where an offset
-         does not. It is a better answer not to ask. The word's cap top comes to rest
-         on --landing-top, the drawing's cap top is --front-screen-cut-show of
-         its own cap slab below this box's top edge (the rule at the foot of this
-         block is where that lift is spent), and the sum is therefore where this
-         box's top edge has to be for the word not to move. Confirmed against
-         the live page at #172's four windows and exact to within a
-         hundredth of a pixel at each of them.
-
-         THE RELEASE IS NOT IN HERE, and that is a measurement. Past the last
-         Section that draws the word it goes up at exactly the rate the document
-         does, so it leaves with the Section it is the head of (src/kernel/
-         hold.ts says why reverting there is the word vanishing instead). That
-         travel is scrolled, and this name is declared on the SECTION, where an
-         unregistered property resolves its `var()`s once and hands the result
-         down — so a scrolled number in here has to be written on the root and
-         restyles the whole document a frame, which is what it was. The held
-         rule below subtracts it on the word alone.
-
-         --landing-cap AND NOT --front-screen-cut-slab, WHICH ARE THE SAME
-         LENGTH AND ARE NOT INTERCHANGEABLE HERE. Inside the cut container the
-         slab IS the landing's cap: the drawing is fitted so that its cap lands
-         on --landing-cap, so `cap-share x --front-screen-cut-fit` and
-         --landing-cap are one number, and the two rules at the foot of this
-         block spend the slab because they are the container's CHILDREN.
-
-         This declaration is not, and that is the whole difference.
-         --front-screen-cut-slab carries --front-screen-cut-ink, which is
-         `100cqw` in this band, and A CUSTOM PROPERTY IS A TOKEN SEQUENCE THAT
-         RESOLVES WHERE IT IS USED — so the same name is two different lengths
-         depending on which element reads it. Read by a child of
-         .front-screen__cut it is that container's width, which is the drawing;
-         read here, on the Section, the nearest container is `html` and it is the
-         whole page across. Written that way this held the word 100px below its
-         own resting place at 1536x760 and put the roof's top edge 100px down the
-         screen, in the same commit, by two different amounts of the same
-         mistake. src/kernel/ground.css carries the registered-property version
-         of this trap for --page-across; the fix here is simply not to route a
-         container unit through a name a parent reads. */
-      --front-screen-cut-hold-at: calc(
-        var(--landing-top) + var(--front-screen-cut-show) * var(--landing-cap)
-      );
-      --front-screen-cut-clip: calc(
-        var(--front-screen-cut-show) * var(--front-screen-cut-cap-share) *
-          var(--front-screen-cut-fit)
-      );
-
-      /* THE SECTION GIVES UP THE HEIGHT THE LANDING NEEDS, so the Section below
-         can begin above the fold and stand its masthead's slot under this word.
-         The word's cap top is at --fold less the cut, forever; the Panel's
-         masthead sits --landing-mast-top below the Panel's own top edge; so the
-         Panel has to begin exactly that much above the word's cap, and this is
-         where that height comes from.
-
-         NOT A NEGATIVE MARGIN ON THE PANEL, which is the other way to write it
-         and is worse: the Panel's box would then overlap this one's and this
-         Section's own paper would be painted over. Giving the height up is the
-         honest form, and it moves nothing in the column — the strip absorbs it.
-
-         The padding pays the same debt at the other end: the column still stops
-         --front-screen-cut-gap above the word's cap top, which is now
-         --landing-mast-top nearer this Section's own foot than it was. */
-      height: calc(var(--fold) - var(--front-screen-cut-clip) - var(--landing-mast-top));
-      min-height: 0;
-      padding-bottom: calc(var(--front-screen-cut-gap) - var(--landing-mast-top));
+      --word: var(--front-screen-wide-word);
+      --word-at: var(--front-screen-wide-word-at);
+      --dome: var(--front-screen-wide-dome);
+      --dome-at: var(--front-screen-wide-dome-at);
+      --wheel: var(--front-screen-wide-wheel);
+      --wheel-at: var(--front-screen-wide-wheel-at);
+      --sink: var(--front-screen-wide-sink);
+      padding-top: 0;
+      grid-template-rows: auto var(--front-screen-hold);
     }
 
-    /* Past the strip's ceiling there is height left over that nothing wants, and
-       centring is what spends it at BOTH ends at once: half above the name, half
-       below the last contact line, so the page's one vertical rhyme survives on a
-       tall screen. Inert below the ceiling, where the strip has taken every pixel
-       of the free space and there is none left to distribute. */
     .front-screen__col {
-      flex: 1 1 auto;
-      justify-content: center;
-      margin-bottom: 0;
+      padding-top: clamp(2.5rem, 7svh, 5rem);
     }
 
-    /* `min-height: 0` and NOT `--front-screen-strip-min`, which is the floor the
-       stated height outside this band carries. Inside the band the slot is the
-       one-screen budget's remainder, and a floor on the remainder is a budget
-       that can overflow. What pays for the floor in here instead is the Kernel
-       scaling the page's type — `src/kernel/faces.css` — so the remainder comes
-       out larger than the floor rather than being held above it. NOTES.md. */
-    .front-screen__col > .front-screen__strip {
-      flex: 1 1 auto;
+    .front-screen__photos {
+      --bleed: 0px;
+    }
+
+    .front-screen__scene {
+      grid-area: 1 / 1 / 3 / 1;
       height: auto;
-      min-height: 0;
-      max-height: var(--front-screen-strip-max);
+      min-height: 100svh;
     }
 
-    /* PINNED TO THE FOLD, and to the fold rather than to this Section's own
-       height: the Section gives the landing its last few pixels above, so `100%`
-       would take the word down with them. `top` and not `bottom`, so the offset
-       holds the cap top on that line whatever the box's height turns out to be.
-
-       Positioned rather than laid out because the word is a flex item of neither
-       Section: as this one's it would be pushed up by the height given away, and
-       as the Panel's it could not stand above its own top edge, which is exactly
-       where it has to stand. Pinned to the fold it is in neither, which is also
-       the truth of it — it lands in the same place the flow put it, because the
-       strip is sized so the column plus the gap reaches exactly that line.
-
-       NOTHING TRANSFORMS IT. The box has a document position that does not move
-       with the scroll and is not asked to: the window moves past it, and that is
-       the whole of the travel. */
-    .front-screen__cut {
-      position: absolute;
-      top: var(--fold);
-      /* --landing-side AND NOT --front-screen-rhyme, which is what it was while
-         the two were the same clamp. The word is set on the page's LEFT margin in
-         the band, and down here that margin belongs to the landing: the Panel's
-         composition begins on it and the Rail is set across it, and the word has
-         to start where the composition does or it is not standing in the
-         masthead's slot. The rhyme is this Section's own vertical measure and is
-         a function of a one-screen budget the Panel has no share of —
-         src/kernel/tokens/landing.css is the whole of why they parted. */
-      left: var(--landing-side);
-      width: var(--front-screen-cut-fit);
-      max-width: none;
-      margin: 0;
+    .front-screen__stage {
+      position: sticky;
+      top: 0;
     }
 
-    /* THE CLIP COMES OFF: the bottom of the window does the cutting here, and the
-       J's hook and the baseline are meant to be seen on the screen below, where
-       the Panel's own masthead has gone `visibility: hidden` and the tail IS that
-       masthead.
-
-       But the BOX stays the cap slab rather than being left to `auto`. Two things
-       depend on it: the hover underline, which lands on the box's bottom edge and
-       so on the baseline, where a descender's worth of extra box would put it
-       under the J; and the lift below, which is a fraction of this same slab.
-
-       The lift is the cut, and it is the same expression the flow regime cuts
-       with — the box is pinned to the fold and the word is raised
-       --front-screen-cut-show of its own cap back above it, so the cap top lands
-       on the line the landing wants. A negative margin rather than an offset on
-       `top`, so the box's own top edge stays the thing being positioned; it
-       cannot collapse through the container, which establishes an independent
-       formatting context, and nothing there clips it. */
-    .front-screen__cut > a {
-      overflow: visible;
-      height: var(--front-screen-cut-slab);
-      margin-top: calc(-1 * var(--front-screen-cut-show) * var(--front-screen-cut-slab));
+    /* Both pictures give way to the sky before they reach the résumé. */
+    .front-screen__building--dome {
+      mask-image: linear-gradient(to left, transparent 2%, #000 18%);
     }
 
-    /* ---- HELD AT THE LANDING (#193) --------------------------------------
-       THE WORD STOPS BEING THIS SECTION'S LAST LINE AND BECOMES THE PAGE'S,
-       and it is one property that does it. Everything above this rule is the
-       FIRST page turn and is inert for the whole of it: the Kernel writes this
-       state only at or past the landing (src/kernel/hold.ts), so the opening
-       screen, the cut the fold takes out of the word and the morph across the
-       Turn are all the page they were.
-
-       `fixed` AND NOT `sticky`, which is the first answer and cannot work. A
-       sticky box is held within its own containing block, and this box's is the
-       Front Screen -- which ends one screen ABOVE the place the word has to be
-       held at, so it would be released before it ever arrived. Giving it a
-       container that spans the Sections it has to stand across means wrapping
-       them, and the wrapper is what breaks `[data-section] ~ [data-section]` in
-       src/kernel/landing.css -- the one line that makes a resting place a
-       relationship rather than a list of Section names. A pinned box and one
-       written length cost less than that.
-
-       NOTHING BETWEEN THIS BOX AND THE VIEWPORT TRANSFORMS, FILTERS OR
-       CONTAINS, so `fixed` really is the viewport here rather than some
-       ancestor's box. Worth stating because this Section's reveal translates,
-       filters and masks a good deal for its first seconds, and every one of
-       those is on a block inside the column or on the word itself, never on an
-       ancestor of this box. It is also why the offset above is derived rather
-       than read off the page.
-
-       `left` AND `width` ARE THE BAND RULE'S, UNTOUCHED. The Front Screen's
-       padding box starts on the page's own left edge, so --landing-side is the
-       same distance from the viewport's as it is from this Section's, and the
-       word lands in the same column pinned or not. The z is the type's, from
-       the base rule, and the Sections it is now drawn over are its siblings in
-       one stack rather than boxes above it. */
-    :root[data-landing-held] .front-screen__cut {
-      /* THE RELEASE, on this box and nothing else: 0 for the whole of the hold,
-         then one pixel up for every pixel scrolled past the last port. Scroll
-         timelines drive it below; this declaration is what a browser without
-         them reads, off the one per-scroll root write hold.ts keeps for that
-         browser alone. The fallback keeps it a real length for a page that
-         never runs the Kernel's client half, where an unwritten `var()` would
-         make `top` invalid at computed-value time and drop the box half way up
-         the first screen. */
-      --front-screen-cut-past: var(--landing-past, 0px);
-      position: fixed;
-      top: calc(var(--front-screen-cut-hold-at) - var(--front-screen-cut-past));
+    .front-screen__building--wheel {
+      mask-image: linear-gradient(to right, transparent 11%, #000 23%);
     }
 
-    /* ---- AND THE ROOF, WHICH IS WHAT THE DOCUMENT GOES BEHIND -------------
-       The word standing still is half of the device and this is the other half:
-       with the word held, the Section turning away draws its subheading and its
-       four points UP THROUGH the letters, and the Section arriving draws its
-       serif title up through them the same way. Measured across the turn at
-       #172's four windows, every one of those blocks' ink is 39 to 84px
-       NARROWER than the word, and the Gallery's copy -- the one block up there
-       that must not be touched, because it stands beside the word rather than
-       under it -- starts 33 to 69px to the RIGHT of the word's last letter. So
-       the word's own column is exactly the right width for this: wide enough to
-       hide everything that passes under it, narrow enough never to reach the
-       copy.
+    .front-screen__sky--day {
+      background: linear-gradient(#93b2cd, #b3c8d8 38%, #d5dde0 68%, #ece9e0 94%);
+    }
+  }
 
-       WHICH IS WHY IT IS INSET INTO THIS BOX AND NOT SIZED IN THE LANDING'S
-       TERMS. `left: 0; right: 0` is the word's own drawn width, so the roof
-       cannot come to disagree with the word about where the word is, and
-       --front-screen-cut-fit stays named in one place.
+  /* ---- day to night ------------------------------------------------------ */
 
-       `top` IS THE WINDOW'S TOP EDGE, reached by undoing the hold: the box is
-       held --front-screen-cut-hold-at below the window, so that much above the
-       box is the window's own edge. Both spend the SAME name, so a change to
-       where the word rests takes the roof with it. It has to reach the edge
-       rather than stopping above the letters -- content arrives from below and
-       goes on past the word, so a roof only as tall as the word leaves it
-       visible in the air above, which is what the reader sees first.
-
-       `bottom` IS THE BASELINE, PLUS THE FADE. This box's own bottom edge IS
-       the word's baseline -- the cap slab less the lift above it, which is what
-       the two rules above compose to -- so the fade begins exactly where the
-       letters stop and runs down across the J's descender, the one part of the
-       drawing that hangs below it. That is what makes it read as the page
-       dissolving under the word rather than being cut off at a line: a hard
-       edge there is a horizontal seam travelling up the screen.
-
-       --landing-cap RATHER THAN --front-screen-cut-slab, and here the two
-       genuinely ARE the same length: this box is a child of the container, so
-       the slab's `100cqw` would resolve against the drawing and come out right.
-       It is the one name anyway, because --front-screen-cut-hold-at above CANNOT
-       use the slab and the two edges of the roof have to be measured in the same
-       units as the hold they are undoing. The note on that declaration says what
-       happened when they were not.
-
-       `--ground` AND NOT `--dark`, though the two are the same colour
-       everywhere this is ever up. The roof is the page's own ground standing in
-       front of the page, so it takes the Kernel's crossing rather than the
-       colour that crossing happens to have arrived at -- and if the Projects
-       Panel ever selects one of its fourteen grounds, this is the declaration
-       to look at, because a Section painting its own ground under the word
-       during the crossing would show a step at the roof's edge.
-
-       `z-index: -1` IS LOCAL AND HAS TO BE. This box carries the type's z and a
-       `container-type`, so it is a stacking context twice over and -1 cannot
-       escape into the page's own "below everything" layer where the corner
-       pictures are (src/kernel/ground.css). What it buys is paint order the
-       right way round: a POSITIONED child paints after a non-positioned one, so
-       without it the roof would paint over the word it is meant to stand
-       behind.
-
-       ---- AND NO EDGE OF IT IS EVER A LINE ON THE SCREEN (the four masks) ----
-       It used to be a box that switched on at the first pixel of the turn, and
-       each of its four edges showed. The top blacked out the photographs'
-       foot above the word in one frame; the right cut a straight vertical through
-       them, the marble and the Eater Map's hairlines; the bottom was a linear
-       ramp, so a line of the subheading sat half-dissolved under the letters.
-       The four layers below are intersected, and each answers one edge.
-
-       THE TOP EDGE IS A LINE IN THE DOCUMENT. What the roof exists to hide is
-       whatever crosses the baseline going up, and at the first port nothing has
-       yet, so the roof starts with no height and its top edge rises with the
-       page: it stands just above the subheading's cap tops, in the ground
-       between them and the photographs, and travels up with them. The
-       photographs above the word are never covered and leave off the top as they
-       would with no roof at all.
-
-       THE BOTTOM EDGE AT THE FAR END IS THE SAME SENTENCE BACKWARDS. The Eater
-       Map is ALREADY behind the word at its own rest, its hairline and grid
-       vertical included, so what the roof hides on the way there is only what
-       rests above that window's top edge — the Gallery's foot and the marble —
-       and it lets go of the document exactly at that line, which is as far
-       below the window's top as the page has left to go. So the roof is gone by
-       the time the page lands rather than going.
-
-       BOTH DISTANCES ARE THE ROOF'S OWN, off a scroll timeline, and that is a
-       measurement rather than a style. The Kernel publishes only where the run
-       starts and ends (hold.ts), because a length written on the root every
-       frame restyles the whole document — 19ms a frame against 0.6 — and a
-       registered, non-inheriting property animated here restyles this box and
-       nothing else. Without scroll timelines the two keep their initial values,
-       which is the roof as it was: the whole column, switched.
-
-       THE FADE UNDER THE BASELINE STARTS ABOVE IT AND COMES DOWN. At the first
-       port the subheading's cap tops stand within 3px of the baseline at every
-       window, so the fade cannot already be in place under it or the first frame
-       of the turn dims them. It starts one fade-length up, inside the letters,
-       and slides down to the baseline over the first fade-length of travel,
-       which is also the moment the first line goes into it — so that line
-       dissolves as it rises rather than being clipped where it stood. Every
-       ramp here is a smoothstep in five steps and not a straight one: a linear
-       fade has a visible start and end, and those were the "bands" read off it.
-
-       THE SIDES ARE FEATHERED, AND BY MEASURED AMOUNTS. On the right it is
-       opaque to the S's outer edge and dissolves over
-       --front-screen-cut-roof-feather past it, so the whole S stands on ground
-       and the letter's own anti-aliasing is never the mask's edge. It does not
-       dissolve back INTO the word: that put the fade's middle in the S's bowl,
-       with the letter half on the ground and half on whatever was passing. The
-       Gallery's frame begins 0.127 of the cap past the word at 1536x760 and its
-       copy 0.536 at every window; the Token's own note says why 0.12. On the
-       left it hangs 0.12 of the cap into the Rail's column: the Rail paints under
-       this box (its z is 1, this is the type's), and its words stop at least 0.18
-       of the cap short of the word's left edge, so the feather lands on the Rail's
-       ground and never on its letters. It cannot feather INTO the word on that
-       side — every block that crosses under it starts on the word's own left
-       edge. */
-    :root[data-landing-crossing] .front-screen__cut-roof {
-      --front-screen-roof-fade: calc(var(--front-screen-cut-roof-fade) * var(--landing-cap));
-      --front-screen-roof-lift: max(
-        0px,
-        var(--front-screen-roof-fade) - var(--front-screen-roof-since)
-      );
-      --front-screen-roof-crest: calc(
-        100% - var(--front-screen-roof-fade) - 0.04 * var(--landing-cap) -
-          var(--front-screen-roof-since)
-      );
-      --front-screen-roof-left: calc(0.12 * var(--landing-cap));
-      --front-screen-roof-right: calc(var(--front-screen-cut-roof-feather) * var(--landing-cap));
-      --front-screen-roof-feather: var(--front-screen-roof-right);
-      display: block;
-      position: absolute;
-      z-index: -1;
-      left: calc(-1 * var(--front-screen-roof-left));
-      right: calc(-1 * var(--front-screen-roof-right));
-      top: calc(-1 * var(--front-screen-cut-hold-at));
-      bottom: calc(-1 * var(--front-screen-roof-fade));
-      background: var(--ground);
-      mask-image:
-        /* the fade under the baseline, lifted by --front-screen-roof-lift */
-        linear-gradient(
-          to bottom,
-          #000
-            calc(100% - var(--front-screen-roof-lift) - var(--front-screen-roof-fade)),
-          rgb(0 0 0 / 0.896)
-            calc(100% - var(--front-screen-roof-lift) - 0.8 * var(--front-screen-roof-fade)),
-          rgb(0 0 0 / 0.648)
-            calc(100% - var(--front-screen-roof-lift) - 0.6 * var(--front-screen-roof-fade)),
-          rgb(0 0 0 / 0.352)
-            calc(100% - var(--front-screen-roof-lift) - 0.4 * var(--front-screen-roof-fade)),
-          rgb(0 0 0 / 0.104)
-            calc(100% - var(--front-screen-roof-lift) - 0.2 * var(--front-screen-roof-fade)),
-          transparent calc(100% - var(--front-screen-roof-lift))
-        ),
-        /* the top edge, riding the document up from the first port */
-        linear-gradient(
-          to bottom,
-          transparent var(--front-screen-roof-crest),
-          #000 var(--front-screen-roof-crest)
-        ),
-        /* and letting go of it at the last port's top edge */
-        linear-gradient(
-          to bottom,
-          #000 var(--front-screen-roof-until),
-          transparent var(--front-screen-roof-until)
-        ),
-        /* the two sides */
-        linear-gradient(
-          to right,
-          transparent 0,
-          rgb(0 0 0 / 0.104) calc(0.2 * var(--front-screen-roof-left)),
-          rgb(0 0 0 / 0.352) calc(0.4 * var(--front-screen-roof-left)),
-          rgb(0 0 0 / 0.648) calc(0.6 * var(--front-screen-roof-left)),
-          rgb(0 0 0 / 0.896) calc(0.8 * var(--front-screen-roof-left)),
-          #000 var(--front-screen-roof-left),
-          #000 calc(100% - var(--front-screen-roof-feather)),
-          rgb(0 0 0 / 0.896) calc(100% - 0.8 * var(--front-screen-roof-feather)),
-          rgb(0 0 0 / 0.648) calc(100% - 0.6 * var(--front-screen-roof-feather)),
-          rgb(0 0 0 / 0.352) calc(100% - 0.4 * var(--front-screen-roof-feather)),
-          rgb(0 0 0 / 0.104) calc(100% - 0.2 * var(--front-screen-roof-feather)),
-          transparent 100%
-        );
-      mask-composite: intersect;
-      pointer-events: none;
+  @supports (animation-timeline: view()) {
+    .front-screen {
+      --front-screen-hold: 180svh;
     }
 
-    /* LONGHANDS, AND THAT IS NOT STYLE. Written as `animation:` plus
-       `animation-timeline:`, the minifier folds the pair into one shorthand that
-       Chromium drops whole, and both boxes sit on their initial values — which
-       are the fallback, so nothing says so. src/kernel/NOTES.md. */
-    @supports (animation-timeline: scroll()) {
-      :root[data-landing-crossing] .front-screen__cut-roof {
-        animation-name: front-screen-roof-travel;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-        animation-range: var(--landing-from) var(--landing-to);
+    .front-screen__stage {
+      position: sticky;
+      top: 0;
+    }
+
+    .front-screen__landing {
+      bottom: 100svh;
+    }
+
+    .front-screen__word,
+    :root[data-theme='light']
+      :is(.front-screen__night, .front-screen__ground, .front-screen__moon) {
+      visibility: visible;
+    }
+
+    .front-screen__scene * {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --front-screen;
+      animation-range-start: contain calc(var(--lead) + var(--from) * (100% - var(--lead)));
+      animation-range-end: contain calc(var(--lead) + var(--to) * (100% - var(--lead)));
+    }
+
+    .front-screen__sky--day {
+      --from: 0;
+      --to: 0.34;
+      animation-name: front-screen-out;
+    }
+
+    .front-screen__sky--dusk {
+      --from: 0.34;
+      --to: 0.66;
+      animation-name: front-screen-out;
+    }
+
+    /* The night picture arrives over the day's before the day's leaves, so the
+       buildings are never see-through on the way. */
+    :root[data-theme='light'] .front-screen__night {
+      --from: 0.08;
+      --to: 0.46;
+      animation-name: front-screen-in;
+    }
+
+    .front-screen__day {
+      --from: 0.46;
+      --to: 0.56;
+      animation-name: front-screen-out;
+    }
+
+    .front-screen__haze {
+      --from: 0;
+      --to: 0.34;
+      animation-name: front-screen-out;
+    }
+
+    :root[data-theme='light'] .front-screen__ground {
+      --from: 0.24;
+      --to: 0.62;
+      animation-name: front-screen-in;
+    }
+
+    .front-screen__building {
+      --from: 0;
+      --to: 0.92;
+      animation-name: front-screen-sink;
+      animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+    }
+
+    .front-screen__word {
+      --from: 0.4;
+      --to: 0.92;
+      animation-name: front-screen-rise;
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+
+    .front-screen__moon {
+      --from: 0.2;
+      --to: 1;
+      animation-name: front-screen-moon;
+    }
+
+    /* Behind the résumé, night waits until the last of it has been read. */
+    @media (min-width: 1080px) and (min-height: 600px) {
+      .front-screen__scene {
+        --lead: 32%;
       }
 
-      /* From the last port, over the screen the word is held for past it —
-         hold.ts lets go at exactly that screen. Before it the fill holds the
-         travel at 0, which is the whole of the hold; the animation outranks the
-         fallback declaration above for as long as it applies. */
-      :root[data-landing-held] .front-screen__cut {
-        animation-name: front-screen-cut-release;
+      .front-screen__col {
+        animation-name: front-screen-out;
         animation-timing-function: linear;
         animation-fill-mode: both;
-        animation-timeline: scroll(root);
-        animation-range: var(--landing-to) calc(var(--landing-to) + 100vh);
+        animation-timeline: view(block);
+        animation-range-start: exit 56%;
+        animation-range-end: exit 88%;
+      }
+    }
+
+    /* The same dusk with nothing moving in it. */
+    @media (prefers-reduced-motion: reduce) {
+      .front-screen__building,
+      .front-screen__moon {
+        animation-name: none;
+      }
+
+      .front-screen__word {
+        animation-name: front-screen-in;
       }
     }
   }
 
-  /* ---- out of the band, the FOLD does the cutting here too ---------------
-     THE WORD IS WHOLE AND THE SCREEN'S BOTTOM EDGE IS WHAT TAKES THE BITE OUT
-     OF IT, which is the same sentence as the band's and had stopped being true
-     out here. The base rule above clips the link to `--front-screen-cut-show`
-     of the cap slab, so out of the band the reader met a headline chopped
-     through the middle by a box — cut on the first screen, and still cut when
-     they got to the Section it is the head of. It is a title down there. It has
-     to be a whole one.
+  @keyframes front-screen-out {
+    to {
+      opacity: 0;
+    }
+  }
 
-     TWO THINGS HAVE TO BE TRUE AT ONCE, and this is the rule that buys both.
-     The reader may not meet the whole word before scrolling — that is the first
-     screen's last gesture, and it is why the bite exists. And the whole word has
-     to be standing there once the Panel owns the screen, because with the
-     Panel's masthead hidden this drawing is the only title that Section has.
+  @keyframes front-screen-in {
+    from {
+      opacity: 0;
+    }
+  }
 
-     THE FLOW IS UNTOUCHED, WHICH IS THE WHOLE TRICK. The box is given the full
-     slab and then handed the difference straight back as a negative bottom
-     margin, so what this contributes to its Section's height is exactly what the
-     clipped box contributed — `--front-screen-cut-show` of the slab, to the
-     pixel. Nothing below moves. The Front Screen's own height, the scroll the
-     document has, the Panel's top edge and therefore the Turn's whole span —
-     `src/kernel/turn.ts` measures it off this Section — are all the numbers they
-     already were, and the letters simply hang past the Section's foot instead of
-     being cut off at it.
+  @keyframes front-screen-rise {
+    from {
+      transform: translateY(75%);
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+  }
 
-     AND THAT IS WHY THE FOLD STILL BITES. The Section is floored at `--fold` and
-     this box is flush with its bottom edge, so on a window whose content is
-     shorter than a screen the box's foot lands exactly on the fold and
-     `1 - --front-screen-cut-show` of the cap hangs below it — the same bite, from
-     the screen's edge rather than from a clip. On a window whose content is
-     taller the word is below the fold altogether and the reader meets none of it.
-     Growing the box instead of overhanging it is what breaks this, and it is the
-     failure that shipped once: the column is `flex: 1 1 auto`, so a taller box
-     inside a Section floored at the fold is absorbed by the column and the box's
-     foot stays on the fold — which puts the WHOLE word above it.
+  @keyframes front-screen-sink {
+    to {
+      transform: translateY(var(--sink));
+    }
+  }
 
-     THE OVERHANG PAINTS OVER THE PANEL, and it needs nothing to make it: this
-     box is positioned and carries `--front-screen-type-z`, and the Section below
-     is not positioned at all, so the letters paint above its ground by the
-     ordinary order. Nor does it need the second copy that used to be here — both
-     Sections cross on one `--turn` at one rate now, so the ground under the
-     overhanging third is the same colour as the ground under the rest of the
-     word, and one drawing in `--ink` reads correctly over both. */
-  @media not all and (min-width: 1100px) and (min-height: 700px) {
-    .front-screen__cut > a {
-      overflow: visible;
-      height: var(--front-screen-cut-slab);
-      margin-bottom: calc(
-        (var(--front-screen-cut-show) - 1) * var(--front-screen-cut-slab)
-      );
+  @keyframes front-screen-moon {
+    from {
+      transform: translateY(90%);
     }
   }
 </style>

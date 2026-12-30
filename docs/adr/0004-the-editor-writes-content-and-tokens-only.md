@@ -1,5 +1,8 @@
 # The Editor writes Content and Tokens, and nothing else
 
+> The five Bakes and `design/legacy/` are gone with the page they drew. The limit on what
+> the Editor writes stands.
+
 The Editor opens the real Portfolio locally and edits it in place, but it is only
 ever allowed to write two kinds of file: a Section's Content, and a Section's
 Tokens. It never writes markup, styles or scripts.

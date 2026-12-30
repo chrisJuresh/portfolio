@@ -27,7 +27,7 @@ const FOUR_OH_FOUR = /^\/404\/?$/;
 const REWRITES = [{ source: '/portfolio/projects', destination: '/portfolio' }];
 
 test('the paths STATIC_ROOTS owns are the static tree to answer', () => {
-  for (const pathname of ['/', '/portfolio/img/plate-800.webp', '/fonts/fonts.css', '/projects/og.jpg']) {
+  for (const pathname of ['/', '/portfolio/img/plate-800.webp']) {
     assert.equal(servedFromStaticTree(pathname, [PORTFOLIO]), true, pathname);
   }
 });
@@ -55,7 +55,7 @@ test('no routes yet is the static tree answering, not nothing', () => {
   assert.equal(servedFromStaticTree('/_astro/index.css', []), false);
 });
 
-test("Astro's internal 404 route does not claim the portal", () => {
+test("Astro's internal 404 route does not claim the page at /", () => {
   // It cannot match `/` anyway; the assertion is that passing it in changes
   // nothing, so filtering by origin at the call site stays a guard and not a fix.
   assert.equal(servedFromStaticTree('/', [PORTFOLIO, FOUR_OH_FOUR]), true);

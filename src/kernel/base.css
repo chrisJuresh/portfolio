@@ -1,0 +1,180 @@
+/* The page's faces, papers and shared type. Anything one Section alone uses
+   lives in that Section. */
+
+@font-face {
+  font-family: 'Libre Caslon Condensed';
+  src: url('./fonts/librecaslon-condensed-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('./fonts/librecaslon-text-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Caslon Text';
+  src: url('./fonts/librecaslon-text-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --face-display: 'Libre Caslon Condensed', 'Iowan Old Style', Georgia, serif;
+  --face-text: 'Libre Caslon Text', Georgia, serif;
+
+  /* The first screen's paper follows the theme. */
+  --paper: #f1eee6;
+  --paper-ink: #1c1d20;
+  --paper-ink-soft: #55575c;
+
+  /* From the first screen's foot down it is night on either theme. */
+  --dark: #0a0d14;
+  --dark-ink: #ece7dc;
+  --dark-ink-soft: #a3a19b;
+
+  --gutter: clamp(1.5rem, 4.5vw, 5rem);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #0a0d14;
+  --paper-ink: #ece7dc;
+  --paper-ink-soft: #a9a7a1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Everything is in rem, so a very large window gets a larger page. */
+  font-size: max(100%, min(0.833vw, 1.5vh));
+  background: var(--dark);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--dark-ink);
+  font: 400 1.0625rem/1.6 var(--face-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 400;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 38%, transparent);
+  transition: text-decoration-color 0.2s;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: #d9a05b;
+  color: #14110c;
+}
+
+/* A project's name, wherever it stands. */
+.title {
+  font: 400 clamp(2.6rem, 1.4rem + 3.9vw, 5.25rem) / 0.98 var(--face-display);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.prose {
+  max-width: 34em;
+  color: var(--dark-ink-soft);
+  text-wrap: pretty;
+}
+
+/* Landscape phones: the same words in half the height. */
+@media (max-height: 520px) {
+  .title {
+    font-size: 2.2rem;
+  }
+
+  .prose {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+}
+
+/* A picture of an app: a hairline and a corner, and no pretend browser. */
+.frame {
+  min-height: 0;
+  overflow: clip;
+  border-radius: clamp(8px, 0.9vw, 14px);
+  background: #10131b;
+  box-shadow:
+    0 0 0 1px rgb(236 231 220 / 0.12),
+    0 40px 90px -30px rgb(0 0 0 / 0.8);
+}
+
+.frame img {
+  width: 100%;
+  height: auto;
+}
+
+/* The one treatment on the page: a still film grain, so the graded sky does not
+   band. A tiled picture on a fixed layer costs one composite. */
+.fx {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.fx__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background: url('/portfolio/img/scene/grain.png') 0 0 / 220px;
+}
+
+:root:not([data-fx~='grain']) .fx__grain {
+  display: none;
+}

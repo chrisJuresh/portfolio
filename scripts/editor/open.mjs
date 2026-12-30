@@ -76,14 +76,12 @@ console.log('editor: the Portfolio, editable.\n');
 console.log(`  open       ${served.origin}${PAGE}`);
 console.log(`  serving    ${dist}`);
 console.log(
-  '  writing    src/sections/*/{content.ts,tokens.css}, src/kernel/tokens/*.css,' +
-    ' design/bake/*/params.json, src/overrides.css' +
+  '  writing    src/sections/*/{content.ts,tokens.css}, src/overrides.css' +
     `   ${build ? '' : '(against a dist this did not build)'}`,
 );
 console.log('\n  Click any text to change it. Enter commits, Escape puts it back.');
-console.log('  Tokens drags every Token a Section and the Kernel declare; Motion scrubs a Timeline.');
+console.log('  Tokens drags every Token a Section declares.');
 console.log('  Measure picks anything — or its parent, or a series — and moves, resizes and retypes it.');
-console.log('  Bakes runs the five generators — a re-bake rebuilds this tree, so the page shows it.');
 console.log('  Publish commits and pushes — the Checks run on the commit, so it takes a minute.');
 console.log('\n  Ctrl-C to stop.');
 

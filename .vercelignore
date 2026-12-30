@@ -1,7 +1,2 @@
-# Dev-only typography lab: variant stylesheet, Playwright tooling and ~10 MB of
-# reference renders. Useful in git, pointless in a deployment.
+# The generators behind the pictures. Useful in git, pointless in a deployment.
 design/
-
-# The fonts/ folder is NOT excluded. Nothing links it today — the site is set in
-# Sitka, which is a system font — but it stays deployable so /fonts/*.woff2 is
-# there the moment a Latin Modern variant is adopted.

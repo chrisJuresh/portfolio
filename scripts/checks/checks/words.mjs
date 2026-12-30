@@ -1,0 +1,62 @@
+import { open } from '../lib/page.mjs';
+
+const WINDOWS = [
+  [1440, 900],
+  [1100, 720],
+  [844, 390],
+  [390, 844],
+  [360, 640],
+];
+
+/**
+ * Where a pinned screen comes to rest, its words are readable: inside the window, and with
+ * none of the pictures that moved into place lying over them.
+ */
+const RESTS = [
+  { section: 'photo-gallery', pinned: '.photo-gallery__sort', at: 1, words: '.photo-gallery__words', clear: '.photo-gallery__tile' },
+  { section: 'eater-map', pinned: '.eater-map', at: 0.02, words: '.eater-map__words--first' },
+  { section: 'eater-map', pinned: '.eater-map', at: 1, words: '.eater-map__words--third', clear: '.eater-map__stations' },
+];
+
+export const check = {
+  name: 'words',
+  title: 'the words of a pinned screen are in the window and nothing covers them',
+
+  async run({ browser, origin }) {
+    const found = await Promise.all(
+      WINDOWS.map(async ([width, height]) => {
+        const { context, page } = await open(browser, origin, { viewport: { width, height } });
+        try {
+          const wrong = [];
+          for (const rest of RESTS) {
+            const read = await page.evaluate(async ({ pinned, at, words, clear }) => {
+              const box = document.querySelector(pinned);
+              const top = box.getBoundingClientRect().top + scrollY;
+              scrollTo({ top: top + (box.offsetHeight - innerHeight) * at, behavior: 'instant' });
+              await new Promise((next) => requestAnimationFrame(() => requestAnimationFrame(next)));
+              const element = document.querySelector(words);
+              const { left, right, top: above, bottom } = element.getBoundingClientRect();
+              const over = [...(clear ? document.querySelectorAll(clear) : [])].filter((one) => {
+                const other = one.getBoundingClientRect();
+                return other.left < right && other.right > left && other.top < bottom && other.bottom > above;
+              });
+              return {
+                shown: Number(getComputedStyle(element).opacity),
+                inside: left >= 0 && above >= 0 && right <= innerWidth && bottom <= innerHeight,
+                over: over.length,
+              };
+            }, rest);
+            const where = `${width}x${height}, ${rest.words}`;
+            if (read.shown < 0.98) wrong.push(`${where}: only ${read.shown} opaque at rest`);
+            if (!read.inside) wrong.push(`${where}: runs out of the window`);
+            if (read.over > 0) wrong.push(`${where}: ${read.over} picture(s) lie over it`);
+          }
+          return wrong;
+        } finally {
+          await context.close();
+        }
+      }),
+    );
+    return found.flat();
+  },
+};

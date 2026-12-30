@@ -239,42 +239,8 @@
   opacity: 0.5;
 }
 
-/* ---- the Timelines ------------------------------------------------------ */
-
-[data-editor-hold] {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-[data-editor-hold] small {
-  opacity: 0.5;
-}
-
-[data-editor-surface='motion'][data-editor-held] [data-editor-holding] {
-  border-color: var(--editor-live);
-  color: var(--editor-live);
-}
-
-[data-editor-timeline] {
-  display: grid;
-  grid-template-columns: 136px minmax(48px, 1fr) 56px;
-  align-items: center;
-  gap: 6px;
-  margin: 3px 0;
-}
-
-[data-editor-timeline] > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0.7;
-}
-
-[data-editor-timeline] small {
-  text-align: right;
-  opacity: 0.55;
+[data-editor-surfaces] button[hidden] {
+  display: none;
 }
 
 /* ---- on the page itself ------------------------------------------------- */

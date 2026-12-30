@@ -1,0 +1,6 @@
+.photo-gallery {
+  /* How long the piles take to form, in screens of scrolling. */
+  --photo-gallery-hold: 200svh;
+  /* A pile, against a photograph on the wall. */
+  --photo-gallery-pile: 0.92;
+}

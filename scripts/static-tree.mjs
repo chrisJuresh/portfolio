@@ -1,29 +1,18 @@
 // What the deployment does with a path, spelled once so every local server can
 // do the same thing.
 //
-// Two halves. The paths the build does not produce — the portal, the pictures,
-// the recordings, the faces — which are plain files at the repository root, laid
-// into dist/ after Astro has written it; and the routing rules from vercel.json,
-// which are the deployment's and which a local server has to mirror or it is
-// answering a different question from the one production answers.
+// Two halves: the paths the build does not produce (the page at / and the pictures),
+// which assemble-dist.mjs lays into dist/ after Astro has written it, and the
+// deployment's rewrites, which a local server has to mirror.
 
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /**
- * The paths that are served verbatim rather than built.
- *
- * `portfolio` is on this list AND is a route the build writes, and that overlap
- * is the shape of the site rather than an accident: `/portfolio` is the document
- * Astro renders, and `/portfolio/img/`, `/portfolio/video/` are its assets, which
- * no build step produces. assemble-dist.mjs is what merges the two, and it
- * refuses on a FILE that both sides own rather than on a directory.
- *
- * Deliberately a whitelist of the four served paths and not "everything that is
- * not source". README.md, CONTEXT.md, docs/ and run.bat are uploaded to the
- * deployment today and nothing links them.
+ * The paths that are served verbatim rather than built. `portfolio` is also a route the
+ * build writes: assemble-dist.mjs merges the two and refuses on a FILE both sides own.
  */
-export const STATIC_ROOTS = ['index.html', 'portfolio', 'projects', 'fonts'];
+export const STATIC_ROOTS = ['index.html', 'portfolio'];
 
 /**
  * The deployment's rewrites, READ OUT OF vercel.json rather than written down
@@ -78,6 +67,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
@@ -193,6 +183,6 @@ export function servedFromStaticTree(pathname, astroRoutes = []) {
  *  @param {string} pathname */
 export function isStaticPath(pathname) {
   const first = pathname.replace(/^\/+/, '').split('/')[0] ?? '';
-  if (first === '') return true; // the portal at /
+  if (first === '') return true; // the page at /
   return STATIC_ROOTS.includes(first);
 }

@@ -1,0 +1,4 @@
+.contact {
+  /* The address, as wide as the column at any window. */
+  --contact-email: clamp(2rem, 8.4cqw, 8.75rem);
+}

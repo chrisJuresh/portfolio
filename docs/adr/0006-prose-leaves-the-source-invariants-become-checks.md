@@ -1,5 +1,8 @@
 # Prose leaves the source; invariants become Checks
 
+> There is one `src/NOTES.md` now rather than one per Section, and `nightfall` and
+> `readme` are the Checks that replaced `ground`.
+
 The explanatory prose that made up most of this repository's source moves out of
 the source. A Section's files keep one-line pointers; the reasoning lives in that
 Section's `NOTES.md`, read when a change is behavioural and skipped when it is

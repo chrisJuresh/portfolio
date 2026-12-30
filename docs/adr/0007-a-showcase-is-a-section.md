@@ -1,5 +1,7 @@
 # A Showcase is a Section, and the Rail is a table of contents
 
+> The Rail is gone. What still holds: a project shown in depth gets a Section of its own.
+
 Every project the Rail names gets its own Section, with its own composition,
 reached by scrolling. The Rail never swaps a composition in place — it links to
 Sections, and an entry with no link is a Section that does not exist yet.

@@ -22,8 +22,8 @@
  * reached, and it is also how anything the page speaks without drawing — an aria
  * label, an href — is reached at all.
  *
- * THE PANEL HOSTS SIX SURFACES AND OWNS ONE. Content is here, because it is
- * this file's binding-by-matching that reaches it. Tokens and the Timelines are
+ * THE PANEL HOSTS FIVE SURFACES AND OWNS ONE. Content is here, because it is
+ * this file's binding-by-matching that reaches it. Tokens are
  * `client/tokens.js`, the Bakes are `client/bakes.js`, Measure — the
  * Annotations and the Overrides — is `client/measure.js`, and the Recording is
  * `client/changes.js`. Every split is at a real
@@ -49,7 +49,7 @@
 import { Bakes } from './bakes.js';
 import { Changes } from './changes.js';
 import { Measure } from './measure.js';
-import { Motion, Tokens } from './tokens.js';
+import { Tokens } from './tokens.js';
 
 const API = '/__editor';
 /** Elements whose text is not words on the page. */
@@ -269,14 +269,12 @@ class Editor {
         <nav data-editor-surfaces>
           <button type="button" data-editor-choose="content" aria-pressed="true">Content</button>
           <button type="button" data-editor-choose="tokens" aria-pressed="false">Tokens</button>
-          <button type="button" data-editor-choose="motion" aria-pressed="false">Motion</button>
           <button type="button" data-editor-choose="bakes" aria-pressed="false">Bakes</button>
           <button type="button" data-editor-choose="measure" aria-pressed="false">Measure</button>
           <button type="button" data-editor-choose="changes" aria-pressed="false">Recording</button>
         </nav>
         <div data-editor-surface="content"><div data-editor-fields></div></div>
         <div data-editor-surface="tokens" hidden></div>
-        <div data-editor-surface="motion" hidden></div>
         <div data-editor-surface="bakes" hidden></div>
         <div data-editor-surface="measure" hidden></div>
         <div data-editor-surface="changes" hidden></div>
@@ -322,7 +320,7 @@ class Editor {
       fields.append(group);
     }
 
-    // Tokens and the Timelines. Handed the panel's own report line and its edit
+    // Tokens. Handed the panel's own report line and its edit
     // count rather than growing their own, so "3 edited" and "refused: …" mean
     // the same thing whichever surface produced them.
     this.tokens = new Tokens({
@@ -336,9 +334,6 @@ class Editor {
     });
     this.tokens.mount(panel.querySelector('[data-editor-surface="tokens"]'));
 
-    this.motion = new Motion({ say: (text, bad) => this.say(text, bad) });
-    this.motion.mount(panel.querySelector('[data-editor-surface="motion"]'));
-
     // The Bakes read themselves from the server rather than out of `state`: the
     // surface POLLS while a generator runs, and `/state` re-reads every Content
     // and Tokens file in the tree.
@@ -351,7 +346,10 @@ class Editor {
         this.count();
       },
     });
-    void this.bakes.mount(panel.querySelector('[data-editor-surface="bakes"]'));
+    // With no Bake in the tree there is nothing to press, so the tab stays away.
+    void this.bakes.mount(panel.querySelector('[data-editor-surface="bakes"]')).then(() => {
+      panel.querySelector('[data-editor-choose="bakes"]').hidden = this.bakes.bakes.length === 0;
+    });
 
     // The Recording, BEFORE Measure, because Measure is handed it: a completed
     // gesture goes into the log as it happens rather than being collected
@@ -410,7 +408,6 @@ class Editor {
     for (const surface of this.panel?.querySelectorAll('[data-editor-surface]') ?? []) {
       surface.toggleAttribute('hidden', surface.dataset.editorSurface !== which);
     }
-    if (which === 'motion') this.motion?.refresh();
     if (which === 'bakes') void this.bakes?.refresh();
     // Repainted on arrival rather than only when something lands in it: the clock
     // in the document's own header would otherwise be the time of the last gesture

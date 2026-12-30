@@ -4,18 +4,12 @@
  *
  * The deployment serves one directory, and two things write into it: Astro,
  * which renders the document and its bundles, and this, which copies in the
- * files that are served verbatim — the portal at `/`, the pictures and
- * recordings under `/portfolio/`, `/projects/` and the faces. Astro writes dist/
- * and empties it first, so this runs after it.
+ * files that are served verbatim: the page at `/` and the pictures under
+ * `/portfolio/`. Astro writes dist/ and empties it first, so this runs after it.
  *
- * A COLLISION IS A FAILURE AND NOT A MERGE, and it is judged per FILE. It used
- * to be judged per directory, which was right while `/portfolio` was a
- * hand-written tree and the build wrote `/next`: the two could not overlap at
- * all, and a directory the build had written was proof one of them had moved.
- * They overlap by design now — `dist/portfolio/index.html` is the document and
- * `dist/portfolio/img/` is its pictures — so the guard is on the one thing that
- * is still always a mistake: two sources claiming the same file. Every file is
- * planned before any is written, so a refusal leaves dist/ untouched.
+ * A COLLISION IS A FAILURE AND NOT A MERGE. `dist/portfolio/` holds both halves, the
+ * document and its pictures, so the guard is per file, and every file is planned before
+ * any is written: a refusal leaves dist/ untouched.
  */
 
 import { cp, mkdir, readdir, stat } from 'node:fs/promises';

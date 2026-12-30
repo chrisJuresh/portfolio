@@ -1,7 +1,7 @@
 @echo off
 rem Double-click this file to SEE THE SITE locally. It builds the tree it sits in
 rem and serves that build, so what you look at here is the article the
-rem deployment serves - the portal at /, /portfolio, and every deep link.
+rem deployment serves - /portfolio and every deep link.
 rem
 rem This is not the only way, and it is not the one to WORK in: `pnpm dev`
 rem reloads as you edit. But `astro dev` runs as a background daemon, which a
@@ -13,11 +13,9 @@ rem read a fixed version in. watch.bat beside this one is this file plus a watch
 rem on the branch: it rebuilds and reloads the page every time a commit lands, so
 rem leave that one open when changes are arriving from a worktree or an agent.
 rem
-rem The other three windows beside this one are not this one. editor.bat builds
+rem The other two windows beside this one are not this one. editor.bat builds
 rem and serves the same way but puts the Editor over the page, which is how the
-rem site's words and numbers get CHANGED rather than read. run.bat serves the repo
-rem root as plain files, for the dev-only instruments under design/, and cannot
-rem serve the site at all, because /portfolio is a build and not a folder.
+rem site's words and numbers get CHANGED rather than read.
 
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"

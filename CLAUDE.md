@@ -8,10 +8,8 @@ The author asks for something and it gets done: change it, look at it, land it.
 There are no tickets, specs, pull requests or planning rounds. Do what was asked,
 and mention anything else you notice in the reply instead of fixing it.
 
-[`CONTEXT.md`](CONTEXT.md) is the vocabulary (**Shell**, **Kernel**, **Section**,
-**Turn**, **Timeline**, **Token**, **Content**, **Variant**, **Bake**, **Check**)
-and is binding on identifiers and prose. [`docs/adr/`](docs/adr/) holds the eight
-decisions that are binding on the build.
+[`CONTEXT.md`](CONTEXT.md) is the vocabulary and is binding on identifiers and prose.
+[`docs/adr/`](docs/adr/) holds the decisions behind the build.
 
 ## Worktrees, and landing
 
@@ -55,20 +53,15 @@ commands.
 
 ## The build
 
-`/portfolio` is an Astro and TypeScript tree under `src/`, prerendered to static
-files. Four paths are served verbatim: the portal at `/` (`index.html`), the
-pictures and recordings under `/portfolio/`, `/projects/`, and `/fonts/`.
+`/portfolio` is an Astro and TypeScript tree under `src/`, prerendered to one static
+document. `index.html` and the pictures under `/portfolio/img/` are served as they are;
 `scripts/static-tree.mjs` names them once.
 
-```bash
-pnpm build
-```
-
-- `pnpm dev` works on the site; `pnpm preview` serves the built `dist/` of the
-  tree it is run from.
-- `/portfolio/<section>` is the same document opened at that Section (ADR 0001).
-  The rewrites are declared in `vercel.json` and nowhere else. A new Section needs
-  one, or the `deep-links` Check fails.
+- `pnpm dev` works on the site; `pnpm preview` serves the built `dist/` of the tree it is
+  run from.
+- `/portfolio/<section>` is the same document opened at that Section (ADR 0001). The
+  rewrites are declared in `vercel.json` and nowhere else. A new Section needs one, or the
+  `deep-links` Check fails.
 - Dependency versions are pinned exactly (ADR 0002). pnpm's settings live in
   `pnpm-workspace.yaml`.
 - A Section imports its own folder and `src/kernel/`, and nothing else.
@@ -81,51 +74,38 @@ pnpm check
 ```
 
 Builds this tree, serves it, drives headless Chromium and runs every Check. While
-iterating: `pnpm check -- --no-build --only ground,moments`. Once per machine:
-`pnpm exec playwright install chromium`.
+iterating: `pnpm check -- --no-build --only words,loads`. Once per machine: `pnpm exec
+playwright install chromium`.
 
-**Never verify through the in-app preview.** It serves the main checkout, and its
-pane does not run animations or `IntersectionObserver`.
-[`docs/agents/contract.md`](docs/agents/contract.md) has what a Check may assert
-and the other traps.
+The Checks do not say whether it looks good. Screenshot the built page and look, in both
+themes and at a phone's size. **Never verify through the in-app preview**: it serves the
+main checkout and does not run animations.
+[`docs/agents/contract.md`](docs/agents/contract.md) has the other traps.
 
 ## Read before you touch it
 
 | touching | read first |
 | --- | --- |
-| anything in `src/kernel/`, scrolling, the wheel, the Turn, the Rail, the corner pictures, the Moonlight | [`src/kernel/NOTES.md`](src/kernel/NOTES.md) |
-| a Section, or adding one | [`src/sections/NOTES.md`](src/sections/NOTES.md), then that Section's own `NOTES.md` |
-| `scripts/editor/`, or a pasted Annotation or Recording | [`scripts/editor/NOTES.md`](scripts/editor/NOTES.md) |
+| anything in `src/` | [`src/NOTES.md`](src/NOTES.md) |
+| the first screen's column, photographs or listings | [`docs/agents/external-capture.md`](docs/agents/external-capture.md): the profile README is cropped off them |
+| a picture | [`docs/agents/recapture.md`](docs/agents/recapture.md) |
 | a Check | [`scripts/checks/NOTES.md`](scripts/checks/NOTES.md) |
-| a Variant (`pnpm variants`) | [`docs/agents/variants.md`](docs/agents/variants.md) |
-| the plinth's marble | [`docs/agents/plinth-marble.md`](docs/agents/plinth-marble.md) |
-| taking the project pictures again | [`docs/agents/recapture.md`](docs/agents/recapture.md) |
-| a generator under `design/` | [`design/README.md`](design/README.md) |
-| the profile README's picture of `/portfolio` | [`docs/agents/external-capture.md`](docs/agents/external-capture.md) |
+| `scripts/editor/`, or a pasted Annotation or Recording | [`scripts/editor/NOTES.md`](scripts/editor/NOTES.md) |
 
 These fail silently, so they are here as well:
 
-- **Above 1100x700 the page turns and does not scroll**: one wheel push is one
-  resting place. Below that it is a scroll over the same crossing. A script that
-  places the page between two resting places calls
-  `window.portfolio.snapping(false)` first.
-- **PROJECTS is one word on the page.** The Panel's own masthead is hidden at every
-  window, and the Cut Title is what the reader sees there.
-- **`hold()` a Timeline before seeking it**, and keep one mount point per Section.
-- **Do not write a custom property on the root per scroll.** Every element inherits
-  it, so each write restyles the whole document.
 - **Write scroll-driven animations in longhands.** The minifier folds them into a
   shorthand Chromium drops.
+- **Everything pinned or moving has to read as an ordinary page without it**, for reduced
+  motion and for browsers that cannot do it.
+- **No script on scroll.** Motion is `transform` and `opacity` in CSS (ADR 0009).
 
-## Words, numbers and assets
+## Words, numbers and pictures
 
-A Section's words are its **Content** (`content.ts`), its named numbers are its
-**Tokens** (`tokens.css`), and generated assets come from **Bakes**
-(`design/bake/`). The author changes them in `pnpm editor`, which works on the
-real page. Change them yourself only when asked to.
+A Section's words are its **Content** (`content.ts`) and its named numbers are its
+**Tokens** (`tokens.css`). The author changes them in `pnpm editor`, which works on the
+real page. Change them yourself only when asked to. The words are plain, first person and
+British; the résumé's come from the Career Record.
 
-The Editor's **Recording** is a document the author may paste. A value under
-ALREADY WRITTEN is already in the file; applying it again moves it twice.
-
-`design/bake/effects/params.json` may sit untracked in the main checkout. It is
-the author's tuning. Leave it alone.
+The Editor's **Recording** is a document the author may paste. A value under ALREADY
+WRITTEN is already in the file; applying it again moves it twice.

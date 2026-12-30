@@ -1,5 +1,8 @@
 # A project without a Showcase is a Catalogue Entry
 
+> The Rail is gone and the Catalogue is a list with two pictures at its head. What still
+> holds: a project without a Section of its own goes in the Catalogue.
+
 The Rail's third entry used to promise a Record Engine Showcase — "no page yet" —
 and the fourth Section was going to be it. It is not. The fourth Section is the
 Catalogue: one composition presenting many projects briefly, an Entry each, and a
