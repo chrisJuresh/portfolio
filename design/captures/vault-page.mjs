@@ -110,16 +110,18 @@ export async function openVault(browser, name, photos, theme = 'light') {
 }
 
 /** Where the app draws the stacks picks.json names, in its order: left, top and width. */
-export async function places(page) {
-  const boxes = await page.evaluate(() =>
-    [...document.querySelectorAll('.tile')].map((tile) => {
-      const { x, y, width } = tile.getBoundingClientRect();
-      return [x, y, width].map((one) => Math.round(one * 100) / 100);
-    }),
+export function places(page) {
+  return page.evaluate(
+    (most) =>
+      [...document.querySelectorAll('.tile')]
+        .sort((a, b) => a.dataset.index - b.dataset.index)
+        .slice(0, most)
+        .map((tile) => {
+          const { x, y, width } = tile.getBoundingClientRect();
+          return [x, y, width].map((one) => Math.round(one * 100) / 100);
+        }),
+    PICKED.length,
   );
-  /* Two stacks on a row can stand a few pixels apart, by how many cards each has. */
-  const row = ([, y]) => Math.round(y / 100);
-  return boxes.sort((a, b) => row(a) - row(b) || a[0] - b[0]).slice(0, PICKED.length);
 }
 
 /** Wait for every picture in sight, so that none is missing. */

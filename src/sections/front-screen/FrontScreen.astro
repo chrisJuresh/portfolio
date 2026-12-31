@@ -17,7 +17,7 @@ const buildings = [
 ---
 
 <section class="front-screen" id="front-screen" data-section="front-screen" aria-labelledby="front-screen-name">
-  <div class="front-screen__col">
+  <div class="front-screen__col" data-rest>
     <header class="front-screen__masthead">
       <h1 class="front-screen__name" id="front-screen-name">{content.name}</h1>
       <p class="front-screen__location">{content.location}</p>
@@ -85,7 +85,7 @@ const buildings = [
     </div>
   </div>
 
-  <div class="front-screen__scene">
+  <div class="front-screen__scene" data-rests="0 1">
   <div class="front-screen__stage">
     <div class="front-screen__sky front-screen__sky--night" aria-hidden="true"></div>
     <div class="front-screen__stars" aria-hidden="true"></div>
@@ -427,6 +427,20 @@ const buildings = [
 
     .front-screen__photos {
       --bleed: 0px;
+    }
+
+    /* On a laptop the photographs take what height is left, so that the whole résumé is
+       in the window. */
+    @media (max-height: 1040px) {
+      .front-screen__col {
+        --front-screen-photo: clamp(8rem, (100svh - 38rem) * 0.75, 18rem);
+        padding-top: clamp(1.5rem, 4svh, 2.5rem);
+      }
+
+      .front-screen__foot {
+        margin-top: 1.25rem;
+        padding-bottom: 1.5rem;
+      }
     }
 
     .front-screen__scene {

@@ -15,7 +15,7 @@ markup, styles, Content and Tokens. It may read the Kernel and nothing else.
 The head and the script that opens a deep link. It holds no composition.
 
 **Kernel**:
-What more than one Section uses: faces, colours, type, theme, the
+What more than one Section uses: faces, colours, type, theme, Rests, the
 photograph dialog.
 
 ## The Sections
@@ -42,6 +42,10 @@ The address, and the last picture.
 
 **Scene**:
 St Paul's, the London Eye and the sky, by day and by night.
+
+**Rest**:
+A place the page is meant to be looked at. One tick of the wheel goes from one
+to the next.
 
 **Pile**:
 Photographs of one thing, stacked with the best on top.

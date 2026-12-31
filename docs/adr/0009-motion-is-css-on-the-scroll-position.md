@@ -1,5 +1,8 @@
 # Motion is CSS on the scroll position
 
+**[ADR 0010](0010-one-tick-is-one-rest.md) replaces the part about the wheel.** The rest
+stands.
+
 The page's motion is CSS scroll-driven animation over `position: sticky` stages. There is
 no animation library, no wheel handling and no script while the page scrolls. This
 replaces ADR 0003, and with it the Turn, the page that moved one screen per push of the

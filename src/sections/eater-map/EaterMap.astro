@@ -9,8 +9,8 @@ const LEVELS = [0, 1, 2, 3, 4];
 /** Each capture is one and a half zoom levels in from the one before. */
 const FACTOR = 2 ** 1.5;
 /** The zoom runs between these fractions of the pinned scroll. */
-const START = 0.12;
-const END = 0.8;
+const START = 0.01;
+const END = 0.94;
 
 const pct = (value: number) => `${(value * 100).toFixed(2)}%`;
 const at = (depth: number) => START + (depth / 4) * (END - START);
@@ -26,13 +26,15 @@ const zoom = LEVELS.map((level) => {
     const opacity = level === 0 ? 1 : Math.min(1, (depth - from) / 0.28);
     return `${pct(at(depth))}{transform:scale(${(FACTOR ** (depth - level)).toFixed(4)});opacity:${opacity.toFixed(3)};visibility:visible}`;
   });
-  const before = level === 0 ? '' : `0%,${pct(at(from) - 0.0001)}{visibility:hidden}`;
-  const after = to < 4 ? `${pct(at(to) + 0.0001)},100%{visibility:hidden}` : '';
+  /* Every level says what it is at both ends: a Rest is exactly there, and what is left
+     out falls back to the still page's one visible level. */
+  const before = level === 0 ? '0%{visibility:visible}' : `0%,${pct(at(from) - 0.0001)}{visibility:hidden}`;
+  const after = to < 4 ? `${pct(at(to) + 0.0001)},100%{visibility:hidden}` : '100%{visibility:visible}';
   return `@keyframes eater-map-${level}{${before}${stops.join('')}${after}}`;
 }).join('');
 ---
 
-<section class="eater-map" id="eater-map" data-section="eater-map" aria-labelledby="eater-map-title">
+<section class="eater-map" id="eater-map" data-section="eater-map" data-rests="0 0.5 1" aria-labelledby="eater-map-title">
   <div class="eater-map__stage">
     <div class="eater-map__map" role="img" aria-label={content.mapAlt}>
       {
@@ -209,26 +211,26 @@ const zoom = LEVELS.map((level) => {
       }
 
       .eater-map__words--first {
-        --from: 22%;
-        --to: 32%;
+        --from: 4%;
+        --to: 14%;
         animation-name: eater-map-leave;
       }
 
       .eater-map__words--second {
-        --from: 40%;
-        --to: 66%;
+        --from: 36%;
+        --to: 64%;
         animation-name: eater-map-pass;
       }
 
       .eater-map__words--third {
-        --from: 78%;
-        --to: 86%;
+        --from: 84%;
+        --to: 94%;
         animation-name: eater-map-arrive;
       }
 
       .eater-map__stations {
-        --from: 81%;
-        --to: 87%;
+        --from: 90%;
+        --to: 97%;
         animation-name: eater-map-arrive;
       }
 

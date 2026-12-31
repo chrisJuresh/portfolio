@@ -55,6 +55,11 @@ const FACES = [condensed, regular, italic];
       })();
     </script>
     <slot name="head" />
+    <script>
+      import { mountRests } from '../kernel/rests';
+
+      mountRests();
+    </script>
   </head>
   <body>
     <main>

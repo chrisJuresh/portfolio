@@ -3,14 +3,15 @@
 One document. `src/pages/portfolio.astro` lists the Sections, `src/shell/Shell.astro`
 is the head, and everything a reader sees is in `src/sections/<name>/`: one component,
 its words in `content.ts` and its named numbers in `tokens.css`. `src/kernel/` is what
-more than one of them uses: the faces, the colours, the type and the photograph dialog.
+more than one of them uses: the faces, the colours, the type, the Rests and the
+photograph dialog.
 
 ## Motion
 
 It is all CSS, driven by the scroll position. A tall box holds a `position: sticky`
 stage and names a `view-timeline`; what is inside animates over `animation-range:
-contain`. No script runs while the page scrolls, which is why it holds the display's
-own frame rate.
+contain`. Script moves the scroll position from one Rest to the next (below) and
+touches nothing else.
 
 - **Longhands only.** The minifier folds `animation-*` into a shorthand that Chromium
   drops along with the timeline.
@@ -24,6 +25,21 @@ own frame rate.
 - **`--x` set inline beats a media query.** Where a small window needs another value,
   the markup sets one name and the stylesheet picks between two.
 
+## Rests
+
+**One tick of the wheel is one state of the page**, and so is one trackpad flick or one
+press of a key. `src/kernel/rests.ts` does it, and the `ticks` Check holds it
+([ADR 0010](../docs/adr/0010-one-tick-is-one-rest.md)).
+
+- A Section names its Rests in its markup: `data-rests="0 0.4 1"` is how far through a
+  pinned box each one is, and `data-rest` brings an element into the window, a windowful at
+  a time if it is taller. **Change an `animation-range` and look at its Rests again**: a
+  state has to be finished where the page stops.
+- **A Rest is at exactly 0% or 100%, where a missing keyframe shows.** What a keyframe
+  leaves out there falls back to the still page's own style.
+- Touch, the scrollbar, reduced motion and a browser without scroll-driven animations
+  scroll as they do anywhere.
+
 ## Front Screen
 
 The résumé, then the scene behind it going from day to night, then the word.
@@ -32,7 +48,8 @@ The résumé, then the scene behind it going from day to night, then the word.
 **The profile README's picture is cropped off this Section**
 (`docs/agents/external-capture.md`), and the `readme` Check holds it: the class names
 `__col`, `__photos`, `__slide`, `__listing`, `__heading` and `__entry`, a 27rem column,
-18rem photographs, an 0.5rem gap, and `--paper`, `--paper-ink` and `--paper-ink-soft` as
+18rem photographs (smaller in a wide window too short for the résumé, which the capture is
+not), an 0.5rem gap, and `--paper`, `--paper-ink` and `--paper-ink-soft` as
 the colours.
 
 The night pictures fade in over the day's before the day fades out. The other way round
@@ -51,10 +68,11 @@ draws its stacks. Then a capture of the app itself fades in over them.
   opens the real app with those stacks first. The same run writes `places.json`, which is
   where the app drew them. Do not edit it by hand: after changing the picks, run both
   bakes and `shoot.mjs`, and match the counts in `content.ts`.
-- **There are seventy photographs because fourteen by five fills the app's window, and
-  seven by ten fills a phone's.** `VIEWS` in the component holds both walls.
-- Pulling back is one easing on every photograph and on the app behind them. Two easings
-  and the wall slides against the window.
+- **There are eighty-four photographs because fourteen by six fills the app's window, and
+  seven by twelve fills a phone's.** `VIEWS` in the component holds both walls.
+- **There are eighteen stacks because that is every one the app's window shows.** With
+  fewer, the capture has photographs in it that never moved.
+- The wall is inside the app from the start, and pulling back is one `transform` on both.
 - `tan(atan2(a, b))` divides one length by another, which `scale()` needs. A browser
   without it gets the still page, like one without scroll-driven animations.
 

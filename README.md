@@ -6,12 +6,12 @@ My personal site: a short CV, my photographs of London, and the things I have bu
 
 The page opens on the CV over St Paul's and the London Eye. Scroll and the day behind it
 turns to night, a wall of photographs turns out to be an app and stacks itself, and a map falls from the
-whole of London to one restaurant.
+whole of London to one restaurant. One tick of the wheel moves it one state.
 
 It is one static document. Astro writes the HTML at build time and there is no framework
-in the page. All of the scroll motion is CSS, so nothing runs in script while you scroll;
-the few lines of JavaScript there are do the theme, the photo strip and the enlarged
-photographs. A browser without scroll-driven animations, or a reader who asks for less
+in the page. All of the motion is CSS that follows the scroll position. The JavaScript
+there is moves that position from one state to the next, and does the theme, the photo
+strip and the enlarged photographs. A browser without scroll-driven animations, or a reader who asks for less
 motion, gets the same page standing still.
 
 ## Running it

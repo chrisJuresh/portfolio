@@ -5,7 +5,7 @@ import './tokens.css';
 ---
 
 <section class="catalogue" id="catalogue" data-section="catalogue" aria-labelledby="catalogue-heading">
-  <div class="catalogue__pictured">
+  <div class="catalogue__pictured" data-rest>
     {
       content.pictured.map((project) => (
         <article class="catalogue__project">
@@ -22,20 +22,22 @@ import './tokens.css';
     }
   </div>
 
-  <h2 class="catalogue__heading" id="catalogue-heading">{content.heading}</h2>
-  <ul class="catalogue__list">
-    {
-      content.listed.map((project) => (
-        <li>
-          <a class="catalogue__row" href={project.href}>
-            <h3 class="catalogue__name">{project.title}</h3>
-            <p class="catalogue__note">{project.note}</p>
-            <p class="catalogue__year">{project.year}</p>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <div class="catalogue__more" data-rest>
+    <h2 class="catalogue__heading" id="catalogue-heading">{content.heading}</h2>
+    <ul class="catalogue__list">
+      {
+        content.listed.map((project) => (
+          <li>
+            <a class="catalogue__row" href={project.href}>
+              <h3 class="catalogue__name">{project.title}</h3>
+              <p class="catalogue__note">{project.note}</p>
+              <p class="catalogue__year">{project.year}</p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </section>
 
 <style>
@@ -58,12 +60,13 @@ import './tokens.css';
 
   .catalogue__project + .catalogue__project {
     grid-column: 8 / 13;
-    margin-top: clamp(8rem, 38svh, 24rem);
+    margin-top: clamp(2.5rem, 9svh, 7rem);
   }
 
   .catalogue__picture {
     display: block;
     aspect-ratio: 5 / 4;
+    max-height: 54svh;
     margin-bottom: 2rem;
   }
 
@@ -79,9 +82,13 @@ import './tokens.css';
     color: var(--dark-ink);
   }
 
+  .catalogue__more {
+    margin-top: var(--catalogue-gap);
+  }
+
   .catalogue__heading {
     max-width: 88rem;
-    margin: var(--catalogue-gap) auto 1.75rem;
+    margin: 0 auto 1.75rem;
     font: 400 1.5rem/1.2 var(--face-display);
     color: var(--dark-ink-soft);
   }
@@ -123,6 +130,12 @@ import './tokens.css';
 
   .catalogue__year {
     font-style: italic;
+  }
+
+  @media (max-height: 820px) {
+    .catalogue__row {
+      padding: 0.9rem 0;
+    }
   }
 
   @media (hover: hover) {

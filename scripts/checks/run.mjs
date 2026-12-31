@@ -22,11 +22,12 @@ import { check as loads } from './checks/loads.mjs';
 import { check as nightfall } from './checks/nightfall.mjs';
 import { check as photographs } from './checks/photographs.mjs';
 import { check as readme } from './checks/readme.mjs';
+import { check as ticks } from './checks/ticks.mjs';
 import { check as unpublishable } from './checks/unpublishable.mjs';
 import { check as words } from './checks/words.mjs';
 import { serve } from './lib/serve.mjs';
 
-const CHECKS = [loads, across, nightfall, words, photographs, deepLinks, unpublishable, readme, editor];
+const CHECKS = [loads, across, nightfall, ticks, words, photographs, deepLinks, unpublishable, readme, editor];
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]+$/, '');
 const dist = `${repoRoot}/dist`;

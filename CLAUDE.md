@@ -98,7 +98,9 @@ These fail silently, so they are here as well:
   shorthand Chromium drops.
 - **Everything pinned or moving has to read as an ordinary page without it**, for reduced
   motion and for browsers that cannot do it.
-- **No script on scroll.** Motion is `transform` and `opacity` in CSS (ADR 0009).
+- **One tick of the wheel is one Rest** (ADR 0010). `src/kernel/rests.ts` moves the scroll
+  position and nothing else; motion is `transform` and `opacity` in CSS (ADR 0009). A
+  Section that changes its timing looks at its `data-rests` again.
 
 ## Words, numbers and pictures
 
