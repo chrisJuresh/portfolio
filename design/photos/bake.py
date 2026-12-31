@@ -12,7 +12,7 @@ def strip(item):
 
 def stack(item):
     name,depth,source=item
-    save(ImageOps.fit(photo(source,'dx' if depth else 'xd'),(360,480) if depth else (480,640),Image.LANCZOS),f'stacks/{name}-{depth}.avif',54)
+    save(ImageOps.fit(photo(source,'dx'),(360,480),Image.LANCZOS),f'stacks/{name}-{depth}.avif',54)
 
 def dusk(source):
     m=photo(source,'x');m=m.crop((0,0,m.width,int(m.height*.8)))

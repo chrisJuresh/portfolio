@@ -7,10 +7,11 @@ import places from './places.json';
 import './tokens.css';
 
 /** The wall as the app holds it before anything is stacked: its columns, its rows, and its
- *  `top` in the app's pixels. Then how many stacks the app has to a row. */
+ *  `top` in the app's pixels. Then how many stacks the app has to a row, and how many of
+ *  them its window shows, which are the ones whose photographs are on the wall. */
 const VIEWS = {
-  desktop: { name: 'a', columns: 14, rows: 6, top: 80, across: 6 },
-  phone: { name: 'b', columns: 7, rows: 12, top: 111, across: 3 },
+  desktop: { name: 'a', columns: 16, rows: 7, top: 80, across: 9, shown: 36 },
+  phone: { name: 'b', columns: 7, rows: 11, top: 111, across: 4, shown: 24 },
 };
 /** The app's margin at either side, and the gap between two photographs on the wall
  *  against the distance from one to the next. */
@@ -22,18 +23,34 @@ type View = keyof typeof VIEWS;
  *  its own pixels, and how much narrower that makes it at each side. */
 const STEPS = [5, 4, 3, 2, 1];
 const LEAN = 0.3;
+/** How far a stack's photographs stand apart before it closes, against their height, and
+ *  how much smaller each is than the one in front. A stack deeper than `SPREAD` keeps to
+ *  the room that many take, or it would stand over the app's header. */
+const FAN = 0.1;
+const SHRINK = 0.05;
+const SPREAD = 4;
 
 const round = (value: number) => Number(value.toFixed(5));
+const pct = (value: number) => `${Number((value * 100).toFixed(2))}%`;
 const photographs = content.stacks.flatMap(({ id, count }, stack) =>
   Array.from({ length: count }, (_, depth) => ({ id, stack, depth, count })),
 );
+for (const [view, { columns, rows, shown }] of Object.entries(VIEWS)) {
+  const hung = photographs.filter(({ stack }) => stack < shown).length;
+  if (hung !== columns * rows) throw new Error(`photo-gallery: ${hung} photographs for the ${view} wall's ${columns * rows} places`);
+}
 
-/** Which photograph hangs where on the wall. Each is near where its stack will be, so that
- *  few cross on the way, and never beside another of the same. */
+/** Two photographs of one thing nearer than this on the wall, in photographs, look like
+ *  repetition. */
+const APART = 5;
+
+/** Which photograph hangs where on the wall. Each is on the side its stack will be, so that
+ *  few cross on the way, and well away from another of the same. */
 function hang(view: View): number[] {
-  const { columns, rows, across } = VIEWS[view];
-  const down = content.stacks.length / across;
-  const cells = photographs.map((_, i) => (i * 17 + 6) % photographs.length);
+  const { columns, rows, across, shown } = VIEWS[view];
+  const down = shown / across;
+  const total = columns * rows;
+  const cells = Array.from({ length: total }, (_, i) => (i * 17 + 6) % total);
   const cost = (photo: number, cell: number) => {
     const stack = photographs[photo]?.stack ?? 0;
     const x = cell % columns;
@@ -44,7 +61,7 @@ function hang(view: View): number[] {
     cells.forEach((other, i) => {
       if (i === photo || photographs[i]?.stack !== stack) return;
       const apart = Math.hypot(x - (other % columns), y - Math.floor(other / columns));
-      if (apart < 2) sum += 60 / apart;
+      if (apart < APART) sum += 45 * (APART / apart - 1);
     });
     return sum;
   };
@@ -63,32 +80,46 @@ function hang(view: View): number[] {
   return cells;
 }
 
-/** Where a photograph hangs and where it ends up, both from the app's middle and against
- *  its width. `z` is its size on the wall against its size in the stack. */
+/** Where each photograph ends up, as `--w` and `--l`, and its way there from the wall.
+ *
+ *  The way there is written out in full for every photograph, in shares of its own size. A
+ *  `var()` in a keyframe is resolved again in every frame, and with this many photographs
+ *  that is most of what a frame has time for.
+ *
+ *  Sideways and down are two animations with different easing, so that a photograph
+ *  travels in a curve: over the stack, standing apart, and then closed the way the app
+ *  closes it. */
 function journey(view: View) {
-  const { name, columns, top, across } = VIEWS[view];
+  const { name, columns, top, across, shown } = VIEWS[view];
   const { width, height, stacks } = places[view];
   const cells = hang(view);
   const pitch = (width - MARGIN * 2) / columns;
-  const last = across - 1 + (content.stacks.length / across - 1) * 1.5;
-  return photographs.map(({ stack, depth }, i) => {
+  const last = across - 1 + (shown / across - 1) * 1.5;
+  return photographs.filter(({ stack }) => stack < shown).map(({ stack, depth, count }, i) => {
     const cell = cells[i] ?? 0;
     const [x = 0, y = 0, w = 0] = stacks[stack] ?? [];
     const above = STEPS.slice(0, depth).reduce((sum, step) => sum + step, 0);
     const scale = 1 - (2 * above * LEAN) / w;
     const tall = (w * 4) / 3;
-    const values = {
-      gx: (MARGIN + ((cell % columns) + 0.5) * pitch - width / 2) / width,
-      gy: (top + ((Math.floor(cell / columns) + 0.5) * pitch * 4) / 3 - height / 2) / width,
-      z: (pitch * (1 - GAP)) / w,
-      x: (x + w / 2 - width / 2) / width,
-      y: (y + tall / 2 - height / 2) / width,
-      w: w / width,
-      r: (above + (tall * (1 - scale)) / 2) / width,
-      s: scale,
-      l: ((stack % across) + Math.floor(stack / across) * 1.5) / last,
+    const fromX = (MARGIN + ((cell % columns) + 0.5) * pitch - width / 2) / w;
+    const fromY = (top + ((Math.floor(cell / columns) + 0.5) * pitch * 4) / 3 - height / 2) / tall;
+    const toX = (x + w / 2 - width / 2) / w;
+    const toY = (y + tall / 2 - height / 2) / tall;
+    const rise = above / tall + (1 - scale) / 2;
+    const spread = depth * Math.min(1, SPREAD / count);
+    const down = (at: number, size: number) => `transform:translateY(${pct(at)}) scale(${round(size)})`;
+    return {
+      style: [
+        `--${name}w:${round(w / width)}`,
+        `--${name}l:${round(((stack % across) + Math.floor(stack / across) * 1.5) / last)}`,
+      ],
+      frames:
+        `@keyframes photo-gallery-x${i}{from{translate:${pct(fromX)};animation-timing-function:cubic-bezier(.45,0,.15,1)}` +
+        `68%,to{translate:${pct(toX)}}}` +
+        `@keyframes photo-gallery-y${i}{from{${down(fromY, (pitch * (1 - GAP)) / w)};animation-timing-function:cubic-bezier(.65,0,.25,1)}` +
+        `68%{${down(toY - FAN * spread, 1 - SHRINK * spread)};animation-timing-function:cubic-bezier(.5,0,.15,1)}` +
+        `to{${down(toY - rise, scale)}}}`,
     };
-    return Object.entries(values).map(([key, value]) => `--${name}${key}:${round(value)}`);
   });
 }
 
@@ -108,17 +139,20 @@ const camera = (Object.keys(VIEWS) as View[])
 
 const wide = journey('desktop');
 const upright = journey('phone');
+const DEEPEST = Math.max(...content.stacks.map(({ count }) => count));
 const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
   src: `/portfolio/img/stacks/${id}-${depth}.avif`,
-  cover: depth === 0,
+  wideOnly: stack >= VIEWS.phone.shown,
   style: [
-    ...(wide[i] ?? []),
-    ...(upright[i] ?? []),
-    `--deep:${depth}`,
-    `--behind:${count - 1 - depth}`,
-    `z-index:${(content.stacks.length - stack) * 6 - depth}`,
+    ...(wide[i]?.style ?? []),
+    ...(upright[i]?.style ?? []),
+    `animation-name:photo-gallery-x${i},photo-gallery-y${i}`,
+    `--behind:${round((count - 1 - depth) / DEEPEST)}`,
+    `z-index:${(content.stacks.length - stack) * DEEPEST - depth}`,
   ].join(';'),
 }));
+const written = (one: typeof wide) => one.map(({ frames }) => frames).join('');
+const frames = `${written(wide)}@media (max-aspect-ratio:1/1){${written(upright)}}`;
 ---
 
 <section class="photo-gallery" id="photo-gallery" data-word={content.group} data-section="photo-gallery" aria-labelledby="photo-gallery-title">
@@ -133,11 +167,11 @@ const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
           {
             tiles.map((tile) => (
               <img
-                class="photo-gallery__tile"
+                class:list={['photo-gallery__tile', { 'photo-gallery__tile--wide': tile.wideOnly }]}
                 src={tile.src}
                 style={tile.style}
-                width={tile.cover ? 480 : 360}
-                height={tile.cover ? 640 : 480}
+                width="360"
+                height="480"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -157,6 +191,8 @@ const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
     </div>
   </div>
 </section>
+
+<style is:inline set:html={frames} />
 
 <style>
   .photo-gallery {
@@ -331,17 +367,10 @@ const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
       }
 
       .photo-gallery__tile {
-        --from-x: var(--agx);
-        --from-y: var(--agy);
-        --small: var(--az);
-        --end-x: var(--ax);
-        --end-y: var(--ay);
         --end-w: var(--aw);
-        --rise: var(--ar);
-        --thin: var(--as);
         --late: var(--al);
         --size: calc(var(--app) * var(--end-w));
-        --begin: calc(40% + var(--late) * 20% + var(--behind) * 1%);
+        --begin: calc(40% + var(--late) * 18% + var(--behind) * 5%);
         position: absolute;
         left: calc(50% - var(--size) / 2);
         top: calc(50% - var(--size) * 0.66667);
@@ -351,7 +380,6 @@ const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
         object-fit: cover;
         background: #171a22;
         will-change: transform, translate;
-        animation-name: photo-gallery-across, photo-gallery-down;
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: --photo-gallery;
@@ -359,8 +387,10 @@ const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
         animation-range-end: contain calc(var(--begin) + 31%);
       }
 
-      /* The app itself, once everything is where it draws it. */
+      /* The app itself, once everything is where it draws it. Without `will-change` the
+         browser leaves it undrawn until it shows, and drawing it takes longer than a frame. */
       .photo-gallery__capture {
+        will-change: opacity;
         display: block;
         position: absolute;
         inset: 0;
@@ -400,15 +430,12 @@ const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
         }
 
         .photo-gallery__tile {
-          --from-x: var(--bgx);
-          --from-y: var(--bgy);
-          --small: var(--bz);
-          --end-x: var(--bx);
-          --end-y: var(--by);
           --end-w: var(--bw);
-          --rise: var(--br);
-          --thin: var(--bs);
           --late: var(--bl);
+        }
+
+        .photo-gallery__tile--wide {
+          display: none;
         }
       }
     }
@@ -418,37 +445,6 @@ const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
     from {
       transform: translateY(calc(var(--up) - var(--middle) * var(--app)))
         scale(tan(atan2(var(--cell), var(--pitch) * var(--app))));
-    }
-  }
-
-  /* Sideways and down are two animations with different easing, so a photograph
-     travels in a curve. */
-  @keyframes photo-gallery-across {
-    from {
-      translate: calc(var(--from-x) * var(--app)) 0;
-      animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
-    }
-    68%,
-    to {
-      translate: calc(var(--end-x) * var(--app)) 0;
-    }
-  }
-
-  /* Over the stack, standing apart, and then closed the way the app closes it. */
-  @keyframes photo-gallery-down {
-    from {
-      transform: translateY(calc(var(--from-y) * var(--app))) scale(var(--small));
-      animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
-    }
-    68% {
-      transform: translateY(
-          calc(var(--end-y) * var(--app) - var(--size) * 1.3334 * var(--photo-gallery-fan) * var(--deep))
-        )
-        scale(calc(1 - 0.05 * var(--deep)));
-      animation-timing-function: cubic-bezier(0.5, 0, 0.15, 1);
-    }
-    to {
-      transform: translateY(calc((var(--end-y) - var(--rise)) * var(--app))) scale(var(--thin));
     }
   }
 

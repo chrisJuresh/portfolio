@@ -31,10 +31,10 @@ const LEFT_OUT = new Set([
 const RENDITION = /^\/[tmdx]\/([0-9a-f]{64})\.(?:webp|avif)$/;
 const TEXT = /^(?:text\/|application\/(?:json|javascript|manifest\+json)|image\/svg\+xml|font\/)/;
 
-/** `size` is where the app's size slider stands: six photographs to a row, and three. */
+/** `size` is where the app's size slider stands: nine photographs to a row, and four. */
 export const VIEWS = {
-  desktop: { width: 1440, height: 900, scale: 1.6, size: 338 },
-  phone: { width: 393, height: 852, scale: 2.2, size: 185 },
+  desktop: { width: 1440, height: 900, scale: 1.6, size: 223 },
+  phone: { width: 393, height: 852, scale: 2.2, size: 137 },
 };
 
 /** Every page of a listing, up to `most` photographs. */

@@ -1,6 +1,4 @@
 .photo-gallery {
   /* How long the grid takes to become the app, in screens of scrolling. */
   --photo-gallery-hold: 260svh;
-  /* How far a stack's photographs stand apart before it closes, against their height. */
-  --photo-gallery-fan: 0.1;
 }

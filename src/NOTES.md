@@ -20,6 +20,8 @@ touches nothing else.
   an ordinary page. The first screen is the exception: with reduced motion it keeps its
   crossfades and drops the movement.
 - **Animate `transform` and `opacity` and nothing else.**
+- **No `var()` in the keyframes of anything there are many of.** It is resolved again for
+  each of them in every frame. The Photo Gallery writes its numbers out at build time.
 - **A percentage in `scroll-padding` is of the scroller, and in `padding` it is of the
   parent.** The strip uses one length, `--bleed`, for both.
 - **`--x` set inline beats a media query.** Where a small window needs another value,
@@ -68,10 +70,13 @@ draws its stacks. Then a capture of the app itself fades in over them.
   opens the real app with those stacks first. The same run writes `places.json`, which is
   where the app drew them. Do not edit it by hand: after changing the picks, run both
   bakes and `shoot.mjs`, and match the counts in `content.ts`.
-- **There are eighty-four photographs because fourteen by six fills the app's window, and
-  seven by twelve fills a phone's.** `VIEWS` in the component holds both walls.
-- **There are eighteen stacks because that is every one the app's window shows.** With
-  fewer, the capture has photographs in it that never moved.
+- **The counts in `picks.json` have to fill both walls exactly**: sixteen by seven for all
+  thirty-six stacks, and seven by eleven for the first twenty-four, which is as many as the
+  phone's window shows. The build stops if they do not.
+- **Every stack the app's window shows is one of ours.** With fewer, the capture has
+  photographs in it that never moved.
+- The stacks are uneven on purpose, from one photograph to eight, and `hang` keeps two of one
+  thing `APART`. The author found even stacks and near repeats dull.
 - The wall is inside the app from the start, and pulling back is one `transform` on both.
 - `tan(atan2(a, b))` divides one length by another, which `scale()` needs. A browser
   without it gets the still page, like one without scroll-driven animations.
