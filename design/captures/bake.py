@@ -18,7 +18,7 @@ def stations(_):
     ImageDraw.Draw(M).rounded_rectangle((3*k,3*k,(w-3)*k,(h-3)*k),radius=39*k,fill=255)
     m.putalpha(M.resize((w,h),Image.LANCZOS));save(m,'eater/stations.avif',66)
 if __name__=='__main__':
-    apps=(('vault-desktop','vault',2160,3280,50),('vault-phone','vault-phone',780,3400,50),('films','films',1600,2160,52),('tf2','tf2',1600,2160,54))
+    apps=(('vault-desktop','vault',2304,1440,56),('vault-phone','vault-phone',864,1874,56),('films','films',1600,2160,52),('tf2','tf2',1600,2160,54))
     with ProcessPoolExecutor(8) as pool:
         jobs=[pool.submit(zmap,(k,i)) for k in('wide','tall') for i in range(5)]+[pool.submit(app,a) for a in apps]+[pool.submit(stations,0)]
         for job in jobs:job.result()

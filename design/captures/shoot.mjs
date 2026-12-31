@@ -6,10 +6,10 @@
  *
  * The vault has to be answering on this machine; the others are the public sites.
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { choosePhotos, openVault } from './vault-page.mjs';
+import { VIEWS, choosePhotos, openVault, places } from './vault-page.mjs';
 
 const work = fileURLToPath(new URL('../work/', import.meta.url));
 mkdirSync(work, { recursive: true });
@@ -30,11 +30,16 @@ const browser = await chromium.launch();
 
 async function vault() {
   const photos = await choosePhotos();
-  for (const name of ['desktop', 'phone']) {
+  const drawn = {};
+  for (const [name, { width, height }] of Object.entries(VIEWS)) {
     const page = await openVault(browser, name, photos, 'dark');
+    drawn[name] = { width, height, stacks: await places(page) };
     await page.screenshot({ path: `${work}vault-${name}.png` });
     await page.close();
   }
+  /* The page's photographs fly to these. */
+  const file = new URL('../../src/sections/photo-gallery/places.json', import.meta.url);
+  writeFileSync(file, `${JSON.stringify(drawn).replace(/(?<=\[)(?=\[)|(?<=\],)(?=\[)/g, '\n')}\n`);
 }
 
 async function site(name, url, hide) {

@@ -25,8 +25,8 @@ The résumé, the London scene behind it, and the word "Projects" the
 scene ends on.
 
 **Photo Gallery**:
-The photo app, shown by a wall of photographs sorting itself into
-piles, and then by the app's own screens.
+The photo app, shown by a wall of photographs that turns out to be the
+app and stacks itself there.
 
 **Eater Map**:
 The restaurant map, shown as one fall from the whole of London to one

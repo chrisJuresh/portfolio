@@ -5,7 +5,15 @@
  * filters: photographs of nobody, less any with a friend or somebody named in it. The first
  * filter does not cover the second, because it does not count passers-by. A picture that is
  * not in that grid is refused, at any address, and so is anything that is not a read.
+ *
+ * The stacks in picks.json come first, because the page's own photographs fly to where the
+ * app draws them.
  */
+import { readFileSync } from 'node:fs';
+
+const PICKED = Object.values(
+  JSON.parse(readFileSync(new URL('../photos/picks.json', import.meta.url), 'utf8')).stacks,
+);
 
 const VAULT = 'http://127.0.0.1:8770';
 
@@ -23,10 +31,10 @@ const LEFT_OUT = new Set([
 const RENDITION = /^\/[tmdx]\/([0-9a-f]{64})\.(?:webp|avif)$/;
 const TEXT = /^(?:text\/|application\/(?:json|javascript|manifest\+json)|image\/svg\+xml|font\/)/;
 
-/** Taller than any window, so one picture holds as much of the grid as the page scrolls. */
-const VIEWS = {
-  desktop: { width: 1440, height: 2900, scale: 1.6 },
-  phone: { width: 393, height: 2000, scale: 2.2 },
+/** `size` is where the app's size slider stands: six photographs to a row, and three. */
+export const VIEWS = {
+  desktop: { width: 1440, height: 900, scale: 1.6, size: 338 },
+  phone: { width: 393, height: 852, scale: 2.2, size: 185 },
 };
 
 /** Every page of a listing, up to `most` photographs. */
@@ -48,15 +56,23 @@ async function listing(query, most = Infinity) {
 export async function choosePhotos() {
   const known = new Set((await listing('person=friends')).map((one) => one.s));
   const suits = ({ s }) => !known.has(s) && !LEFT_OUT.has(s);
-  return (await listing('stack=on', STACKS * 2))
-    .filter(suits)
+  const refused = PICKED.flat().filter((s) => !suits({ s }));
+  if (refused.length > 0) throw new Error(`picks.json names what the page may not show: ${refused.join(', ')}`);
+  const picked = PICKED.map((frames, stack) => {
+    const m = frames.map((s, depth) => ({ id: -(stack * 10 + depth + 1), s, w: 3, h: 4 }));
+    return { ...m[0], n: m.length, m };
+  });
+  const ours = new Set(PICKED.flat());
+  const others = (await listing('stack=on', STACKS * 2))
+    .filter((one) => suits(one) && ![one, ...(one.m ?? [])].some(({ s }) => ours.has(s)))
     .slice(0, STACKS)
     .map((one) => ({ ...one, m: one.m?.filter(suits) }));
+  return [...picked, ...others];
 }
 
 /** A page at the top of that grid: stacked, sorted, nothing open, every picture in sight drawn. */
 export async function openVault(browser, name, photos, theme = 'light') {
-  const { width, height, scale } = VIEWS[name];
+  const { width, height, scale, size } = VIEWS[name];
   const allowed = new Set(photos.flatMap((one) => [one.s, ...(one.m ?? []).map((behind) => behind.s)]));
   /* The vault's CSP refuses an injected style. */
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, bypassCSP: true, serviceWorkers: 'block' });
@@ -72,10 +88,11 @@ export async function openVault(browser, name, photos, theme = 'light') {
     }
     return TEXT.test(response.headers()['content-type'] ?? '') ? route.fulfill({ response }) : route.abort();
   });
-  await page.addInitScript((chosen) => {
+  await page.addInitScript(([chosen, zoom]) => {
     localStorage.setItem('photos.stack', JSON.stringify({ on: true, level: null }));
     localStorage.setItem('photos.theme', chosen);
-  }, theme);
+    localStorage.setItem('photos.zoom', String(zoom));
+  }, [theme, size]);
 
   await page.goto(VAULT);
 
@@ -90,6 +107,19 @@ export async function openVault(browser, name, photos, theme = 'light') {
   await page.evaluate(() => document.activeElement?.blur());
   await drawn(page);
   return page;
+}
+
+/** Where the app draws the stacks picks.json names, in its order: left, top and width. */
+export async function places(page) {
+  const boxes = await page.evaluate(() =>
+    [...document.querySelectorAll('.tile')].map((tile) => {
+      const { x, y, width } = tile.getBoundingClientRect();
+      return [x, y, width].map((one) => Math.round(one * 100) / 100);
+    }),
+  );
+  /* Two stacks on a row can stand a few pixels apart, by how many cards each has. */
+  const row = ([, y]) => Math.round(y / 100);
+  return boxes.sort((a, b) => row(a) - row(b) || a[0] - b[0]).slice(0, PICKED.length);
 }
 
 /** Wait for every picture in sight, so that none is missing. */

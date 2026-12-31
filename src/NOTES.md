@@ -43,9 +43,20 @@ one. The component picks between them, because a Token file may not hold a break
 
 ## Photo Gallery
 
-The photographs start as a wall and gather into piles, which is what the app does. The
-two screenshots under it are the app itself. `design/photos/picks.json` says which
-photograph is where.
+One set of photographs from beginning to end. They fill the window as a wall, the view
+pulls back to show that the wall is the photo app, and the repeats stack where the app
+draws its stacks. Then a capture of the app itself fades in over them.
+
+- `design/photos/picks.json` names the photographs, and `design/captures/shoot.mjs vault`
+  opens the real app with those stacks first. The same run writes `places.json`, which is
+  where the app drew them. Do not edit it by hand: after changing the picks, run both
+  bakes and `shoot.mjs`, and match the counts in `content.ts`.
+- **There are seventy photographs because fourteen by five fills the app's window, and
+  seven by ten fills a phone's.** `VIEWS` in the component holds both walls.
+- Pulling back is one easing on every photograph and on the app behind them. Two easings
+  and the wall slides against the window.
+- `tan(atan2(a, b))` divides one length by another, which `scale()` needs. A browser
+  without it gets the still page, like one without scroll-driven animations.
 
 ## Eater Map
 

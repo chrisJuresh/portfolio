@@ -5,7 +5,7 @@ My personal site: a short CV, my photographs of London, and the things I have bu
 **Live:** [chrisj.uk](https://chrisj.uk)
 
 The page opens on the CV over St Paul's and the London Eye. Scroll and the day behind it
-turns to night, a wall of photographs sorts itself into piles, and a map falls from the
+turns to night, a wall of photographs turns out to be an app and stacks itself, and a map falls from the
 whole of London to one restaurant.
 
 It is one static document. Astro writes the HTML at build time and there is no framework

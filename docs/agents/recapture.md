@@ -6,7 +6,7 @@ Work in a worktree, as always. Everything writes to `portfolio/img/` through
 | when | run |
 | --- | --- |
 | an app looks different | `node design/captures/shoot.mjs`, then `python design/captures/bake.py` |
-| other photographs | edit `design/photos/picks.json`, then `python design/photos/bake.py` |
+| other photographs | edit `design/photos/picks.json`, then `python design/photos/bake.py`. For the gallery's stacks, take the vault again as well: [`src/NOTES.md`](../../src/NOTES.md) |
 | the skyline | `python design/scene/dome.py`, `eye.py`, then `grade.py`; `sky.py` for the moon, stars and grain |
 | the social card | `pnpm build`, `pnpm preview`, then `node design/og/shoot.mjs <its address>` |
 
