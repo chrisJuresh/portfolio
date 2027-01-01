@@ -29,7 +29,7 @@ function stored(id) {
   const coming = fetched(id);
   kept.set(id, coming);
   coming.then(
-    (bytes) => bytes.length > 300_000 && kept.delete(id),
+    (bytes) => bytes.length > 800_000 && kept.delete(id),
     () => kept.delete(id),
   );
   return coming;
