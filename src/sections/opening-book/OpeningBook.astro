@@ -1,0 +1,957 @@
+---
+// The Opening Book Section: a roofless Model of Mirage, real grenade Throws drawn in the air over
+// it, and the live tablet standing in front, showing whichever Throw belongs to the spot that is
+// picked. NOTES.md has the reasoning.
+//
+// THE MARKUP RESTS FINISHED: every Throw in the air, the first one landed, the Tablet lit.
+// timeline.ts animates away from that, so a reader with no script or who asked for less motion
+// has the whole composition.
+import large from './assets/mirage-model-2400.webp';
+import small from './assets/mirage-model-1200.webp';
+import radar from './assets/mirage-radar.webp';
+import { content } from './content';
+import { GHOSTS, SIZE, THROWS } from './throws';
+import './tokens.css';
+
+const first = THROWS[0]!;
+const share = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
+/** Where a flight leaves the hand: the first point of its path, above the spot on the floor. */
+const hand = (path: string) => path.slice(1, path.indexOf('C'));
+---
+
+<section
+  class="opening-book"
+  id="opening-book"
+  data-section="opening-book"
+  data-landing-word
+  aria-labelledby="opening-book-masthead"
+>
+  <div class="opening-book__inner">
+    <header class="opening-book__head">
+      <h2 class="opening-book__masthead" id="opening-book-masthead" data-opening-book-masthead>
+        {content.masthead}
+      </h2>
+      <p class="opening-book__title">
+        {content.title.map((line) => <span>{line}</span>)}
+      </p>
+      <div class="opening-book__copy">
+        {content.copy.map((paragraph) => <p>{paragraph}</p>)}
+        <p class="opening-book__links">
+          {content.links.map((link) => <a href={link.href}>{link.text}</a>)}
+        </p>
+      </div>
+    </header>
+
+    <div class="opening-book__stage" data-opening-book-stage>
+      <p class="opening-book__hint">
+        <span id="opening-book-spots">{content.stage.spots}</span>
+        <span class="opening-book__here" aria-hidden="true">
+          <b data-opening-book-say="from">{first.from}</b>
+          <span data-opening-book-say="tag">{first.tag}</span>
+        </span>
+      </p>
+      <img
+        class="opening-book__model"
+        src={large.src}
+        srcset={`${small.src} 1200w, ${large.src} 2400w`}
+        sizes="(min-width: 1100px) 68vw, 100vw"
+        width={SIZE.width}
+        height={SIZE.height}
+        alt={content.stage.alt}
+        loading="lazy"
+        decoding="async"
+      />
+      <svg
+        class="opening-book__air"
+        viewBox={`0 0 ${SIZE.width} ${SIZE.height}`}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          {['smoke', 'molotov', 'flash'].map((type) => (
+            <radialGradient id={`opening-book-${type}`} class={`opening-book__puff is-${type}`}>
+              <stop offset="0" stop-opacity="1" />
+              <stop offset="0.6" stop-opacity="0.86" />
+              <stop offset="1" stop-opacity="0" />
+            </radialGradient>
+          ))}
+        </defs>
+        <g class="opening-book__ghosts">
+          {GHOSTS.map((d) => <path data-opening-book-ghost pathLength="1" d={d} />)}
+        </g>
+        {THROWS.map((one) => (
+          <g
+            class:list={['opening-book__throw', `is-${one.type}`, { 'is-on': one === first }]}
+            data-opening-book-throw={one.key}
+          >
+            <ellipse
+              class="opening-book__bloom"
+              cx={one.lands[0]}
+              cy={one.lands[1] - (one.type === 'smoke' ? 34 : 8)}
+              rx={one.type === 'smoke' ? 88 : 78}
+              ry={one.type === 'smoke' ? 72 : 44}
+              fill={`url(#opening-book-${one.type})`}
+            />
+            <path class="opening-book__casing" pathLength="1" d={one.path} />
+            <path class="opening-book__flight" pathLength="1" d={one.path} />
+            <path class="opening-book__reach" d={`M${one.at.join(' ')}L${hand(one.path)}`} />
+            <circle class="opening-book__land" cx={one.lands[0]} cy={one.lands[1]} r="11" />
+          </g>
+        ))}
+      </svg>
+      <div class="opening-book__spots" role="group" aria-labelledby="opening-book-spots">
+        {THROWS.map((one) => (
+          <button
+            type="button"
+            class:list={[
+              'opening-book__spot',
+              `is-${one.type}`,
+              { 'is-left': one.at[0] > SIZE.width * 0.6 },
+            ]}
+            style={`left:${share(one.at[0], SIZE.width)};top:${share(one.at[1], SIZE.height)}`}
+            data-opening-book-spot={one.key}
+            data-type={one.type}
+            data-clock={one.clock}
+            data-lead={one.lead}
+            data-what={one.what}
+            data-how={one.how}
+            data-hold={one.hold}
+            data-stand={one.stand}
+            data-look={one.look}
+            data-picture={one.picture.src}
+            data-scene={one.scene.src}
+            data-clip={one.clip}
+            data-ask={one.ask}
+            data-from={one.from}
+            data-tag={one.tag}
+            data-stood={one.radar.stand.join(' ')}
+            data-landed={one.radar.land.join(' ')}
+            aria-pressed={one === first ? 'true' : 'false'}
+            aria-label={one.spoken}
+          >
+            <span class="opening-book__tag" aria-hidden="true">
+              {one.from}
+              <small>{one.tag}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {/* The live tablet's own screen, redrawn: its colours, its words and its order. */}
+    <div
+      class="opening-book__tablet"
+      data-opening-book-tablet
+      role="group"
+      aria-label={content.tablet.label}
+    >
+      <div class:list={['opening-book__glass', `is-${first.type}`]} data-opening-book-glass>
+        <p class="opening-book__bar">
+          <b>Opening Book</b>
+          <span>Mirage, T side</span>
+          <span data-opening-book-say="clock">{first.clock}</span>
+        </p>
+        <div class="opening-book__main" aria-live="polite">
+          <p class="opening-book__lead" data-opening-book-say="lead">{first.lead}</p>
+          <p class="opening-book__what">
+            <i aria-hidden="true"></i><span data-opening-book-say="what">{first.what}</span>
+          </p>
+          <div class="opening-book__aim">
+            <img
+              data-opening-book-picture
+              src={first.picture.src}
+              width={first.picture.width}
+              height={first.picture.height}
+              alt="Where to aim, as the game shows it"
+              loading="lazy"
+              decoding="async"
+            />
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <circle cx="32" cy="32" r="30" />
+              <path d="M32 14v12M32 38v12M14 32h12M38 32h12" />
+            </svg>
+          </div>
+          <div class="opening-book__how">
+            <p>
+              <b data-opening-book-say="how">{first.how}</b>
+              <span data-opening-book-say="hold">{first.hold}</span>
+            </p>
+            <dl>
+              <div><dt>Stand</dt><dd data-opening-book-say="stand">{first.stand}</dd></div>
+              <div><dt>Aim</dt><dd data-opening-book-say="look">{first.look}</dd></div>
+            </dl>
+          </div>
+          <p class="opening-book__ask">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zM5 11.5a7 7 0 0 0 14 0M12 18.5V22" />
+            </svg>
+            <span>Or say <b data-opening-book-say="ask">{first.ask}</b></span>
+          </p>
+        </div>
+        <div class="opening-book__aside">
+          <img
+            data-opening-book-scene
+            src={first.scene.src}
+            width={first.scene.width}
+            height={first.scene.height}
+            alt="Where to stand, seen from behind"
+            loading="lazy"
+            decoding="async"
+          />
+          <video
+            data-opening-book-clip
+            poster={first.picture.src}
+            width="854"
+            height="480"
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-label="The throw, filmed in the game"></video>
+          <div class="opening-book__radar">
+            <img src={radar.src} width={radar.width} height={radar.height} alt="" loading="lazy" decoding="async" />
+            <svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+              <line
+                data-opening-book-line
+                x1={first.radar.stand[0]}
+                y1={first.radar.stand[1]}
+                x2={first.radar.land[0]}
+                y2={first.radar.land[1]}
+              />
+              <circle data-opening-book-from cx={first.radar.stand[0]} cy={first.radar.stand[1]} r="30" />
+              <circle data-opening-book-to cx={first.radar.land[0]} cy={first.radar.land[1]} r="34" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ol class="opening-book__steps">
+      {content.steps.map((step, at) => (
+        <li>
+          <span class="opening-book__number" aria-hidden="true">{`0${at + 1}.`}</span>
+          <h3>{step.title}</h3>
+          <p>{step.figure}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="opening-book__credit">{content.credit}</p>
+  </div>
+</section>
+
+<style>
+  /* The Section paints no ground: the page's own is under it (src/kernel/ground.css). */
+  .opening-book {
+    --opening-book-mast: var(--opening-book-masthead-size);
+    /* Is this the one-screen composition? timeline.ts reads the answer from here. */
+    --opening-book-stacked: 1;
+
+    box-sizing: border-box;
+    padding-block: var(--opening-book-inset);
+    padding-inline: var(--opening-book-side);
+    overflow-x: clip;
+    font-family: var(--face-panel);
+    font-weight: 400;
+    line-height: var(--opening-book-leading);
+    color: var(--ink);
+  }
+
+  .opening-book__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---- the head: the word, the title and what it is ---- */
+  .opening-book__masthead {
+    margin: 0;
+    font-size: var(--opening-book-mast);
+    font-weight: var(--opening-book-masthead-weight);
+    line-height: var(--opening-book-masthead-leading);
+    letter-spacing: var(--opening-book-masthead-tracking);
+    text-transform: uppercase;
+    font-feature-settings: 'case' 1;
+  }
+
+  /* While the Front Screen's word is standing in this slot, this one keeps its box. */
+  :root[data-landing-held] .opening-book__masthead {
+    visibility: hidden;
+  }
+
+  /* 0.7 and 0.67 are the two faces' cap heights, so the Token is a ratio of CAPS and not of font
+     sizes; 0.08 is how far a cap's top sits under its line box at the masthead's leading. */
+  .opening-book__title {
+    --cap: calc(0.7 * var(--opening-book-mast));
+    font-size: calc(var(--opening-book-title-cap) * var(--cap) / 0.67);
+    margin: calc(
+        var(--opening-book-title-drop) * var(--cap) -
+          (var(--opening-book-masthead-leading) - 0.08 - 0.7) * var(--opening-book-mast)
+      )
+      0 0;
+    font-family: var(--face-year);
+    font-weight: 400;
+    line-height: var(--opening-book-title-leading);
+    letter-spacing: var(--opening-book-title-tracking);
+    text-transform: uppercase;
+    font-feature-settings: 'case' 1;
+    color: color-mix(in oklab, var(--ink), transparent var(--opening-book-title-veil));
+  }
+
+  .opening-book__title span {
+    display: block;
+  }
+
+  .opening-book__copy {
+    margin-top: var(--opening-book-move);
+    max-width: var(--opening-book-copy-measure);
+    font-size: var(--opening-book-copy-size);
+    color: var(--ink-soft);
+  }
+
+  .opening-book__copy p {
+    margin: 0;
+  }
+
+  .opening-book__copy .opening-book__links {
+    display: flex;
+    gap: var(--opening-book-move);
+    margin-top: var(--opening-book-close);
+  }
+
+  .opening-book__links a {
+    padding-bottom: 0.15em;
+    font-size: var(--opening-book-label-size);
+    letter-spacing: var(--opening-book-label-tracking);
+    text-transform: uppercase;
+    font-feature-settings: 'case' 1;
+    color: var(--opening-book-accent);
+    text-decoration: none;
+    border-bottom: var(--opening-book-rule-weight) solid
+      color-mix(in oklab, var(--opening-book-accent), transparent 60%);
+  }
+
+  .opening-book__links a:hover {
+    border-bottom-color: var(--opening-book-accent);
+  }
+
+  .opening-book__links a:focus-visible,
+  .opening-book__spot:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  /* ---- the Model, and the air over it ---- */
+  .opening-book__stage {
+    position: relative;
+    aspect-ratio: 2400 / 1400;
+    /* Neither the Model nor the Tablet is ever taller than the window it is looked at in. */
+    width: min(100% + 1.6 * var(--opening-book-side), 0.9 * 100svh * 2400 / 1400);
+    /* The two rems are the hint's, which stands on the Model's top edge. */
+    margin-top: calc(var(--opening-book-act) + 2rem);
+    margin-inline-start: calc(-0.8 * var(--opening-book-side));
+  }
+
+  .opening-book__model,
+  .opening-book__air {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .opening-book__air {
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .is-smoke {
+    --type: var(--opening-book-smoke);
+  }
+
+  .is-molotov {
+    --type: var(--opening-book-molotov);
+  }
+
+  .is-flash {
+    --type: var(--opening-book-flash);
+  }
+
+  .opening-book__puff stop {
+    stop-color: var(--type);
+  }
+
+  .opening-book__ghosts {
+    stroke: color-mix(in oklab, #fff, transparent var(--opening-book-ghost-veil));
+    stroke-width: var(--opening-book-ghost);
+  }
+
+  /* A dark line under each bright one, or a white arc is lost on the pale stone. */
+  .opening-book__casing {
+    stroke: color-mix(in oklab, #000, transparent var(--opening-book-casing-veil));
+    stroke-width: calc(3 * var(--opening-book-flight-quiet));
+  }
+
+  .opening-book__flight,
+  .opening-book__reach {
+    stroke: var(--type);
+    stroke-width: var(--opening-book-flight-quiet);
+  }
+
+  .opening-book__reach {
+    stroke-dasharray: 2 10;
+  }
+
+  .opening-book__land {
+    fill: #000;
+    stroke: var(--type);
+    stroke-width: 5;
+  }
+
+  .opening-book__throw:not(.is-on) .opening-book__bloom {
+    display: none;
+  }
+
+  .opening-book__throw.is-on .opening-book__casing {
+    stroke-width: calc(3 * var(--opening-book-flight));
+  }
+
+  .opening-book__throw.is-on .opening-book__flight {
+    stroke-width: var(--opening-book-flight);
+  }
+
+  /* ---- where you can stand ---- */
+  .opening-book__spot {
+    position: absolute;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -1.25rem 0 0 -1.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Stacked, the tag would cover a phone's whole map, so the hint line says it instead. */
+  .opening-book__hint {
+    position: absolute;
+    inset: auto var(--opening-book-side) 100% calc(0.8 * var(--opening-book-side));
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.2rem 1.2rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  .opening-book__hint b {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .opening-book__here > * + *::before {
+    content: '\00a0· ';
+  }
+
+  .opening-book__spot::before,
+  .opening-book__spot::after {
+    content: '';
+    position: absolute;
+    inset: 50%;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+
+  .opening-book__spot::before {
+    width: 0.72rem;
+    height: 0.72rem;
+    background: var(--type);
+    box-shadow: 0 0 0 3px rgb(0 0 0 / 0.72);
+  }
+
+  .opening-book__spot::after {
+    width: 1.55rem;
+    height: 1.55rem;
+    border: 1.5px solid var(--type);
+    scale: 0.5;
+    transition: scale 0.25s ease-out;
+  }
+
+  .opening-book__spot:hover::after,
+  .opening-book__spot[aria-pressed='true']::after {
+    scale: 1;
+  }
+
+  .opening-book__tag {
+    position: absolute;
+    left: calc(50% + 1rem);
+    top: calc(50% + 0.85rem);
+    padding: 0.4rem 0.6rem 0.42rem;
+    border: 1px solid rgb(242 237 228 / 0.28);
+    background: rgb(0 0 0 / 0.84);
+    color: #f2ede4;
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    white-space: nowrap;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .opening-book__tag small {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: #b3bbc4;
+  }
+
+  @media not all and ((min-width: 1100px) and (min-height: 700px)) {
+    .opening-book__tag {
+      display: none;
+    }
+  }
+
+  .opening-book__spot.is-left .opening-book__tag {
+    left: auto;
+    right: calc(50% + 1rem);
+  }
+
+  /* One tag at a time: the picked spot's, or the one being pointed at. */
+  .opening-book__spot[aria-pressed='true'] .opening-book__tag,
+  .opening-book__spot:hover .opening-book__tag,
+  .opening-book__spot:focus-visible .opening-book__tag {
+    visibility: visible;
+  }
+
+  .opening-book__spot:hover,
+  .opening-book__spot:focus-visible {
+    z-index: 1;
+  }
+
+  /* ---- the Tablet: everything on it is a share of its own width ---- */
+  .opening-book__tablet {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 0.9 * 100svh * 1.5);
+    container-type: inline-size;
+    border-radius: 1.15rem;
+    margin-top: var(--opening-book-step);
+    background: #07090c;
+    box-shadow:
+      inset 0 0 0 1px rgb(242 237 228 / 0.22),
+      0 1.6rem 3.4rem rgb(0 0 0 / 0.75);
+    padding: 0.55rem;
+  }
+
+  .opening-book__glass {
+    display: grid;
+    gap: 2.6cqw;
+    padding: 3cqw;
+    border-radius: 0.7rem;
+    overflow: clip;
+    background: var(--opening-book-screen);
+    color: var(--opening-book-text);
+    font-size: 3.5cqw;
+    line-height: 1.3;
+  }
+
+  .opening-book__glass p,
+  .opening-book__glass dl,
+  .opening-book__glass dd {
+    margin: 0;
+  }
+
+  .opening-book__bar {
+    display: flex;
+    gap: 1.1em;
+    color: var(--opening-book-muted);
+  }
+
+  .opening-book__bar b,
+  .opening-book__bar span:last-child {
+    color: var(--opening-book-text);
+  }
+
+  .opening-book__bar b {
+    font-weight: 500;
+  }
+
+  .opening-book__bar span:last-child {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .opening-book__main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .opening-book__lead {
+    color: var(--opening-book-muted);
+  }
+
+  .opening-book__what {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    font-size: 2.1em;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  .opening-book__what i {
+    flex: none;
+    width: 0.46em;
+    height: 0.46em;
+    border-radius: 50%;
+    background: var(--type);
+  }
+
+  .opening-book__aim {
+    position: relative;
+    margin-top: 0.5em;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.5em;
+    overflow: clip;
+  }
+
+  .opening-book__radar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* `contain`, as the lines over it are: an SVG fits its box rather than covering it. */
+    object-fit: contain;
+    filter: brightness(1.45);
+  }
+
+  .opening-book__aim img,
+  .opening-book__aside > img,
+  .opening-book__aside video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .opening-book__aim svg {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 3.4em;
+    translate: -50% -50%;
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2;
+  }
+
+  .opening-book__how {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.4em;
+    margin-top: 0.7em;
+  }
+
+  .opening-book__how b {
+    display: block;
+    font-size: 1.6em;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .opening-book__how dl div {
+    display: grid;
+    grid-template-columns: 3.4em minmax(0, 1fr);
+  }
+
+  .opening-book__how dl div:has(dd:empty) {
+    display: none;
+  }
+
+  .opening-book__how dt {
+    color: var(--opening-book-muted);
+  }
+
+  .opening-book__ask {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    margin-top: 0.9em;
+    padding: 0.55em 0.9em;
+    border-radius: 0.5em;
+    background: var(--opening-book-panel);
+    color: var(--opening-book-muted);
+  }
+
+  .opening-book__glass .opening-book__ask {
+    margin-top: 0.9em;
+  }
+
+  .opening-book__ask svg {
+    flex: none;
+    width: 1.5em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .opening-book__ask b {
+    font-weight: 500;
+    color: var(--opening-book-text);
+  }
+
+  .opening-book__aside {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.6cqw;
+  }
+
+  .opening-book__aside > img,
+  .opening-book__aside video {
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Upright there is no room for the small map, and the Model just above is the same one. */
+  @container (max-width: 25.99rem) {
+    .opening-book__radar {
+      display: none;
+    }
+  }
+
+  .opening-book__aside > img,
+  .opening-book__aside video,
+  .opening-book__radar {
+    border-radius: 0.5em;
+    overflow: clip;
+  }
+
+  .opening-book__radar {
+    position: relative;
+    background: var(--opening-book-panel);
+  }
+
+  .opening-book__radar svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .opening-book__radar line {
+    stroke: #fff;
+    stroke-width: 8;
+    stroke-dasharray: 26 20;
+  }
+
+  .opening-book__radar [data-opening-book-from] {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 12;
+  }
+
+  .opening-book__radar [data-opening-book-to] {
+    fill: var(--type);
+  }
+
+  /* ---- from somebody's game to the Tablet ---- */
+  .opening-book__steps {
+    list-style: none;
+    margin: var(--opening-book-act) 0 0;
+    padding: 0;
+    display: grid;
+    gap: var(--opening-book-move);
+  }
+
+  .opening-book__steps li {
+    border-top: var(--opening-book-rule-weight) solid var(--opening-book-accent);
+    padding-top: 0.6rem;
+  }
+
+  .opening-book__number {
+    display: block;
+    font-size: var(--opening-book-number-size);
+    line-height: 1.15;
+    color: var(--opening-book-accent);
+  }
+
+  .opening-book__steps h3 {
+    margin: 0.35rem 0 0;
+    font-size: var(--opening-book-name-size);
+    font-weight: 500;
+    line-height: 1.14;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    font-feature-settings: 'case' 1;
+  }
+
+  .opening-book__steps p {
+    margin: 0.4rem 0 0;
+    font-size: var(--opening-book-step-size);
+    line-height: var(--opening-book-step-leading);
+    color: var(--ink-soft);
+  }
+
+  .opening-book__credit {
+    margin: var(--opening-book-move) 0 0;
+    font-size: var(--opening-book-credit-size);
+    line-height: 1.4;
+    color: color-mix(in oklab, var(--ink), transparent var(--opening-book-credit-veil));
+  }
+
+  @media (min-width: 700px) {
+    .opening-book__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--opening-book-gutter);
+    }
+  }
+
+  /* ---- the live tablet lying on its side, once it is wide enough for two columns ---- */
+  @container (min-width: 26rem) {
+    .opening-book__glass {
+      grid-template-columns: minmax(0, 1fr) 29cqw;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 1.3cqw 1.5cqw;
+      padding: 1.5cqw 1.9cqw 1.9cqw;
+      font-size: 2.1cqw;
+      aspect-ratio: 1.56;
+    }
+
+    .opening-book__bar {
+      grid-column: 1 / -1;
+    }
+
+    .opening-book__what {
+      font-size: 2.5em;
+      line-height: 1.1;
+    }
+
+    .opening-book__aim {
+      flex: 1;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+
+    .opening-book__aside {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 1.5cqw;
+      min-height: 0;
+    }
+
+    .opening-book__radar {
+      min-height: 0;
+    }
+
+    .opening-book__how {
+      min-height: 5.4em;
+    }
+  }
+
+  /* ---- the one-screen composition --------------------------------------------------
+     The Model takes the right of the screen and runs to its edge; the word, the title and the copy
+     stand down the left; the steps run along the foot towards the Tablet, which is the last of
+     them and stands in front of the Model. */
+  @media (min-width: 1100px) and (min-height: 700px) {
+    .opening-book {
+      --opening-book-mast: var(--landing-mast-size);
+      --opening-book-stacked: 0;
+      --tall: calc(var(--opening-book-model-tall) * var(--fold));
+
+      display: grid;
+      height: var(--fold);
+      padding-block: calc(var(--landing-top) - var(--landing-mast-top)) var(--landing-inset);
+      padding-inline: var(--landing-side);
+    }
+
+    .opening-book__inner {
+      grid-template-columns:
+        minmax(0, 1fr)
+        min(var(--opening-book-tablet-wide), calc(var(--opening-book-tablet-tall) * var(--fold)));
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      column-gap: calc(2 * var(--opening-book-gutter));
+      min-height: 0;
+    }
+
+    .opening-book__head {
+      grid-area: 1 / 1 / 2 / 3;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .opening-book__copy {
+      margin-top: var(--opening-book-step);
+      pointer-events: auto;
+    }
+
+    .opening-book__title span {
+      white-space: nowrap;
+    }
+
+    .opening-book__stage {
+      position: absolute;
+      right: calc(-1 * var(--landing-side) + var(--opening-book-model-bleed));
+      top: calc(var(--opening-book-model-drop) * var(--fold));
+      width: auto;
+      height: min(var(--tall), calc(0.69 * var(--page-across) * 1400 / 2400));
+      margin: 0;
+    }
+
+    /* On the line of the word's cap, where the Model leaves the corner empty. */
+    .opening-book__hint {
+      inset: calc(var(--landing-top) - var(--opening-book-model-drop) * var(--fold)) var(--landing-side)
+        auto auto;
+      line-height: 1;
+    }
+
+    .opening-book__here {
+      position: absolute;
+      visibility: hidden;
+    }
+
+    .opening-book__tablet {
+      grid-area: 1 / 2 / 4 / 3;
+      align-self: end;
+      z-index: 1;
+      width: auto;
+      margin: 0;
+    }
+
+    .opening-book__steps {
+      grid-area: 2 / 1 / 3 / 2;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.22fr);
+      column-gap: 0;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* One rule from the first step to the Tablet's edge. */
+    .opening-book__steps li {
+      padding-inline-end: var(--opening-book-gutter);
+    }
+
+    .opening-book__steps li:last-child {
+      margin-inline-end: calc(-2 * var(--opening-book-gutter));
+      padding-inline-end: calc(2.6 * var(--opening-book-gutter));
+    }
+
+    .opening-book__credit {
+      grid-area: 3 / 1 / 4 / 2;
+      margin-top: var(--opening-book-close);
+    }
+  }
+</style>

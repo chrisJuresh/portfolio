@@ -133,6 +133,9 @@ design/sheets/
 # because the Variant sheet wipes its whole directory on every run.
 design/stages/
 
+# design/opening-book/bake.mjs --draft: the cameras that were tried for the Opening Book's Model
+design/opening-book/sheets/
+
 # secrets — never commit
 .env
 .env.*

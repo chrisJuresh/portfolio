@@ -50,6 +50,12 @@ column with the project's title under it, the Exploded View down the middle, and
 four numbered points down the right edge.
 _Avoid_: the map section, the third Section
 
+**Opening Book**:
+The Showcase for the Counter-Strike 2 grenade project: the Model with the Throws
+over it, the Tablet standing in front, and four steps along the foot saying how
+one becomes the other.
+_Avoid_: the CS2 section, the map section, the lineups page
+
 **Catalogue**:
 The last Section, presenting the Portfolio's other projects briefly — one Entry
 each, with one composition for all of them: a Still beside a few words,
@@ -107,6 +113,25 @@ The Exploded View's motion, from flat to raised. Raised is the state it rests in
 and flat is where the motion begins, so a reader who is shown neither still gets
 the Exploded View.
 _Avoid_: reveal, raise, rise, explode, the animation
+
+**Model**:
+The Opening Book's picture of one game map, rendered with its roofs off.
+_Avoid_: map, slab, maquette, the 3D bit
+
+**Throw**:
+One real grenade throw: the spot it is made from, its flight drawn in the air
+over the Model, and where it lands.
+_Avoid_: lineup, arc, trajectory, line
+
+**Tablet**:
+The live tablet's screen as the Opening Book draws it, showing the Throw that
+belongs to the spot the reader picked.
+_Avoid_: device, mockup, panel, card
+
+**Arrival**:
+The Opening Book's motion: the Throws drawn in, then the picked one thrown as the
+Tablet comes up. It rests finished.
+_Avoid_: reveal, intro, the animation
 
 **Entry**:
 One project's record in the Catalogue — its number, its Still, its title, the

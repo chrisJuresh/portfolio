@@ -11,7 +11,7 @@
 .catalogue {
   /* ---- the page's margins out of the band ---------------------------------
      Inside the band the Section takes the landing's own two margins, so its
-     white agrees with the two Showcases'; these are what it has everywhere else,
+     white agrees with the Showcases'; these are what it has everywhere else,
      and they are the Eater Map's clamps restated. */
   --catalogue-side: clamp(1.35rem, 1rem + 2.2vw, 3.5rem);
   --catalogue-inset: clamp(1.6rem, 1rem + 3vh, 3.4rem);
@@ -23,7 +23,7 @@
   --catalogue-gutter: clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
 
   /* ---- the seams, as one step and three powers of φ ------------------------
-     The two Showcases' ladder at this Section's step: a seam inside an Entry is
+     The Showcases' ladder at this Section's step: a seam inside an Entry is
      φ⁻¹ of it, the head to its list is φ², and the air between one Entry and
      the next is its own number, because it is the one seam the reader scrolls
      through eight times. */

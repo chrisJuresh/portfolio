@@ -1,0 +1,18 @@
+/* The Opening Book Section's Variants: alternatives rendered beside the shipped page by
+   `pnpm variants`. Nothing imports this file. docs/agents/variants.md.
+
+   Two questions: how loud the other throws are, and how big the Tablet stands. */
+
+:root[data-variant='air-bare'] .opening-book__ghosts {
+  stroke: transparent;
+}
+
+:root[data-variant='air-loud'] .opening-book {
+  --opening-book-ghost-veil: 40%;
+  --opening-book-ghost: 3;
+}
+
+:root[data-variant='tablet-small'] .opening-book {
+  --opening-book-tablet-wide: 31%;
+  --opening-book-tablet-tall: 0.53;
+}

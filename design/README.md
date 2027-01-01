@@ -23,6 +23,8 @@ design/
                      outlines it turns into. morph/README.md
   eater-slab/        captures the Eater Map's Slab from a sibling Eater checkout
   eater-cards/       vendors the Eater Map's Cards from the Eater app
+  opening-book/      renders the Opening Book's Model from the cs2 project, puts its Throws
+                     through the same camera, and sizes the pictures its Tablet shows
   censor/            films the photo vault for the Projects Panel
   og/                builds projects/og.jpg
   frame-glass/       the studio the Frame's Lens was chosen in

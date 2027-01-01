@@ -33,14 +33,19 @@ import { measured } from './page-turn';
  * WHICH SECTIONS, ASKED RATHER THAN NAMED. A Section marks itself
  * `data-landing-word` when it stands the landing's word in its own masthead's
  * slot, and the hold runs from the FIRST such Section's resting place to the
- * LAST one's. Two Sections carry it today and the Catalogue deliberately does
+ * LAST one's. Every Showcase carries it and the Catalogue deliberately does
  * not — it is not a Showcase, its head is centred over its spine, and a PROJECTS
  * over a Section that is not a project would be a label on the wrong box
  * (`src/sections/catalogue/NOTES.md`, which asked for this decision by name). So
- * a third Showcase joins the hold by marking itself and nothing here learns its
- * name, and the Catalogue stays out of it by saying nothing — which is the
- * property `data-turn` has and the reason this is an attribute rather than a
- * list of Sections in the Kernel.
+ * a Showcase joins the hold by marking itself and nothing here learns its name,
+ * and the Catalogue stays out of it by saying nothing — which is the property
+ * `data-turn` has and the reason this is an attribute rather than a list of
+ * Sections in the Kernel.
+ *
+ * AND A CROSSING IS ONE LEG OF THAT RUN, BETWEEN TWO NEIGHBOURS. With three
+ * Showcases the middle one's resting place is inside the run and nothing is
+ * crossing there either, so the roof comes down at every marked port and not only
+ * at the run's two ends, and the distances it is shaped from are the leg's.
  *
  * WHERE IT LETS GO IS THE LAST MARKED SECTION'S OWN RESTING PLACE, and the
  * release is a TRAVEL rather than a switch. Past that port the word goes up at
@@ -68,7 +73,8 @@ const SLACK = 1;
 
 /**
  * The run the word is held across: from the landing to the resting place the
- * last Section that draws the word comes to rest on.
+ * last Section that draws the word comes to rest on, with every marked Section's
+ * own resting place between them in `stops`.
  *
  * `null` when there is nothing to hold across, and there are two ways for that
  * to be true rather than one. OUT OF THE BAND the document is an ordinary scroll
@@ -79,7 +85,7 @@ const SLACK = 1;
  * across, which is the page as it was before #191 gave the Eater Map the
  * Gallery's own box.
  */
-function run(): { from: number; to: number } | null {
+function run(): { from: number; to: number; stops: number[] } | null {
   // The cached reading and not a live one: this runs on every scroll event, and
   // page-turn.ts's `measured()` says what asking live cost there.
   const { ports, of } = measured();
@@ -88,7 +94,17 @@ function run(): { from: number; to: number } | null {
   const first = words[0];
   const last = words[words.length - 1];
   if (!first || !last || first === last) return null;
-  return { from: of(first), to: of(last) };
+  return { from: of(first), to: of(last), stops: words.map(of) };
+}
+
+/**
+ * The two neighbouring resting places the page is between. The first leg above
+ * the run and the last one below it, so neither end writes a leg nobody is on.
+ */
+function legAt(stops: number[], y: number): [number, number] {
+  let at = 0;
+  while (at < stops.length - 2 && y > (stops[at + 1] ?? 0) + SLACK) at += 1;
+  return [stops[at] ?? 0, stops[at + 1] ?? 0];
 }
 
 export function mountHold(): void {
@@ -100,9 +116,10 @@ export function mountHold(): void {
   const timelines = CSS.supports('animation-timeline: scroll()');
   /** The travel already written, so a resting page writes nothing per scroll. */
   let wrote: number | null = null;
-  /** The crossing's two ends already written, so a scroll writes neither. */
+  /** The run's two ends and the leg's already written, so a scroll writes none. */
   let wroteFrom: number | null = null;
   let wroteTo: number | null = null;
+  let wroteLeg = '';
 
   const draw = (): void => {
     const held = run();
@@ -112,9 +129,12 @@ export function mountHold(): void {
       root.style.removeProperty('--landing-past');
       root.style.removeProperty('--landing-from');
       root.style.removeProperty('--landing-to');
+      root.style.removeProperty('--landing-leg-from');
+      root.style.removeProperty('--landing-leg-to');
       wrote = null;
       wroteFrom = null;
       wroteTo = null;
+      wroteLeg = '';
       return;
     }
 
@@ -131,8 +151,8 @@ export function mountHold(): void {
     const on = y >= held.from - SLACK && past <= window.innerHeight;
     root.toggleAttribute('data-landing-held', on);
     /**
-     * AND THE ROOF IS UP ONLY BETWEEN THE TWO RESTING PLACES, which is the whole
-     * of why it is a second state rather than the same one.
+     * AND THE ROOF IS UP ONLY BETWEEN TWO RESTING PLACES, which is the whole of
+     * why it is a second state rather than the same one.
      *
      * The roof hides what would otherwise pass through the letters, and at REST
      * there is nothing passing — so a roof standing at either port is a roof
@@ -146,11 +166,12 @@ export function mountHold(): void {
      * in one and starts the other half way down the word.
      *
      * Strictly between, so landing on either port takes it down — and there is
-     * nothing to see at either switch, because the roof is shaped out of
-     * `--landing-from` and `--landing-to` below so that it covers nothing at
-     * either end of the run and grows from the baseline as the page moves.
+     * nothing to see at either switch, because the roof is shaped out of the
+     * leg's two ends below so that it covers nothing at either of them and grows
+     * from the baseline as the page moves.
      */
-    root.toggleAttribute('data-landing-crossing', on && y > held.from + SLACK && y < held.to - SLACK);
+    const resting = held.stops.some((stop) => Math.abs(y - stop) <= SLACK);
+    root.toggleAttribute('data-landing-crossing', on && y > held.from && y < held.to && !resting);
 
     /**
      * AND ONLY WHERE THERE IS NO SCROLL TIMELINE, AND ONLY WHILE IT IS HELD.
@@ -174,26 +195,35 @@ export function mountHold(): void {
     }
 
     /**
-     * AND WHERE THE CROSSING RUNS FROM AND TO, as scroll positions — which is
+     * AND WHERE THE RUN AND THE LEG START AND END, as scroll positions — which is
      * what lets the roof arrive without popping. Its top edge is a line in the
      * DOCUMENT rather than on the screen, and its bottom lets go of the page at
-     * the last port's top edge; each is a distance into or out of this run, and
+     * the next port's top edge; each is a distance into or out of the leg, and
      * the Front Screen reads it off a scroll timeline of its own. `--landing-to`
-     * is also where the word's release starts, which is the same timeline on
-     * the word.
+     * is where the word's release starts, which is the same timeline on the word,
+     * and it is the RUN's end and never a leg's: a release whose start moved
+     * under the page would take the word with it for a frame at every port.
      *
      * THE ENDS AND NOT THE TRAVEL, AND THAT IS A MEASUREMENT. A custom property
      * written on the root restyles the whole document: one write a frame cost
      * the crossing 19ms of style recalc against 0.6ms without it, at 1536x760 in
-     * headless Chromium. The two ends only move when the layout does, so they
-     * are written once and the roof's own animation does the per-frame work on
-     * the one element that reads it.
+     * headless Chromium. The run's two ends only move when the layout does and the
+     * leg's once a turn, on its first frame, so the roof's own animation does the
+     * per-frame work on the one element that reads it.
      */
     if (held.from !== wroteFrom || held.to !== wroteTo) {
       wroteFrom = held.from;
       wroteTo = held.to;
       root.style.setProperty('--landing-from', `${held.from}px`);
       root.style.setProperty('--landing-to', `${held.to}px`);
+    }
+    // Written only while the word is held: past the run there is no leg to be on.
+    const [legFrom, legTo] = legAt(held.stops, y);
+    const leg = `${legFrom} ${legTo}`;
+    if (on && leg !== wroteLeg) {
+      wroteLeg = leg;
+      root.style.setProperty('--landing-leg-from', `${legFrom}px`);
+      root.style.setProperty('--landing-leg-to', `${legTo}px`);
     }
   };
 

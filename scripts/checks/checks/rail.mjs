@@ -177,6 +177,7 @@ export const check = {
           for (const [label, y, wants] of [
             ['the Gallery', ports[1], 'projects'],
             ['the Eater Map', ports[2], 'eater-map'],
+            ['the Opening Book', ports[3], 'opening-book'],
             ['the Gallery again', ports[1], 'projects'],
           ]) {
             window.scrollTo(0, y);
@@ -274,9 +275,9 @@ export const check = {
         }
 
         // ---- it does not move -----------------------------------------------
-        const [gallery, eaterMap, back] = read.stops;
+        const [gallery, ...others] = read.stops;
         let travelled = 0;
-        for (const later of [eaterMap, back]) {
+        for (const later of others) {
           const moved = Math.max(
             Math.abs(later.box.x - gallery.box.x),
             Math.abs(later.box.y - gallery.box.y),

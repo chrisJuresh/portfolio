@@ -62,21 +62,21 @@ import { open, settle } from '../lib/page.mjs';
  *     rasterised without subpixel antialiasing and the resting page is meant to be
  *     one the arrival never touched. Every one of them is silent on screen.
  *
- *   * AND THE WORD IS HELD ACROSS THE SECOND TURN (#193). The Sections that
+ *   * AND THE WORD IS HELD ACROSS EVERY LATER TURN (#193). The Sections that
  *     stand PROJECTS in their own masthead's slot mark themselves
  *     `data-landing-word`, and the Kernel holds the word from the first one's
- *     resting place to the last one's — so turning between two Showcases moves
+ *     resting place to the last one's — so turning between Showcases moves
  *     the composition and leaves the word alone. Read in VIEWPORT coordinates at
- *     both resting places and compared, never against a typed number, which is
+ *     every resting place and compared, never against a typed number, which is
  *     the criterion that ticket asks for in those words. Every failure it can
  *     have is silent: the hold is one `position` and one derived offset, and a
  *     word held a hundred pixels off its own resting place still looks like a
  *     word standing still if you only ever look at one screen. The premise is
  *     asserted first and on its own — two Sections have to CARRY the word, or
  *     every claim below it passes by having nothing to say.
- *   * THE ROOF IS UP ONLY BETWEEN THE TWO RESTING PLACES. What the held word
+ *   * THE ROOF IS UP ONLY BETWEEN TWO RESTING PLACES. What the held word
  *     needs is for the document to pass BEHIND it, and the roof is what the
- *     document passes behind; a roof standing at either port instead cuts a
+ *     document passes behind; a roof standing at any port instead cuts a
  *     composition nobody is turning away from — measured, the Gallery's
  *     subheading at one end and the Eater Map's first grid hairline at the
  *     other. Both of those are invisible in a still of the crossing and obvious
@@ -824,9 +824,9 @@ export const check = {
           `${flicked.twice.widest.toFixed(0)}ms against a ${KERNEL_GAP}ms boundary`,
       );
 
-      // ---- the word, HELD across the second turn (#193) ------------------
+      // ---- the word, HELD across every later turn (#193) -----------------
       // Placed rather than flicked: what is being asserted is where the word IS
-      // at each of two resting places and between them, not how it got there —
+      // at each resting place and between them, not how it got there —
       // and the snapping has to come off first or every position in between is
       // pulled straight back onto the port it left.
       const hold = await page.evaluate(async () => {
@@ -851,8 +851,9 @@ export const check = {
         };
         // Read before anything is placed: a port is measured from a box, and the
         // box moves as the page does.
-        const from = portOf(marked[0]);
-        const to = portOf(marked[marked.length - 1]);
+        const stops = marked.map(portOf);
+        const from = stops[0];
+        const to = stops[stops.length - 1];
         const last = list[list.length - 1];
 
         kernel.snapping(false);
@@ -884,8 +885,9 @@ export const check = {
             copyLeft: copy ? copy.getBoundingClientRect().left : null,
             words: [
               document.querySelector('.front-screen__cut-word'),
-              document.querySelector('.projects-panel__masthead'),
-              document.querySelector('[data-eater-map-masthead]'),
+              // A marked Section's masthead is what it is labelled by, so a new
+              // Showcase is in this count the day it marks itself.
+              ...marked.map((el) => document.getElementById(el.getAttribute('aria-labelledby') ?? '')),
             ].filter((el) => shown(el)).length,
           };
         };
@@ -898,10 +900,23 @@ export const check = {
         // places by the same 40px and the comparison below passed.
         const APPROACH = 2;
         const before = await at(from - APPROACH);
-        const rest = { first: await at(from), second: await at(to) };
+        const rest = [];
+        for (const [i, stop] of stops.entries()) {
+          rest.push({ where: `${marked[i].dataset.section}'s resting place`, ...(await at(stop)) });
+        }
+        // EVERY LEG AND NOT THE WHOLE RUN: a middle Showcase's port is inside the
+        // run, and shares of the run would sample one leg and miss the other.
         const between = [];
-        for (const share of [0.05, 0.25, 0.5, 0.75, 0.95]) {
-          between.push(await at(from + (to - from) * share));
+        for (const [i, stop] of stops.slice(0, -1).entries()) {
+          for (const share of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+            between.push({
+              where: `${Math.round(share * 100)}% of the way from ${marked[i].dataset.section} to ${marked[i + 1].dataset.section}`,
+              // The copy the roof has to stay clear of is the Panel's, and only
+              // the first leg has the Panel on it.
+              first: i === 0,
+              ...(await at(stop + (stops[i + 1] - stop) * share)),
+            });
+          }
         }
         // One screen past the last marked Section, where the word has to have
         // travelled with the document rather than stayed on the window.
@@ -933,18 +948,22 @@ export const check = {
             `than that every claim about it passes without asserting anything.`,
         );
       } else {
-        // THE BOX AT ONE RESTING PLACE AGAINST THE BOX AT THE OTHER, which is
+        const landing = hold.rest[0];
+        const last = hold.rest[hold.rest.length - 1];
+        // THE BOX AT ONE RESTING PLACE AGAINST THE BOX AT EACH OTHER, which is
         // #193's criterion in its own words: an equality between two readings
         // rather than either of them against a number somebody typed.
-        for (const side of ['x', 'y', 'w', 'h']) {
-          const a = hold.rest.first.word[side];
-          const b = hold.rest.second.word[side];
-          if (Math.abs(a - b) > STILL) {
-            failures.push(
-              `PROJECTS moved between the two resting places: ${side} ${a.toFixed(1)} at the ` +
-                `landing against ${b.toFixed(1)} at the Section after it. The word is meant to be ` +
-                `the one thing the second page turn does not move.`,
-            );
+        for (const seen of hold.rest.slice(1)) {
+          for (const side of ['x', 'y', 'w', 'h']) {
+            const a = landing.word[side];
+            const b = seen.word[side];
+            if (Math.abs(a - b) > STILL) {
+              failures.push(
+                `PROJECTS moved between two resting places: ${side} ${a.toFixed(1)} at the ` +
+                  `landing against ${b.toFixed(1)} at ${seen.where}. The word is meant to be the ` +
+                  `one thing a page turn between two Showcases does not move.`,
+              );
+            }
           }
         }
 
@@ -955,12 +974,12 @@ export const check = {
         // own answer; pinned, it has to be that position less the two pixels of
         // scroll. Without this a wrong derivation is invisible: the box agrees
         // with itself at both resting places no matter where it is standing.
-        const engaged = hold.before.word.y - hold.approach - hold.rest.first.word.y;
+        const engaged = hold.before.word.y - hold.approach - landing.word.y;
         if (Math.abs(engaged) > STILL) {
           failures.push(
             `PROJECTS moved ${engaged.toFixed(1)}px as the hold engaged: it stands at ` +
               `${hold.before.word.y.toFixed(1)} two pixels above the landing and is pinned at ` +
-              `${hold.rest.first.word.y.toFixed(1)}, where the composition puts it at ` +
+              `${landing.word.y.toFixed(1)}, where the composition puts it at ` +
               `${(hold.before.word.y - hold.approach).toFixed(1)}. The pinned offset is derived from ` +
               `the landing rather than measured off the page, so this is what says the derivation ` +
               `still agrees with the box it replaces.`,
@@ -972,38 +991,31 @@ export const check = {
         // carries it owns the screen — the Catalogue carries none by decision,
         // so none is the right answer at the last port and is asserted below
         // rather than here.
-        for (const [where, seen] of [
-          ['the landing', hold.rest.first],
-          ['the Section after it', hold.rest.second],
-          ...hold.between.map((seen, i) => [`${(i + 1) * 20 - 15}% through the turn`, seen]),
-        ]) {
+        for (const seen of [...hold.rest, ...hold.between]) {
           if (seen.words !== 1) {
             failures.push(
-              `${seen.words} drawing(s) of PROJECTS visible at ${where}, not 1 — the held word, ` +
-                `the Panel's hidden masthead and the Eater Map's own masthead are three elements ` +
-                `and the reader may only ever meet one of them.`,
+              `${seen.words} drawing(s) of PROJECTS visible at ${seen.where}, not 1 — the held ` +
+                `word and each Showcase's own masthead are separate elements and the reader may ` +
+                `only ever meet one of them.`,
             );
           }
         }
 
         // THE ROOF IS UP ONLY BETWEEN THEM.
-        for (const [where, seen] of [
-          ['the landing', hold.rest.first],
-          ['the Section after it', hold.rest.second],
-        ]) {
+        for (const seen of hold.rest) {
           if (seen.roof) {
             failures.push(
-              `the roof is up at ${where}, where nothing is crossing: it paints the ground over ` +
+              `the roof is up at ${seen.where}, where nothing is crossing: it paints the ground over ` +
                 `the word's own column, so at rest it is cutting a composition instead of hiding ` +
                 `one going past — the Gallery's subheading at one end, the Eater Map's first grid ` +
                 `hairline at the other.`,
             );
           }
         }
-        for (const [i, seen] of hold.between.entries()) {
+        for (const seen of hold.between) {
           if (!seen.roof) {
             failures.push(
-              `the roof is down ${(i + 1) * 20 - 15}% through the turn, so the Section going past ` +
+              `the roof is down ${seen.where}, so the Section going past ` +
                 `is drawing straight through the letters.`,
             );
             continue;
@@ -1017,8 +1029,8 @@ export const check = {
           // and on a child.
           if (seen.roof.y > STILL) {
             failures.push(
-              `the roof starts ${seen.roof.y.toFixed(1)}px down the window ${(i + 1) * 20 - 15}% ` +
-                `through the turn instead of at its top edge, so the composition going past is ` +
+              `the roof starts ${seen.roof.y.toFixed(1)}px down the window ${seen.where} ` +
+                `instead of at its top edge, so the composition going past is ` +
                 `visible in the air above the word.`,
             );
           }
@@ -1026,14 +1038,14 @@ export const check = {
           // word's edges, so the letters' own edges are never the mask's.
           if (seen.roof.x > seen.word.x + STILL || seen.roof.right < seen.word.right - STILL) {
             failures.push(
-              `the roof does not cover the word's own column ${(i + 1) * 20 - 15}% through the turn: ` +
+              `the roof does not cover the word's own column ${seen.where}: ` +
                 `${seen.roof.x.toFixed(1)}+${seen.roof.w.toFixed(1)} against a word at ` +
                 `${seen.word.x.toFixed(1)}+${seen.word.w.toFixed(1)}.`,
             );
           }
-          if (seen.copyLeft !== null && seen.roof.right > seen.copyLeft + STILL) {
+          if (seen.first && seen.copyLeft !== null && seen.roof.right > seen.copyLeft + STILL) {
             failures.push(
-              `the roof reaches the Gallery's copy ${(i + 1) * 20 - 15}% through the turn: its ` +
+              `the roof reaches the Gallery's copy ${seen.where}: its ` +
                 `right edge is at ${seen.roof.right.toFixed(1)} against a copy that starts at ` +
                 `${seen.copyLeft.toFixed(1)}. That block stands BESIDE the word, not under it, and ` +
                 `is meant to cross the screen in full.`,
@@ -1042,8 +1054,8 @@ export const check = {
         }
 
         // AND IT LEAVES WITH THE SECTION IT HEADS.
-        const travelled = hold.rest.second.word.y - hold.leaving.word.y;
-        const scrolled = hold.leaving.y - hold.rest.second.y;
+        const travelled = last.word.y - hold.leaving.word.y;
+        const scrolled = hold.leaving.y - last.y;
         if (Math.abs(travelled - scrolled) > 1) {
           failures.push(
             `past the last Section that carries it, PROJECTS travelled ${travelled.toFixed(1)}px ` +
@@ -1067,11 +1079,11 @@ export const check = {
 
         notes.push(
           `PROJECTS held from ${hold.from.toFixed(0)}px to ${hold.to.toFixed(0)}px across ` +
-            `${hold.marked} Section(s) that carry it: box ${hold.rest.first.word.x.toFixed(1)},` +
-            `${hold.rest.first.word.y.toFixed(1)} ${hold.rest.first.word.w.toFixed(1)}x` +
-            `${hold.rest.first.word.h.toFixed(1)} at both resting places; roof ` +
+            `${hold.marked} Section(s) that carry it: box ${landing.word.x.toFixed(1)},` +
+            `${landing.word.y.toFixed(1)} ${landing.word.w.toFixed(1)}x` +
+            `${landing.word.h.toFixed(1)} at every resting place; roof ` +
             `${hold.between[2].roof ? hold.between[2].roof.w.toFixed(1) + 'px wide, ' + (hold.between[2].copyLeft - hold.between[2].roof.right).toFixed(1) + 'px clear of the copy' : 'down'} ` +
-            `mid-turn and down at both; travelled ${travelled.toFixed(0)}px against ` +
+            `mid-turn and down at each; travelled ${travelled.toFixed(0)}px against ` +
             `${scrolled.toFixed(0)}px of scroll after it, and gone by the last port`,
         );
       }

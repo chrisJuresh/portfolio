@@ -1,6 +1,6 @@
 # The Catalogue
 
-The Portfolio's fourth Section and its last: the other projects, one **Entry**
+The Portfolio's last Section: the other projects, one **Entry**
 each, down one centred column. An Entry is a **Still** beside a few words — a
 serif title, a small tracked line for the year and the stack, one paragraph, and
 where the project lives — and the two alternate sides from one Entry to the next,
@@ -15,8 +15,8 @@ Each one is written from that repository's `projects/<name>.md` or
 profile carries, which is why the NHS recruitment Entry calls itself a prototype
 and says nothing about adoption, and the CNN one never claims the design. The
 wording is the page's own, for somebody who has not heard of the project, and a
-claim is checked against the project's repository because the profiles go stale. Photo Vault and
-the Eater Map are not here because they are the two Showcases; `which` is not here because its
+claim is checked against the project's repository because the profiles go stale. Photo Vault,
+the Eater Map and the Opening Book are not here because they are Showcases; `which` is not here because its
 profile gates public use on the author's decision. An Entry whose project has no
 public screen to capture — a3watch sits behind Cloudflare Access, paperWiz is a
 desktop app, the worktree guard is a hook — keeps the placeholder until the
@@ -42,8 +42,8 @@ else in the repository knows the folder exists.
 ## What it is called, and why
 
 **Catalogue** — as in an exhibition's: the printed list of the works, each with a
-plate and a caption, numbered. The page's two Showcases are the exhibition — a
-Frame on a Plinth, an Exploded View — and this is the book at the back of it. The
+plate and a caption, numbered. The page's Showcases are the exhibition — a
+Frame on a Plinth, an Exploded View, a Model — and this is the book at the back of it. The
 metaphor is the page's own and the word is in `CONTEXT.md`.
 
 **Entry**, **Still** — an Entry is one work's record; a Still is one still of a
@@ -96,7 +96,7 @@ order holds.
 
 **The faces are the page's, crossed over.** The head and the titles are set in
 `--face-body` — Vollkorn, the paper half's face — on the dark half of the page,
-which is what makes the Catalogue read as printed matter rather than as a third
+which is what makes the Catalogue read as printed matter rather than as another
 Showcase; the notes and every small tracked line are in `--face-panel`, the dark
 half's sans, and the numbers, on the spine and drawn large across a placeholder,
 are in `--face-year`, the face the page sets figures in. `--catalogue-accent` is
@@ -104,7 +104,7 @@ the Eater Map's warm accent restated by value: the Kernel publishes no accent, a
 a second one on the dark half of the page would be a second page. A drift between
 the two is something a person would see, so no Check holds it.
 
-**The head is centred, and nothing else on the page is.** The two Showcases stand
+**The head is centred, and nothing else on the page is.** The Showcases stand
 PROJECTS at the top left; this is a spine composition, and its opener stands over
 the spine. `head-left` in `variants.css` is the other answer, kept for the reason
 every loser is.
@@ -168,13 +168,13 @@ nothing here changes — `src/pages/portfolio.astro` says so beside the order.
 
 ## PROJECTS does not stand here, and that is a decision
 
-The two Showcases print the Gallery's own masthead in the Gallery's own box so the
+The Showcases print the Gallery's own masthead in the Gallery's own box so the
 word stands still across the turn between them (#191), and #193 is the ticket that
 makes it one persistent thing. The Catalogue does not carry it. It is not a
 Showcase, its head is centred over a spine rather than standing at the top left,
 and a PROJECTS over a Section that is not a project would be a label on the wrong
 box. The word therefore goes off the screen on the turn from the Eater Map onto
-this Section, and the Rail's highlight moving to the third entry is what says
+this Section, and the Rail's highlight moving to the last entry is what says
 where the reader is. If #193 pins a persistent PROJECTS to the window as a Kernel
 element the way the Rail is pinned, this Section's top-left is empty and the head
 is centred, so the two would not collide; whether the word should be *hidden* over
@@ -186,7 +186,7 @@ Section did not want it.
 word is held from the Gallery's resting place to the Eater Map's, and past that it
 travels up at the document's own rate, so it leaves with the Section it is the
 head of and is off the screen before this one comes to rest. Nothing hides it and
-nothing has to — it is simply gone, and the Rail's highlight moving to the third
+nothing has to — it is simply gone, and the Rail's highlight moving to the last
 entry is what says where the reader is, exactly as this file asked. A Section that
 DID want the word would say so with that attribute and nothing in the Kernel
 would learn its name; `src/kernel/hold.ts` is the authority.
@@ -257,7 +257,7 @@ Nothing here has a Check of its own, and the Contract says why: a composition's
 deliverable is a look, and every failure this Section can have that a person would
 not notice is already somebody else's Check. `deep-links` requires
 `/portfolio/catalogue` to open the document at this Section's top; `rail` requires
-the Rail's third entry to name it and follow the turn onto it; `moments` requires
+the Rail's last entry to name it and follow the turn onto it; `moments` requires
 the Timeline to seek, to hold through a scroll and to move something; `assets`,
 `console`, `across`, `unpublishable` and `effect-stack` read this Section along
 with the rest of the page. What a Check does not assert — that the Stills
@@ -279,7 +279,7 @@ entry is back. `scripts/checks/NOTES.md` records both.
 | here | restates | held by |
 | --- | --- | --- |
 | `--catalogue-side`, `--catalogue-inset` | the Eater Map's out-of-band margins | nothing — a drift shows as two Sections with different margins, which a person sees |
-| `--catalogue-step` and its φ ladder | the two Showcases' spacing ladder | nothing, for the same reason |
+| `--catalogue-step` and its φ ladder | the Showcases' spacing ladder | nothing, for the same reason |
 | `--catalogue-accent` | `--eater-map-accent` | nothing, for the same reason |
 | `--catalogue-label-tracking` | `--rail-tracking`, `--eater-map-point-tracking` | nothing |
 

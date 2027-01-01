@@ -186,7 +186,7 @@ Rules:
 - **The two margins are two numbers, and neither is `--front-screen-rhyme`.** The
   rhyme belongs to the Front Screen's one-screen budget. Sharing it put type on
   the page's edge and left a 44.6px Rail in a 35.4px column at 2560x1311, with
-  all three names running off the left of the page.
+  all the names running off the left of the page.
 - **Both margins are in `vh`, including the left one.** The composition is a
   function of the screen's height, so a `vw` margin would grow while the drawing
   beside it shrank.
@@ -243,8 +243,9 @@ the Panel's composition sets.
 In the band the document is resting places and nothing between. A resting place
 is called a port. The first is a zero-height `body::before`, and every Section
 after the first is one, stated as `[data-section] ~ [data-section]` so a new
-Section is a port without the Kernel learning its name. Today there are four: the
-top, the Gallery, the Eater Map and the Catalogue. Nothing counts them.
+Section is a port without the Kernel learning its name. Today there are five: the
+top, the Gallery, the Eater Map, the Opening Book and the Catalogue. Nothing
+counts them.
 
 - The top port is not the first Section, because a snap area is the transformed
   border box and a Section's own reveal can move it. It is not the body either: a
@@ -356,21 +357,22 @@ never asserts a time.
 
 ## The hold: PROJECTS standing still between the Showcases
 
-Turning from the Gallery to the Eater Map moves the composition and the Rail's
+Turning from one Showcase to the next moves the composition and the Rail's
 highlight and leaves the word where it is. `hold.ts` publishes state on the root
 and touches no element, because the Kernel may not read a Section. Each Section
 spends the state in its own stylesheet.
 
 | on the root | when | who reads it |
 | --- | --- | --- |
-| `data-landing-held` | from the landing until a screen past the last marked port | the Front Screen pins its word; the Eater Map hides its own masthead |
-| `data-landing-crossing` | strictly between the two ports | the Front Screen draws the roof |
-| `--landing-from`, `--landing-to` | the two ports, rewritten only when the layout moves them | the roof's and the word's scroll timelines, and the corner pictures' lift |
+| `data-landing-held` | from the landing until a screen past the last marked port | the Front Screen pins its word; the later Showcases hide their own mastheads |
+| `data-landing-crossing` | strictly between two neighbouring marked ports | the Front Screen draws the roof |
+| `--landing-from`, `--landing-to` | the first and last marked ports, rewritten only when the layout moves them | the word's scroll timeline, and the corner pictures' lift |
+| `--landing-leg-from`, `--landing-leg-to` | the two marked ports the page is between, rewritten once as a turn starts | the roof's scroll timelines |
 | `--landing-past` | only in a browser without scroll timelines, and only while held | the held word's fallback |
 
 **Which Sections.** A Section marks itself `data-landing-word` when it stands the
 landing's word in its own masthead's slot. The hold runs from the first marked
-Section's port to the last one's. The Gallery and the Eater Map carry it. The
+Section's port to the last one's. Every Showcase carries it. The
 Catalogue does not, by decision: it is not a Showcase
 (`src/sections/catalogue/NOTES.md`). With fewer than two marked Sections, or
 below the band, nothing is held.
@@ -394,8 +396,10 @@ the word's own column, painted `--ground`, from the window's top edge to the
 word's baseline, dissolving across the J's descender. `FrontScreen.astro` draws
 it.
 
-**It is up only between the two ports.** At rest nothing is crossing, so it would
-cut a resting composition. In the band the Gallery's subheading has its cap tops
+**It is up only between two ports, and one turn is one leg.** With three marked
+Sections the middle one's port is inside the run, so the roof comes down there
+too, and it is shaped from the leg's ends and not the run's. At rest nothing is
+crossing, so it would cut a resting composition. In the band the Gallery's subheading has its cap tops
 22 to 48px above the word's ink bottom, and the Eater Map's first Point hairline
 is 26 to 47px down the window. A z-index cannot separate them: the hairlines are
 at -1 and the type that has to be hidden is at 0.
@@ -441,9 +445,9 @@ says so. It still works in `astro dev`. To know a timeline is running, read
 
 ## The Rail
 
-Three names marking which Showcase the reader is in front of, and the Catalogue
-for everything else. There is exactly one Rail and it belongs to the Kernel, so
-turning a page moves the highlight and nothing else.
+The names of the Showcases, marking which the reader is in front of, and the
+Catalogue for everything else. There is exactly one Rail and it belongs to the
+Kernel, so turning a page moves the highlight and nothing else.
 
 **Where it stands.** `src/pages/portfolio.astro` places it between the Front
 Screen and the Gallery, and both regimes need that. Outside the band it is in
@@ -468,7 +472,7 @@ Effect Stack's lowest layer, so the treatment still prints over the Rail.
 not part of the index, so its opacity is `--turn`. `opacity: 0` leaves a box
 clickable and focusable, so `rail.ts` sets `data-rail-away` through `onTurn()`
 while the Turn is at 0, and the rule is `visibility: hidden`.
-`pointer-events: none` would leave three invisible tab stops. A reader with no
+`pointer-events: none` would leave invisible tab stops. A reader with no
 scripts gets the Rail at full opacity through `@media (scripting: none)`.
 
 **Which entry is current is derived**: the last Section at or above the reader
@@ -484,7 +488,7 @@ assertion about them is only a note. `aria-current` goes on the link, where it i
 announced. `role="list"` is there because VoiceOver drops list semantics when
 `list-style` is `none`.
 
-**Outside the band** the row wraps, because the three names do not fit one line
+**Outside the band** the row wraps, because the names do not fit one line
 at 360 or 320. Both gaps are multiples of the type size, so the row scales as one
 drawing. `--rail-crown` is clearance for the cut word, which hangs past the Front
 Screen's foot and over the Rail.

@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 
 /** The pictures that are files on purpose: the projects as they run, textures, the corner
  *  pictures' outlines, and the cards a link unfurls to. A photograph is none of these (docs/agents/photographs.md). */
-const FILES = /^(_astro\/(\w+-shape|(film|paper)-\d+|plinth-[\w-]+|cifar-cnn|film-index|rcr-job-plan|record-engine|tf2-cosmetics)\.[\w-]+\.webp|projects\/og\.jpg|portfolio\/video\/.*|portfolio\/img\/(1100328\.jpg|(tex|eater)\/.*|corner\/\w+-shape\.webp))$/;
+const FILES = /^(_astro\/(\w+-shape|(film|paper)-\d+|plinth-[\w-]+|mirage-[\w-]+|cifar-cnn|film-index|rcr-job-plan|record-engine|tf2-cosmetics)\.[\w-]+\.webp|projects\/og\.jpg|portfolio\/video\/.*|portfolio\/img\/(1100328\.jpg|(tex|eater)\/.*|corner\/\w+-shape\.webp))$/;
 
 /** No photograph is a file, each one near the reader is drawn, and a page that means to cannot read one back. */
 export const check = {

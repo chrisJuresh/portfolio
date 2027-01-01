@@ -30,7 +30,7 @@
 /* ---- 2. head-left: the opener stands where PROJECTS stands ----------------
    The masthead and the standfirst against the column's left edge, which is the
    line every other Section's head stands on, instead of centred over the spine.
-   The argument for it is continuity with the two Showcases; the argument against
+   The argument for it is continuity with the Showcases; the argument against
    is that a spine composition is symmetric and its head should be. */
 :root[data-variant='head-left'] .catalogue__head {
   text-align: left;

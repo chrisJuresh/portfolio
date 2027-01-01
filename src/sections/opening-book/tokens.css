@@ -1,0 +1,72 @@
+/* The Opening Book Section's Tokens. Custom properties on the Section's own root and nothing
+   else: scripts/check-source.mjs fails the build otherwise. */
+.opening-book {
+  /* ---- the page's margins out of the band. Inside it they are the landing's. ---- */
+  --opening-book-side: clamp(1.35rem, 1rem + 2.2vw, 3.5rem);
+  --opening-book-inset: clamp(1.6rem, 1rem + 3vh, 3.4rem);
+
+  /* ---- the seams: one step, and the page's powers of φ on it ---- */
+  --opening-book-step: clamp(1.15rem, 0.6rem + 2.6vw, 2.1rem);
+  --opening-book-close: calc(0.618 * var(--opening-book-step));
+  --opening-book-move: calc(1.618 * var(--opening-book-step));
+  --opening-book-act: calc(2.618 * var(--opening-book-step));
+  --opening-book-gutter: clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
+
+  /* ---- the masthead: the Gallery's own three numbers, and its size out of the band ---- */
+  --opening-book-masthead-size: clamp(2.5rem, 1.4rem + 4.4vw, 5rem);
+  --opening-book-masthead-weight: 500;
+  --opening-book-masthead-leading: 0.86;
+  --opening-book-masthead-tracking: -0.005em;
+
+  /* ---- the serif title, as two ratios of the masthead's cap ---- */
+  --opening-book-title-cap: 0.566;
+  --opening-book-title-drop: 1.245;
+  --opening-book-title-leading: 0.859;
+  --opening-book-title-tracking: 0.012em;
+  --opening-book-title-veil: 7%;
+
+  /* ---- the writing ---- */
+  --opening-book-leading: 1.5;
+  --opening-book-copy-size: clamp(0.9rem, 0.8rem + 0.35vw, 1.05rem);
+  --opening-book-copy-measure: 33rem;
+  --opening-book-step-size: clamp(0.78rem, 0.66rem + 0.24vw, 0.95rem);
+  --opening-book-step-leading: 1.42;
+  --opening-book-name-size: clamp(0.82rem, 0.66rem + 0.34vw, 1.05rem);
+  --opening-book-number-size: clamp(1.3rem, 0.9rem + 0.8vw, 1.95rem);
+  --opening-book-label-size: 0.72rem;
+  --opening-book-label-tracking: 0.12em;
+  --opening-book-credit-size: 0.72rem;
+  --opening-book-credit-veil: 48%;
+  --opening-book-accent: #bc9870;
+  --opening-book-rule-weight: 1px;
+
+  /* ---- the Model. Its height is a share of the screen in the band. ---- */
+  --opening-book-model-tall: 0.735;
+  --opening-book-model-drop: 0.02;
+  --opening-book-model-bleed: 0rem;
+
+  /* ---- the Throws, in the Model's own pixels (it is 2400 across) ---- */
+  --opening-book-flight: 7;
+  --opening-book-flight-quiet: 4.5;
+  --opening-book-ghost: 2;
+  --opening-book-ghost-veil: 68%;
+  --opening-book-casing-veil: 42%;
+
+  /* ---- the Tablet ---- */
+  /* A share of the column and a share of the window's height, whichever is less: on a wide, short
+     window the column alone would stand it over the spots. */
+  --opening-book-tablet-wide: 37.5%;
+  --opening-book-tablet-tall: 0.64;
+  --opening-book-tablet-lift: 9%;
+  --opening-book-screen: #1b2430;
+  --opening-book-panel: #2e3641;
+  --opening-book-text: #f2ede4;
+  --opening-book-muted: #b3bbc4;
+  --opening-book-smoke: #f2ede4;
+  --opening-book-molotov: #ea8a6c;
+  --opening-book-flash: #ecd27c;
+
+  /* ---- how long the arrival takes, and one Throw when a spot is picked ---- */
+  --opening-book-arrival: 2.6s;
+  --opening-book-throw: 1.1s;
+}

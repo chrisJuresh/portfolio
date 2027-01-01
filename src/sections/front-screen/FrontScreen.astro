@@ -1119,10 +1119,10 @@ const listings = [
   @keyframes front-screen-roof-travel {
     from {
       --front-screen-roof-since: 0px;
-      --front-screen-roof-until: calc(var(--landing-to) - var(--landing-from));
+      --front-screen-roof-until: calc(var(--landing-leg-to) - var(--landing-leg-from));
     }
     to {
-      --front-screen-roof-since: calc(var(--landing-to) - var(--landing-from));
+      --front-screen-roof-since: calc(var(--landing-leg-to) - var(--landing-leg-from));
       --front-screen-roof-until: 0px;
     }
   }
@@ -2016,7 +2016,7 @@ const listings = [
 
        BOTH DISTANCES ARE THE ROOF'S OWN, off a scroll timeline, and that is a
        measurement rather than a style. The Kernel publishes only where the run
-       starts and ends (hold.ts), because a length written on the root every
+       and the leg start and end (hold.ts), because a length written on the root every
        frame restyles the whole document — 19ms a frame against 0.6 — and a
        registered, non-inheriting property animated here restyles this box and
        nothing else. Without scroll timelines the two keep their initial values,
@@ -2125,7 +2125,7 @@ const listings = [
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: scroll(root);
-        animation-range: var(--landing-from) var(--landing-to);
+        animation-range: var(--landing-leg-from) var(--landing-leg-to);
       }
 
       /* From the last port, over the screen the word is held for past it —
