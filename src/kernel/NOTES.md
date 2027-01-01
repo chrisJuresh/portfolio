@@ -21,7 +21,8 @@ Inside it the document is a page turn; outside it the document is a scroll.
 | --- | --- |
 | `faces.css`, `tokens/faces.css` | the `@font-face` rules, the face roles, and the page's own type size: the zoom, the ceiling and the give-way |
 | `ground.css`, `tokens/ground.css` | the two papers, the Turn across them, `--page-across`, `--fold`, the shade, and that the document never scrolls sideways |
-| `corners.css`, `corners.ts`, `tokens/corners.css` | the plate, the car and the eye: geometry, which rung, and the lift that carries their band off |
+| `corners.css`, `corners.ts`, `tokens/corners.css` | the plate, the car and the eye: geometry, and the lift that carries their band off |
+| `photos.ts`, `photos.css`, `Photo.astro`, `photo-list.ts` | every photograph on the page: asking for a copy and drawing it (`docs/agents/photographs.md`) |
 | `tokens/moonlight.css` | the Moonlight's numbers; `corners.css` draws it |
 | `stars.css`, `stars.ts`, `tokens/stars.css` | the night sky behind the Moonlight, in the same band |
 | `rail/`, `tokens/rail.css` | the Rail: its words, its two regimes, which entry is current |
@@ -766,26 +767,12 @@ Three baked photographs behind the opening composition, all scaled to `--fold`.
 | car | top-right, from the page's edge | `--car-fill` of the fold | the top |
 | eye | beside the photograph strip | `--eye-fill` of the fold | the foot |
 
-**`corners.ts` restates numbers it has to agree with.** Each picture's `fill` is
-its `--<stem>-fill` Token and `max` is the 2400px ceiling on its width. `RUNGS`
-is `OUT_WIDTHS` in `build-plate.py`. A drift picks the wrong rung, silently.
-
-**Which files.** Four widths each. The plate and the eye have a light and a
-moonlit ladder, the car a light and a dark one, and only the theme on screen is
-fetched.
-
-- A missing dark rung is not an error. The generator writes no dark ladder while
-  dark's grade matches light's, so `corners.ts` retries the light rung once. The
-  `assets` Check forgives that and nothing else. Only the car takes this path.
-- A moonlit rung has no fallback, because the generator writes all of them or
-  none.
-- A picture whose whole ladder is missing is asked for again on every resize and
-  theme flip. That is deliberate: remembering the failure would also remember a
-  network blip.
-- Save-Data and 2G connections get no pictures.
-
-`LADDER_BASE` is the only line in `src/` that knows where the files are. The
-build does not produce them; `scripts/assemble-dist.mjs` lays them into `dist/`.
+**They are photographs like any other** (`docs/agents/photographs.md`): one layer
+of the band each, holding a `Photo` that `photos.ts` asks for at the size it is
+drawn. The plate and the eye have a light and a moonlit picture, the car a light
+and a dark one. `corners.css` displays the theme's own, and what is not displayed
+is not asked for. Save-Data and 2G connections get no pictures, which is all
+`corners.ts` does.
 
 **`--eye-x` is a gap and not a distance from the page's edge.** It runs from the
 left edge of the Front Screen's column, which is the first photograph's, to the
@@ -945,7 +932,5 @@ deadlines, so do not trust it for anything about motion.
 The fonts and the Effect Stack's textures are referenced from CSS `url()`, so
 Vite emits them into `/_astro/` under a content hash, cached immutably.
 
-**The corner pictures are not fingerprinted**, because their URLs are built in
-script. They carry `?v=<LADDER_VERSION>` and are cached for a day, so
-`LADDER_VERSION` in `corners.ts` has to be bumped in the same commit as a
-re-bake. `build-plate.py` prints the value.
+The photographs have no address to fingerprint. A new version of one has a new name
+in the store.

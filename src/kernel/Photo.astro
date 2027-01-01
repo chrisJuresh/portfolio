@@ -1,0 +1,30 @@
+---
+// A photograph. The markup holds its name and its shape and no address, because it has none:
+// photos.ts asks the server for a copy and draws it. docs/agents/photographs.md.
+import { photoSize } from './photo-list';
+
+interface Props {
+  /** A name in api/_photos/list.json. */
+  name: string;
+  /** Left out where the photograph is decoration. */
+  alt?: string;
+  class?: string;
+  style?: string;
+  [attribute: `data-${string}`]: string | boolean | undefined;
+}
+
+const { name, alt, class: extra, style = '', ...rest } = Astro.props;
+const size = photoSize(name);
+const [w, h] = size.split(' ');
+---
+
+<span
+  class:list={['photo', extra]}
+  style={`--photo-shape:${w}/${h};${style}`}
+  data-photo={name}
+  data-photo-size={size}
+  role={alt ? 'img' : undefined}
+  aria-label={alt}
+  aria-hidden={alt ? undefined : 'true'}
+  {...rest}
+></span>

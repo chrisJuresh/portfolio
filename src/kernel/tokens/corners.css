@@ -13,14 +13,8 @@
   --plate-w: min(calc(var(--plate-fill) * var(--plate-band)), 2400px);
   --plate-x: 0px;
   --plate-crop: 0.15;
-  /* Set by corners.ts once it knows how many real pixels this display will draw
-     the picture in. `none` until then, so a dead network leaves the page up
-     rather than blank — which is also why it is not worth typing into. The
-     `-lit-src` is the same picture's moonlit ladder, fetched in the dark theme
-     only, and THE PICTURE the Kernel draws there; the plain ladder is the light
-     theme's alone — corners.css. */
-  --plate-src: none;
-  --plate-lit-src: none;
+  /* The outline alone, which the Stars are masked by: not worth typing into. */
+  --plate-shape: url('/portfolio/img/corner/plate-shape.webp');
 
   /* The car, top-right. Anchored by one corner and scaled to the fold itself, so
      --car-y moves it without resizing anything. --car-crop cuts the TOP off,
@@ -31,7 +25,7 @@
   --car-x: -60px;
   --car-y: -78px;
   --car-crop: 0;
-  --car-src: none;
+  --car-shape: url('/portfolio/img/corner/car-shape.webp');
 
   /* The eye, bottom-right. The plate's geometry — sized against the fold and
      cropped at the foot — and NEITHER of the other two's anchoring sideways:
@@ -50,8 +44,7 @@
   --eye-x: 292.94px;
   --eye-y: 0px;
   --eye-crop: 0;
-  --eye-src: none;
-  --eye-lit-src: none;
+  --eye-shape: url('/portfolio/img/corner/eye-shape.webp');
 }
 
 /* ON BLACK ONLY THE CAR IS STILL DRAWN FROM ITS OWN LADDER. The plate and the

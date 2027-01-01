@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
-"""Rebuild the graded corner pictures — one file per rung of OUT_WIDTHS and per
-theme in the picture's own `grades`, for whichever of PICTURES is named.
+"""Rebuild the graded corner pictures — one sealed photograph per theme in the
+picture's own `grades`, for whichever of PICTURES is named.
+
+WHERE THEY GO. None of them is a file the site serves any more: each is handed
+to design/photos/seal.py, which marks it, encrypts it and lists it as
+`corner/<stem>`, `corner/<stem>-dark` or `corner/<stem>-moonlit`, and the page
+draws a copy made to its own size (docs/agents/photographs.md). Where this file
+says LADDER, read that one picture. `seal.py --publish` is the step after this.
+What is still a file is the outline, portfolio/img/corner/<stem>-shape.webp,
+which the Stars are masked by. Run it with the Python seal.py names.
 
     python design/plate/build-plate.py <source.rw2 | source.png> [plate | car | eye]
 
@@ -442,6 +450,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -668,28 +677,14 @@ SKY_LUMA_MIN = TUNING.num("SKY_LUMA_MIN")    # linear luma a pixel needs to seed
 SKY_LUMA_LOW = TUNING.num("SKY_LUMA_LOW")    # ...and to stay in it, once something vouches
 SKY_EDGE_BLUR = TUNING.num("SKY_EDGE_BLUR")  # px at output scale, against an aliased roofline
 
-# ---- the ladder -----------------------------------------------------------
-# One file per rung per picture, and the page picks the smallest that covers it.
-# Both are scaled to the HEIGHT of the first screen — --plate-fill and --car-fill
-# in styles.css, shares of --fold — so what a display actually needs is
-#
-#     viewport CSS height * fill * devicePixelRatio
-#
-# which for the plate is 2185 on a 844px phone at 3x, 1450 on a 840px laptop at
-# 2x, 932 on a 1080px desktop at 1x, and 2484 on a 1440px 5K at 2x, and roughly
-# seven tenths of each of those for the car and the eye. The rungs bracket that
-# range. They
-# are duplicated in portfolio/index.html, which does the picking — see RUNGS
-# there, and keep the two lists the same.
-#
-# It cannot be one file. The top rung is 600 KB and the bottom is 50 KB, and
-# sending the first to a phone to decorate it at 12% opacity would cost more than
-# everything else on the page put together.
-OUT_WIDTHS = (800, 1300, 2000, 2800)
-# 78 rather than 82: the picture composites at 0.12, so a WebP artefact
-# arrives at an eighth of its strength, and nothing survives that. Measured over
-# the ladder, 78 is ~7% smaller than 82 with no difference visible on the page.
-WEBP_QUALITY = 78
+# ---- the picture ----------------------------------------------------------
+# The widest copy any display is sent. The function that makes the copies sizes
+# each to its screen, so there is one of these where there was a ladder, and it
+# is as large as one answer of the function's can carry with its transparency.
+OUT_WIDTH = 2000
+# The outline is a mask at whatever size the picture is drawn, and stars are all
+# it cuts, so it is small.
+SHAPE_WIDTH = 1000
 
 # ---- the tuner's copy -----------------------------------------------------
 # Narrower than the plate: it is graded per-pixel in a browser on every drag, and
@@ -702,21 +697,22 @@ NEUTRAL_QUALITY = 95
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-OUT_DIR = REPO / "portfolio" / "img"
+SHAPES = REPO / "portfolio" / "img" / "corner"
+sys.path.insert(0, str(REPO / "design" / "photos"))
 
 
 # ---- the three pictures ----------------------------------------------------
 # Everything above this line is shared, and everything in here is a property of
 # one frame rather than of the grade. `mirror` is the only one that is a decision
 # — see the mirror paragraph in the docstring — and `stem` is what every file
-# either picture owns is named after, on both ends: portfolio/img/<stem>-*.webp
-# for the ladder, <stem>-source.webp and .json beside this script for the tuner,
+# either picture owns is named after, on both ends: corner/<stem>
+# for the photograph, <stem>-source.webp and .json beside this script for the tuner,
 # and --<stem>-* for the custom properties in styles.css that place it.
 #
 # The grade IS in here, one Grade per theme, because it is a property of the frame
 # like everything else on this class — see A GRADE PER PICTURE, A LADDER PER THEME.
 # The theme axis is the one thing that stays outside it: `grades` is keyed by theme
-# and out_path() spells the theme into the filename, and those two are the whole of
+# and out_name() spells the theme into the name, and those two are the whole of
 # it.
 @dataclass(frozen=True)
 class Picture:
@@ -736,12 +732,9 @@ class Picture:
     def meta_path(self) -> Path:
         return HERE / f"{self.stem}-source.json"
 
-    def out_path(self, width: int, theme: str) -> Path:
-        """Light is unsuffixed — see A GRADE PER PICTURE, A LADDER PER THEME.
-        portfolio/index.html builds these same two names; keep the two spellings
-        together."""
-        return OUT_DIR / (f"{self.stem}-{width}.webp" if theme == "light"
-                          else f"{self.stem}-{theme}-{width}.webp")
+    def out_name(self, theme: str) -> str:
+        """Light is unsuffixed. src/kernel/Kernel.astro spells the same names."""
+        return f"corner/{self.stem}" + ("" if theme == "light" else f"-{theme}")
 
 
 PICTURES = {
@@ -1104,7 +1097,7 @@ def write_neutral(pic: Picture, lin: np.ndarray, alpha_f: np.ndarray, computed: 
         "source": pic.neutral_path.name,
         "width": img.width,
         "height": img.height,
-        "outWidths": list(OUT_WIDTHS),
+        "outWidths": [OUT_WIDTH],
         # Keyed by theme, because the grade is. The picture axis needs no key: this
         # file IS one picture's, so <stem>-source.json holding its own two themes is
         # the whole of per-picture on this end. The tuner files each theme's numbers
@@ -1123,27 +1116,6 @@ def write_neutral(pic: Picture, lin: np.ndarray, alpha_f: np.ndarray, computed: 
     }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def ladder_stamp() -> str:
-    """A short digest of EVERY picture's ladder, for portfolio/index.html's
-    IMG_VERSION.
-
-    Over all of them and not just the one this run built, because it is one token
-    on the page covering every rung of every picture — so a run that touches only
-    the eye still has to report a value that accounts for the plate and the car,
-    or pasting it would silently revert their share of the URL.
-
-    Names as well as bytes, so that a rung appearing or disappearing moves the
-    stamp even in the impossible case where the remaining bytes are unchanged.
-    Sorted, because glob order is not promised and a stamp that depends on it
-    would differ between machines for one picture.
-    """
-    h = hashlib.sha256()
-    for p in sorted(OUT_DIR.glob("*.webp")):
-        h.update(p.name.encode("utf-8"))
-        h.update(p.read_bytes())
-    return h.hexdigest()[:8]
-
-
 def usage() -> str:
     """The invocation line out of the docstring, found rather than indexed.
 
@@ -1157,6 +1129,10 @@ def usage() -> str:
 
 
 def main() -> int:
+    # The Editor runs this with whatever `python` is, and the marks need landing's.
+    from seal import PYTHON
+    if PYTHON.exists() and Path(sys.executable).resolve() != PYTHON.resolve():
+        return subprocess.call([str(PYTHON), *sys.argv])
     if not 2 <= len(sys.argv) <= 3:
         print(usage(), file=sys.stderr)
         return 2
@@ -1175,19 +1151,17 @@ def main() -> int:
     lin, alpha_f, computed = load(src, pic)
     keep = alpha_f > 0.5
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    from seal import commit, seal, write
+    SHAPES.mkdir(parents=True, exist_ok=True)
     print(f"{pic.stem} ({pic.corner})  sky {(1.0 - keep.mean()) * 100:.1f}% of frame  "
           f"({'cut here' if computed else 'matte supplied'})")
 
-    written = set()
+    listed = {}
     for theme, g in pic.grades.items():
         # A theme that has not been tuned away from THIS PICTURE's light writes
-        # nothing: the page falls back to the light file, so a second identical
-        # ladder would be a megabyte of duplicate on disk and in the repo, bought
-        # with nothing. See A GRADE PER PICTURE, A LADDER PER THEME.
+        # nothing, and Kernel.astro would name the light one twice. See A GRADE PER PICTURE, A LADDER PER THEME.
         if theme != "light" and g == pic.grades["light"]:
-            print(f"{theme}: same grade as light — no ladder "
-                  f"(src/kernel/corners.ts falls back to the light file)")
+            print(f"{theme}: same grade as light — not sealed")
             continue
 
         graded = grade(lin, keep, g)
@@ -1204,54 +1178,33 @@ def main() -> int:
         full = Image.fromarray(np.round(graded * 255.0).astype(np.uint8), mode="RGB")
         full.putalpha(Image.fromarray(np.round(alpha_f * 255.0).astype(np.uint8), mode="L"))
 
-        print(f"{theme}:")
         # Downsample after grading, not before: the grain is sized in output
         # pixels, and a curve applied at full resolution then resampled is
         # smoother than the reverse — resampling averages, which is exactly what
-        # softens the shoulder. Every rung comes off the SAME graded
-        # full-resolution frame for that reason, rather than each off the one
-        # above it.
-        for width in OUT_WIDTHS:
-            height = round(full.height * width / full.width)
-            img = full.resize((width, height), Image.LANCZOS)
-            # Only a matte this script cut needs feathering — it comes out of
-            # sky_matte() hard-edged, one bit per pixel. A supplied one arrives
-            # anti-aliased already, and blurring it again walks the roofline twice.
-            if computed and SKY_EDGE_BLUR:
-                a = img.getchannel("A").filter(ImageFilter.GaussianBlur(SKY_EDGE_BLUR))
-                img.putalpha(a)
-            path = pic.out_path(width, theme)
-            img.save(path, "WEBP", quality=WEBP_QUALITY, method=6)
-            written.add(path)
-            print(f"  {path.relative_to(REPO)}  {img.width}x{img.height}  "
-                  f"{path.stat().st_size / 1024:.0f} KB")
+        # softens the shoulder.
+        height = round(full.height * OUT_WIDTH / full.width)
+        img = full.resize((OUT_WIDTH, height), Image.LANCZOS)
+        # Only a matte this script cut needs feathering — it comes out of
+        # sky_matte() hard-edged, one bit per pixel. A supplied one arrives
+        # anti-aliased already, and blurring it again walks the roofline twice.
+        if computed and SKY_EDGE_BLUR:
+            a = img.getchannel("A").filter(ImageFilter.GaussianBlur(SKY_EDGE_BLUR))
+            img.putalpha(a)
+        listed[pic.out_name(theme)] = seal(img, pic.out_name(theme))
+        print(f"{theme}: sealed {pic.out_name(theme)}  {img.width}x{img.height}")
 
-    # Anything under THIS picture's stem that this run did not write. Against the
-    # set of paths rather than by parsing a width back out of the filename, which
-    # is what this did while there was one ladder and one shape of name: a rung
-    # dropped from OUT_WIDTHS and a whole theme falling back to light both leave
-    # files behind, and neither is a filename you can recognise by pattern.
-    #
-    # Scoped to the stem, so a run for one picture never reaches the other's
-    # ladder — which it would otherwise do on every single run, each picture
-    # being built on its own.
-    for stale in sorted(OUT_DIR.glob(f"{pic.stem}-*.webp")):
-        if stale not in written:
-            stale.unlink()
-            print(f"  removed {stale.relative_to(REPO)} (not written this run)")
+    write(listed)
+    commit([hashlib.sha256(src.read_bytes()).hexdigest()])
+    shape = Image.new("RGBA", img.size)
+    shape.putalpha(img.getchannel("A"))
+    shape.resize((SHAPE_WIDTH, round(height * SHAPE_WIDTH / OUT_WIDTH)), Image.LANCZOS).save(
+        SHAPES / f"{pic.stem}-shape.webp", "WEBP", quality=50, alpha_quality=80, method=6)
 
     write_neutral(pic, lin, alpha_f, computed)
     print(f"{pic.neutral_path.relative_to(REPO)}  "
           f"{pic.neutral_path.stat().st_size / 1024:.0f} KB"
           f"  + {pic.meta_path.name}   (design/legacy/plate-tuner.html reads these)")
 
-    # Last line of the run, because it is the one thing left to do by hand. A
-    # re-bake that is not followed by this paste is invisible on the deployment
-    # for a day whatever else it got right — the ladder's URLs are assembled in
-    # script, so the build cannot fingerprint them the way it does a url() in a
-    # stylesheet. See rung() in src/kernel/corners.ts.
-    print(f"\nconst LADDER_VERSION = '{ladder_stamp()}';"
-          f"   <- src/kernel/corners.ts, if it differs from what is there")
     return 0
 
 

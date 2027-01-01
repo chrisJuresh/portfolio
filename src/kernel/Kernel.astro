@@ -14,10 +14,12 @@ import './ground.css';
 import './corners.css';
 import './stars.css';
 import './landing.css';
+import './photos.css';
+import Photo from './Photo.astro';
 ---
 
-{/* The corner pictures, and the Moonlight they stand in. Empty, decorative, and
-    sized entirely in CSS. The light is the FIRST child because it is the sky the
+{/* The corner pictures, and the Moonlight they stand in. Decorative, and sized
+    entirely in CSS: each layer holds the photograph photos.ts draws in it. The light is the FIRST child because it is the sky the
     pictures are drawn against: the car blends into it, and a blend reaches only
     what was painted before it inside this box. The plate and the eye are two
     layers each — the picture, and the Moonlight's light ON the picture, screened
@@ -42,11 +44,14 @@ import './landing.css';
     <b class="meteor"></b>
   </div>
   <div class="moonlight"></div>
-  <div class="plate"></div>
-  <div class="plate-lit"></div>
-  <div class="car"></div>
-  <div class="eye"></div>
-  <div class="eye-lit"></div>
+  <div class="plate"><Photo name="corner/plate" /></div>
+  <div class="plate-lit"><Photo name="corner/plate-moonlit" /></div>
+  <div class="car">
+    <Photo class="by-day" name="corner/car" />
+    <Photo class="by-night" name="corner/car-dark" />
+  </div>
+  <div class="eye"><Photo name="corner/eye" /></div>
+  <div class="eye-lit"><Photo name="corner/eye-moonlit" /></div>
 </div>
 </div>
 

@@ -72,6 +72,14 @@ __pycache__/
 # in img/. Kept local to keep the repo lean and Vercel deploys fast. Regenerate
 # img/ from these with the Pillow step in README.md.
 photos/
+!design/photos/
+
+# a corner picture ungraded, which build-plate.py writes for design/legacy/plate-tuner.html.
+# Nothing serves it, and a photograph does not go in a public repository.
+design/plate/*-source.webp
+
+# what design/photos/seal.py writes, all of it in the main checkout
+design/work/
 
 # camera raws, wherever they are dropped. Same reasoning as photos/ — a single
 # RW2 off the GX80 is ~19MB — but by extension, because the one the corner plate

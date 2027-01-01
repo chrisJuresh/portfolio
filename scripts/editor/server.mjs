@@ -50,6 +50,7 @@ import { createServer } from 'node:http';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { servesPhotographs } from '../photos-local.mjs';
 import { contentType, deployedFile } from '../static-tree.mjs';
 import { terms } from './lib/annotations.mjs';
 import { command, effective, moved } from './lib/bakes.mjs';
@@ -384,6 +385,7 @@ export async function start({ dist, roots, repoRoot, port = 0, canPublish = true
     });
 
   const server = createServer((request, response) => {
+    if (servesPhotographs(request, response)) return;
     void handle(request, response).catch((error) => {
       if (!response.headersSent) {
         sendJson(response, error instanceof Refused ? 400 : 500, { error: String(error?.message ?? error) });

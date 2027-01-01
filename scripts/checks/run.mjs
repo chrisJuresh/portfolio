@@ -43,6 +43,7 @@ import { check as ground } from './checks/ground.mjs';
 import { check as moments } from './checks/moments.mjs';
 import { check as projectsPanel } from './checks/projects-panel.mjs';
 import { check as rail } from './checks/rail.mjs';
+import { check as sealed } from './checks/sealed.mjs';
 import { check as turn } from './checks/turn.mjs';
 import { check as unpublishable } from './checks/unpublishable.mjs';
 import { serve } from './lib/serve.mjs';
@@ -50,6 +51,7 @@ import { serve } from './lib/serve.mjs';
 /** In the order they are cheapest to read a failure from. */
 const CHECKS = [
   assets,
+  sealed,
   consoleQuiet,
   across,
   faces,
@@ -182,6 +184,9 @@ try {
   process.exit(2);
 }
 
+// The page is what is being checked, and not the store or the network between: a made-up picture
+// stands in for each photograph. `seal.py --check` is what asks the store for the real ones.
+process.env.PHOTO_STAND_IN = '1';
 const served = await serve(dist);
 
 // `pnpm install` does not fetch a browser. Playwright's npm package carries the

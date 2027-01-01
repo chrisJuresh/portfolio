@@ -5,6 +5,7 @@ import { mountHold } from './hold';
 import { mountSections, observeSection } from './loader';
 import { hold, release } from './motion';
 import { mountPageTurn, ports, snapping } from './page-turn';
+import { mountPhotos } from './photos';
 import { mountRail } from './rail/rail';
 import { mountStars } from './stars';
 import { followSystemTheme, toggleTheme } from './theme';
@@ -34,6 +35,8 @@ mountPageTurn();
 mountRail();
 mountHold();
 mountSections();
+// After the corners, which take their photographs off the page on a slow connection.
+mountPhotos();
 
 const kernel = handles();
 kernel.observeSection = observeSection;
