@@ -58,10 +58,15 @@ Why each script works as it does: `design/eater-slab/README.md` and
 node design/censor/recapture.mjs <a scratch folder outside the repo>
 ```
 
-About a minute. It needs the vault answering on `127.0.0.1:8770`, and `ffmpeg`. It films the
-vault's grid sorted by Best photos, once in a desktop window and once in the phone layout that
+The landing repository's hourly sync does this by itself when a push to the photos app's
+`main` has changed how it looks (`pipeline/wall.py` there), so by hand is for when it is the
+filming that changes.
+
+A few minutes. It needs the vault answering on `127.0.0.1:8770`, and `ffmpeg`. It films the
+photographs in `design/censor/wall.json`, in the interface that is on that app's `main`, once in a desktop window and once in the phone layout that
 readers on a phone get, puts the clips and posters in `portfolio/video/`, and changes `VERSION`
-in `clip.ts`.
+in `clip.ts`. `-2x` is the clip for a screen with the pixels for it, and `-4k` its still.
+`photos-3x2` and `photos-4x3` are stills for the landing page, which shows the phone's too. `--stills` takes only those, into the scratch folder.
 
 **Look at** `desktop-clip.png` and `phone-clip.png` in that folder, then run
 `pnpm check -- --only projects-panel`.
@@ -79,5 +84,7 @@ in `clip.ts`.
 **Decided already**
 
 - Nobody the author knows is in it, by the vault's own filters. Do not review the photographs
-  for people. One the author does not want goes in `LEFT_OUT` in `vault-page.mjs`.
+  for people.
+- Only the photographs in `wall.json` are ever in it, because nobody looks before it is
+  published. Adding one is the author's to ask for. One they do not want is taken out there.
 - The Record Engine is not used. The script takes its own frames.

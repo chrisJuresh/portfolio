@@ -2,19 +2,20 @@
  * Films the photo vault for the Projects Panel. docs/agents/recapture.md is how to use it.
  *
  *   node design/censor/recapture.mjs <a scratch folder, for pictures to look at>
+ *   node design/censor/recapture.mjs <a scratch folder> --stills    only the stills, and only there
  *
  * One screenshot for each place the page passes through, so a slow machine makes the filming
  * slower and not the clip.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
-import { VIEWS } from './capture-frame.mjs';
+import { STILLS, VIEWS } from './capture-frame.mjs';
 import { choosePhotos, drawn, openVault } from './vault-page.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
@@ -43,10 +44,10 @@ function fail(message) {
   process.exit(1);
 }
 
-/** Film one view into `portfolio/video/`, and refuse it if it is not what was meant. */
-async function film(browser, name, photos, shots) {
-  const view = VIEWS[name];
-  const page = await openVault(browser, name, photos);
+/** The vault in one view, or a refusal if it is not what was meant. */
+async function open(browser, name, photos, scale) {
+  const view = VIEWS[name] ?? STILLS[name];
+  const page = await openVault(browser, name, photos, { scale });
   const looks = await page.evaluate(() => ({
     theme: document.documentElement.dataset.theme,
     header: document.querySelector('.topbar, header.title')?.innerText.replace(/\s+/g, ' ') ?? '',
@@ -55,7 +56,26 @@ async function film(browser, name, photos, shots) {
   if (looks.theme !== 'light') fail(`${name}: the page is ${looks.theme}, not light`);
   if (!looks.header.includes('Best photos')) fail(`${name}: not sorted by Best photos. It says "${looks.header}"`);
   if (looks.top !== view.top) fail(`${name}: the toolbar or title is ${looks.top}px down and not ${view.top}`);
+  return page;
+}
 
+/** A still with the pixels for a 4K screen. Of a clip, it is the first frame. */
+async function still4k(browser, name, photos, folder) {
+  const { still, file } = VIEWS[name] ?? STILLS[name];
+  const page = await open(browser, name, photos, still);
+  const png = join(folder, `${file}-4k.png`);
+  await page.screenshot({ path: png });
+  await page.close();
+  const webp = join(folder, `${file}-4k.webp`);
+  await ffmpeg('-i', png, '-c:v', 'libwebp', '-quality', '86', webp);
+  await rm(png);
+  return webp;
+}
+
+/** Film one view into `portfolio/video/`. */
+async function film(browser, name, photos, shots) {
+  const view = VIEWS[name];
+  const page = await open(browser, name, photos, view.scale);
   const put = (y) => page.evaluate((to) => new Promise((done) => {
     scrollTo({ top: to, behavior: 'instant' });
     requestAnimationFrame(() => requestAnimationFrame(done));
@@ -74,7 +94,7 @@ async function film(browser, name, photos, shots) {
   for (let frame = 1; frame < FRAMES; frame += 1) {
     const at = (view.travel * down(frame)).toFixed(1);
     if (taken.has(at)) {
-      await copyFile(file(taken.get(at)), file(frame));
+      await link(file(taken.get(at)), file(frame));
       continue;
     }
     await put(Number(at));
@@ -89,15 +109,23 @@ async function film(browser, name, photos, shots) {
 
   const from = ['-framerate', String(FPS), '-i', join(frames, '%04d.png')];
   const to = (kind) => join(VIDEO, `${view.file}.${kind}`);
+  const cut = ['-vf', `scale=${view.cut}:-2:flags=lanczos`];
+  const clip = (kind, size, crf, name) => ffmpeg(...from, ...size, '-pix_fmt', 'yuv420p', ...(kind === 'webm'
+    ? ['-c:v', 'libvpx-vp9', '-crf', String(crf), '-b:v', '0', '-row-mt', '1', '-tile-columns', '2', '-cpu-used', '3']
+    : ['-c:v', 'libx264', '-crf', String(crf), '-movflags', '+faststart']), name);
+  const large = (kind) => join(VIDEO, `${view.file}-2x.${kind}`);
   await Promise.all([
-    ffmpeg(...from, '-pix_fmt', 'yuv420p', '-c:v', 'libvpx-vp9', '-crf', '32', '-b:v', '0', '-row-mt', '1', '-cpu-used', '2', to('webm')),
-    ffmpeg(...from, '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-crf', '22', '-movflags', '+faststart', to('mp4')),
-    ffmpeg('-i', join(frames, '0000.png'), '-c:v', 'libwebp', '-quality', '86', to('webp')),
+    clip('webm', cut, 32, to('webm')),
+    clip('mp4', cut, 22, to('mp4')),
+    ...(view.large ? [clip('webm', [], 36, large('webm')), clip('mp4', [], 25, large('mp4'))] : []),
+    ffmpeg('-i', join(frames, '0000.png'), ...cut, '-c:v', 'libwebp', '-quality', '86', to('webp')),
+    still4k(browser, name, photos, VIDEO),
   ]);
   /* Off the clip and not off the frames: what is looked at is what ships. */
   await ffmpeg('-i', to('webm'), '-vf', `select='not(mod(n\\,15))',scale=${name === 'phone' ? 240 : 480}:-2,tile=4x3`, '-frames:v', '1', join(shots, `${name}-clip.png`));
   await rm(frames, { recursive: true });
-  return Promise.all(['webm', 'mp4', 'webp'].map((kind) => readFile(to(kind))));
+  const made = [to('webm'), to('mp4'), to('webp'), join(VIDEO, `${view.file}-4k.webp`), ...(view.large ? [large('webm'), large('mp4')] : [])];
+  return Promise.all(made.map((one) => readFile(one)));
 }
 
 const shots = resolve(process.argv[2] ?? fail('say where to put the pictures to look at: a scratch folder outside the repository'));
@@ -106,13 +134,20 @@ await mkdir(shots, { recursive: true });
 
 const photos = await choosePhotos();
 const browser = await chromium.launch();
+if (process.argv.includes('--stills')) {
+  console.log((await Promise.all(Object.keys({ ...VIEWS, ...STILLS }).map((name) => still4k(browser, name, photos, shots)))).join('\n'));
+  await browser.close();
+  process.exit(0);
+}
 const hash = createHash('sha256');
-for (const name of Object.keys(VIEWS)) {
-  for (const file of await film(browser, name, photos, shots)) hash.update(file);
-  console.log(`${name}: ${join(shots, `${name}-clip.png`)}`);
+for (const files of await Promise.all([
+  ...Object.keys(VIEWS).map((name) => film(browser, name, photos, shots)),
+  ...Object.keys(STILLS).map(async (name) => [await readFile(await still4k(browser, name, photos, VIDEO))]),
+])) {
+  for (const file of files) hash.update(file);
 }
 await browser.close();
 
 const stamp = hash.digest('hex').slice(0, 8);
 await writeFile(CLIP, (await readFile(CLIP, 'utf8')).replace(/(VERSION = '\?v=)[0-9a-f]{8}/, `$1${stamp}`));
-console.log(`in portfolio/video/, stamped ${stamp}. Look at those two pictures before committing.`);
+console.log(`in portfolio/video/, stamped ${stamp}. ${Object.keys(VIEWS).map((name) => `${name}-clip.png`).join(' and ')} are in ${shots}.`);
