@@ -1,0 +1,449 @@
+{
+ "facets": {
+  "total": 23676,
+  "sorts": [
+   {
+    "value": "newest",
+    "label": "Newest first"
+   },
+   {
+    "value": "oldest",
+    "label": "Oldest first"
+   },
+   {
+    "value": "largest",
+    "label": "Largest file"
+   },
+   {
+    "value": "smallest",
+    "label": "Smallest file"
+   },
+   {
+    "value": "biggest",
+    "label": "Most pixels"
+   },
+   {
+    "value": "tiniest",
+    "label": "Fewest pixels"
+   },
+   {
+    "value": "best",
+    "label": "Best photos"
+   },
+   {
+    "value": "worst",
+    "label": "Worst photos"
+   },
+   {
+    "value": "sharpest",
+    "label": "Sharpest"
+   },
+   {
+    "value": "softest",
+    "label": "Softest"
+   }
+  ],
+  "mix": {
+   "sorts": [
+    "best",
+    "worst"
+   ],
+   "groups": [
+    {
+     "title": "What makes it good",
+     "sliders": [
+      {
+       "name": "insta",
+       "label": "Your Instagram",
+       "about": "Like what you have posted. To the left: unlike it.",
+       "start": 100,
+       "style": false
+      },
+      {
+       "name": "quality",
+       "label": "Professional eye",
+       "about": "What photographers rate highly, whatever it is of.",
+       "start": 0,
+       "style": false
+      },
+      {
+       "name": "unusual",
+       "label": "Unexpected",
+       "about": "Unlike most of the library.",
+       "start": 0,
+       "style": false
+      }
+     ]
+    },
+    {
+     "title": "Mood",
+     "sliders": [
+      {
+       "name": "moody",
+       "label": "Moody",
+       "about": "Low-key: deep shadows and a brooding atmosphere.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "airy",
+       "label": "Bright and airy",
+       "about": "High-key: light, fresh and delicate.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "dramatic",
+       "label": "Dramatic light",
+       "about": "Shafts of light and strong shadow.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "golden",
+       "label": "Golden hour",
+       "about": "Low, warm sun and long shadows.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "cinematic",
+       "label": "Cinematic",
+       "about": "Like a frame from a film.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "dreamy",
+       "label": "Dreamy",
+       "about": "Soft, hazy and glowing.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "serene",
+       "label": "Serene",
+       "about": "Calm, quiet and still.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "solitude",
+       "label": "Solitude",
+       "about": "Lonely, wistful, empty.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "gritty",
+       "label": "Gritty",
+       "about": "Raw, weathered and industrial.",
+       "start": 0,
+       "style": true
+      }
+     ]
+    },
+    {
+     "title": "Genre",
+     "sliders": [
+      {
+       "name": "minimal",
+       "label": "Minimalist",
+       "about": "One small thing in a lot of space.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "abstract",
+       "label": "Abstract",
+       "about": "Shape, pattern and texture over subject.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "graphic",
+       "label": "Geometric",
+       "about": "Bold lines, symmetry and repetition.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "street",
+       "label": "Street",
+       "about": "Candid moments in the city.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "story",
+       "label": "Documentary",
+       "about": "Tells a story about people and places.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "portrait",
+       "label": "Portrait",
+       "about": "Expressive pictures of people.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "epic",
+       "label": "Grand landscape",
+       "about": "Nature on a vast scale.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "intimate",
+       "label": "Close detail",
+       "about": "Small things, close up, with a soft background.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "neon",
+       "label": "Neon night",
+       "about": "Coloured light after dark.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "energy",
+       "label": "Movement",
+       "about": "Speed, action and motion blur.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "surreal",
+       "label": "Surreal",
+       "about": "Strange, uncanny, tricks of the eye.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "playful",
+       "label": "Playful",
+       "about": "Quirky, witty and odd.",
+       "start": 0,
+       "style": true
+      }
+     ]
+    },
+    {
+     "title": "Light and colour",
+     "sliders": [
+      {
+       "name": "light",
+       "label": "Brightness",
+       "about": "Dark to the left, bright to the right.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "contrast",
+       "label": "Contrast",
+       "about": "Flat to the left, punchy to the right.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "colour",
+       "label": "Colour",
+       "about": "Black and white to the left, vivid to the right.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "warm",
+       "label": "Warmth",
+       "about": "Cool to the left, warm to the right.",
+       "start": 0,
+       "style": true
+      }
+     ]
+    },
+    {
+     "title": "Composition",
+     "sliders": [
+      {
+       "name": "space",
+       "label": "Empty space",
+       "about": "Busy to the left, spare to the right.",
+       "start": 0,
+       "style": true
+      },
+      {
+       "name": "symmetry",
+       "label": "Symmetry",
+       "about": "The halves mirror each other.",
+       "start": 0,
+       "style": true
+      }
+     ]
+    }
+   ]
+  },
+  "dimensions": [
+   {
+    "name": "kind",
+    "title": "Videos",
+    "hint": "Photos includes RAW. Videos are hidden until you ask for them.",
+    "one": true,
+    "options": []
+   },
+   {
+    "name": "year",
+    "title": "Year",
+    "hint": null,
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "month",
+    "title": "Month",
+    "hint": "Any year. Counts are not shown because this one is derived from the capture time rather than counted per value.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "taste",
+    "title": "Best photos",
+    "hint": "Scored by a model that learned from what you put on Instagram. Videos have no score.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "person",
+    "title": "Who",
+    "hint": "Anybody you named, anybody who looks like a friend, and pets.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "people",
+    "title": "How many people",
+    "hint": "How many people a photograph is of. Passers-by do not count.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "camera",
+    "title": "Camera",
+    "hint": null,
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "lens",
+    "title": "Lens",
+    "hint": "As the camera wrote it. Several bodies record a code rather than a name.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "ext",
+    "title": "Format",
+    "hint": null,
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "root",
+    "title": "Came from",
+    "hint": "The drive or card a photograph was found on, from the paths that carry its bytes.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "orient",
+    "title": "Shape",
+    "hint": null,
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "res",
+    "title": "Resolution",
+    "hint": "Phase 2b's resolution class. The few tiles whose quality pass failed have none.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "size",
+    "title": "File size",
+    "hint": null,
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "gps",
+    "title": "Location",
+    "hint": null,
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "pair",
+    "title": "Grouping",
+    "hint": "Phase 5 collapsed 13,840 RAW+JPEG pairs into one tile each.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "dup",
+    "title": "Identical frames",
+    "hint": "Frames that hash the same at the shipped threshold of 2, which is copies rather than resemblances — similar frames from one moment are a stack instead. They are recorded and never collapsed, so both of a pair are still their own tile.",
+    "one": false,
+    "options": []
+   },
+   {
+    "name": "dated",
+    "title": "Date from",
+    "hint": "Where the capture time came from. A filename or a file date is a guess about when the photograph was taken.",
+    "one": false,
+    "options": []
+   }
+  ],
+  "kinds": {
+   "image": 20980,
+   "raw_image": 2532,
+   "video": 164
+  },
+  "stacking": {
+   "default": "row",
+   "levels": [
+    {
+     "value": "subject",
+     "label": "Same subject",
+     "hint": "The same thing, however the camera moved."
+    },
+    {
+     "value": "row",
+     "label": "In a row",
+     "hint": "Photos that look alike, one after another."
+    },
+    {
+     "value": "day",
+     "label": "Same day",
+     "hint": "Photos that look alike, from the whole day."
+    }
+   ]
+  }
+ },
+ "photos": {
+  "kind": [
+   "image",
+   "raw_image"
+  ],
+  "sort": "best",
+  "limit": 1,
+  "total": 23512,
+  "stack": true,
+  "stacks": 5263,
+  "stacked": 3333,
+  "level": "row"
+ }
+}

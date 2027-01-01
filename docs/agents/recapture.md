@@ -58,10 +58,16 @@ Why each script works as it does: `design/eater-slab/README.md` and
 node design/censor/recapture.mjs <a scratch folder outside the repo>
 ```
 
-About a minute. It needs the vault answering on `127.0.0.1:8770`, and `ffmpeg`. It films the
-vault's grid sorted by Best photos, once in a desktop window and once in the phone layout that
+GitHub does this by itself when a push to the photos app's `main` has changed how it looks
+(`.github/workflows/wall.yml`), so by hand is for when it is the filming that changes.
+
+A few minutes. It needs `ffmpeg`, and a checkout of the photos repository in `Documents/photos`
+or at `PHOTOS_REPO`, but not the vault. It films the
+photographs in `design/censor/wall.sealed`, in the interface that is on that app's `main`, once in a desktop window and once in the phone layout that
 readers on a phone get, puts the clips and posters in `portfolio/video/`, and changes `VERSION`
-in `clip.ts`.
+in `clip.ts`. `-2x` is the clip for a screen with the pixels for it, and `-4k` its still.
+`photos-3x2` and `photos-4x3` are stills for the landing page, which shows the phone's too. With `--if-new` it stops if
+the stills look as they did.
 
 **Look at** `desktop-clip.png` and `phone-clip.png` in that folder, then run
 `pnpm check -- --only projects-panel`.
@@ -73,11 +79,16 @@ in `clip.ts`.
 | the vault's sort button or menu | `openVault` in `vault-page.mjs` |
 | its toolbar or title | `film` in `recapture.mjs`, and `top` in `capture-frame.mjs` |
 | pictures served from a new address, so tiles stay empty | `RENDITION` in `vault-page.mjs` |
+| it asks for what there is no answer to | `openVault` in `vault-page.mjs`, and `pack.mjs` brings the answer out of the vault |
 
 **Then the words.** Read `src/sections/projects-panel/content.ts` against the app.
 
 **Decided already**
 
 - Nobody the author knows is in it, by the vault's own filters. Do not review the photographs
-  for people. One the author does not want goes in `LEFT_OUT` in `vault-page.mjs`.
+  for people.
+- Only the photographs in `wall.sealed` are ever in it, because nobody looks before it is
+  published. Which they are is the author's to say: with the vault
+  running, `node design/censor/pack.mjs --list <a file outside the repository>`, change that, then
+  `--from` the same file, which marks and seals them again (`docs/agents/photographs.md`).
 - The Record Engine is not used. The script takes its own frames.
