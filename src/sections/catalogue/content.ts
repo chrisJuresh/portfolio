@@ -40,7 +40,7 @@ export const content = defineContent(schema, {
     {
       title: 'TF2 Cosmetics',
       note: 'The hats of Team Fortress 2 on the characters who can wear them, with prices. Paste in your Steam profile and it shows which ones you own. It’s a fan project and makes no money.',
-      link: { text: 'Live site', href: 'https://tf2-cosm.vercel.app' },
+      link: { text: 'Live site', href: 'https://tf2.chrisj.uk' },
       file: 'tf2',
       alt: 'A grid of Team Fortress 2 characters in hats, masks and shoes, each with a price.',
     },
