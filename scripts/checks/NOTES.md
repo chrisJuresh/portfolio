@@ -10,7 +10,7 @@ in `checks/`. `pnpm check -- --no-build --only loads,words` while iterating.
 | `across` | the page is wider than the window |
 | `nightfall` | the scene does not open on the right sky or does not finish by `#projects` |
 | `ticks` | a tick, a flick or a key does not move the page exactly one Rest, or not back again |
-| `words` | a pinned screen comes to rest with its words cut off or covered, or with no map |
+| `words` | a pinned screen comes to rest with its words cut off or covered, or without the picture they are about |
 | `photographs` | the strip does not drag, or a photograph does not open and close |
 | `deep-links` | a Section has no address, or its address opens somewhere else |
 | `unpublishable` | the page says a name, a host or a ticket key it must not |

@@ -17,6 +17,9 @@ const RESTS = [
   { section: 'photo-gallery', pinned: '.photo-gallery__sort', at: 1, words: '.photo-gallery__words', clear: '.photo-gallery__tile' },
   { section: 'eater-map', pinned: '.eater-map', at: 0, words: '.eater-map__words--first', seen: '.eater-map__level' },
   { section: 'eater-map', pinned: '.eater-map', at: 1, words: '.eater-map__words--third', clear: '.eater-map__stations', seen: '.eater-map__level' },
+  { section: 'opening-book', pinned: '.opening-book', at: 0, words: '.opening-book__words--first', seen: '.opening-book__all' },
+  { section: 'opening-book', pinned: '.opening-book', at: 0.5, words: '.opening-book__words--second', clear: '.opening-book__aim', seen: '.opening-book__aim' },
+  { section: 'opening-book', pinned: '.opening-book', at: 1, words: '.opening-book__words--third', clear: '.opening-book__tablet', seen: '.opening-book__tablet' },
 ];
 
 export const check = {

@@ -1,8 +1,8 @@
 import { open } from '../lib/page.mjs';
 
 /** What each window has to have at the least: the scene, the photographs three times, the
- *  map three times, the list and the end. */
-const FEWEST = 10;
+ *  map three times, the grenades three times, the list and the end. */
+const FEWEST = 13;
 const WINDOWS = [
   [1920, 1080],
   [1366, 768],

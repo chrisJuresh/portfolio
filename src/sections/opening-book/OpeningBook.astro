@@ -1,0 +1,789 @@
+---
+// Two hundred grenades over a model of Mirage, then the five that start at a spawn and
+// land in the same window, then the one the tablet shows for the spawn you got. The model,
+// the pictures and the films of each throw are the app's own, and throws.json, which the
+// same capture wrote, is where the five fly across it.
+import { content } from './content';
+import throws from './throws.json';
+import './tokens.css';
+
+/** The throw the tablet is showing in its picture. */
+const PICKED = 2;
+/** Where the smoke stands on the model, as `design/captures/bake.py` prints it: left, top,
+ *  right, bottom. */
+const SMOKE = [0.3339, 0.375, 0.3955, 0.4608];
+/** The page's share of a frame is the model's width; a grenade is this much of that. */
+const BALL = 0.009;
+/** How much later each grenade leaves than the one before, and how long all five have
+ *  together, in seconds of their own flight. */
+const APART = 0.5;
+const SPAN = 9.8;
+/** Where the tablet plays the throw, in its picture: left, top, width, height. */
+const PANEL = [0.7125, 0.2906, 0.275, 0.2226];
+
+type Point = readonly number[];
+const [left = 0, top = 0, right = 0, bottom = 0] = SMOKE;
+const share = (value: number) => `${Number((value * 100).toFixed(3))}%`;
+const view = { width: 1400, height: 1400 * throws.shape };
+const px = ([x = 0, y = 0]: Point) => [x * view.width, y * view.height] as const;
+
+/** A flight is smooth until it bounces. The app keeps few points of it, so a curve goes
+ *  through those, and turns sharply where the grenade did. */
+function curve(path: Point[]) {
+  const points = path.map(px);
+  const at = (i: number) => points[Math.min(Math.max(i, 0), points.length - 1)] ?? ([0, 0] as const);
+  const sharp = (i: number) => {
+    const [a, b, c] = [at(i - 1), at(i), at(i + 1)];
+    const turn = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+    return Math.cos(turn) < 0.5;
+  };
+  const pull = (i: number, way: number) => {
+    const [a, b, c] = [at(i - 1), at(i), at(i + 1)];
+    return sharp(i) ? b : ([b[0] + (way * (c[0] - a[0])) / 6, b[1] + (way * (c[1] - a[1])) / 6] as const);
+  };
+  const say = (point: Point) => point.map((one) => one.toFixed(1)).join(' ');
+  return points.reduce((line, point, i) => (i === 0 ? `M${say(point)}` : `${line}C${say(pull(i - 1, 1))} ${say(pull(i, -1))} ${say(point)}`), '');
+}
+
+/** The same flight as keyframes, in shares of the grenade's own size. Its points are as far
+ *  apart in time as one another. */
+function fly({ path, fly: seconds }: (typeof throws.spawns)[number], index: number) {
+  const when = (i: number) => (index * APART + (i / (path.length - 1)) * seconds) / SPAN;
+  const at = ([x = 0, y = 0]: Point) => `transform:translate(${share(x / BALL - 0.5)},${share((y * throws.shape) / BALL - 0.5)})`;
+  const [from = [], to = []] = [path[0], path.at(-1)];
+  return (
+    `@keyframes opening-book-fly-${index}{0%,${share(when(0))}{opacity:0;${at(from)}}` +
+    `${share(when(0) + 0.01)}{opacity:1}` +
+    path.slice(1, -1).map((point, i) => `${share(when(i + 1))}{${at(point)}}`).join('') +
+    `${share(when(path.length - 1))}{opacity:1;${at(to)}}${share(when(path.length - 1) + 0.02)},100%{opacity:0;${at(to)}}}`
+  );
+}
+const flights = throws.spawns.map(fly).join('');
+const [panelLeft = 0, panelTop = 0, panelWidth = 0, panelHeight = 0] = PANEL;
+const model = (name: string) => ({
+  src: `/portfolio/img/cs2/model-${name}-2240.avif`,
+  srcset: `/portfolio/img/cs2/model-${name}-1200.avif 1200w, /portfolio/img/cs2/model-${name}-2240.avif 2240w`,
+  sizes: '(max-aspect-ratio: 1/1) 148vw, 93vw',
+});
+---
+
+<section class="opening-book" id="opening-book" data-section="opening-book" data-rests="0 0.5 1" aria-labelledby="opening-book-title">
+  <div class="opening-book__stage">
+    <div class="opening-book__words opening-book__words--first">
+      <h3 class="title" id="opening-book-title">{content.title}</h3>
+      <p class="prose">{content.copy}</p>
+    </div>
+    <div class="opening-book__model">
+      <div class="opening-book__lit">
+        <img class="opening-book__bare" {...model('none')} width="2240" height="1504" alt="" loading="lazy" decoding="async" />
+        <img class="opening-book__all" {...model('all')} width="2240" height="1504" alt={content.modelAlt} loading="lazy" decoding="async" />
+        <svg class="opening-book__arcs" viewBox={`0 0 ${view.width} ${view.height}`} aria-hidden="true">
+          {
+            throws.spawns.map(({ spawn, path }) => (
+              <g class:list={['opening-book__arc', spawn === PICKED && 'opening-book__arc--picked']}>
+                <path class="opening-book__casing" d={curve(path)} />
+                <path d={curve(path)} />
+                <circle cx={px(path[0] ?? [])[0]} cy={px(path[0] ?? [])[1]} r="4" />
+              </g>
+            ))
+          }
+        </svg>
+        {throws.spawns.map((_, i) => <i class="opening-book__ball" style={`width:${share(BALL)};animation-name:opening-book-fly-${i}`} />)}
+        <img
+          class="opening-book__smoke"
+          style={`left:${share(left)};top:${share(top)};width:${share(right - left)};height:${share(bottom - top)}`}
+          src="/portfolio/img/cs2/smoke.avif"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+    <div class="opening-book__shade" aria-hidden="true"></div>
+    <div class="opening-book__words opening-book__words--second">
+      <p class="opening-book__line">{content.spawns.line}</p>
+      <p class="prose">{content.spawns.copy}</p>
+      <p class="prose"><a href={content.spawns.link.href}>{content.spawns.link.text}</a></p>
+    </div>
+    <ul class="opening-book__aims">
+      {
+        throws.spawns.map(({ spawn, players }, i) => (
+          <li class:list={['opening-book__aim', spawn === PICKED && 'opening-book__aim--picked']} style={`--nth:${i}`}>
+            <div class="opening-book__sight">
+              <picture>
+                <source media="(prefers-reduced-motion: no-preference)" srcset={`/portfolio/img/cs2/throw-${spawn}.avif`} />
+                <img src={`/portfolio/img/cs2/aim-${spawn}.avif`} width="640" height="438" alt={i === 0 ? content.aimAlt : ''} loading="lazy" decoding="sync" />
+              </picture>
+            </div>
+            <p class="opening-book__start">
+              {content.spawns.spawn} {spawn} <span>{players} {content.spawns.players}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="opening-book__words opening-book__words--third">
+      <p class="opening-book__line">{content.tablet.line}</p>
+      <p class="prose">{content.tablet.copy}</p>
+    </div>
+    <div class="opening-book__tablet">
+      <img src="/portfolio/img/cs2/tablet.avif" width="1770" height="1230" alt={content.tablet.alt} loading="lazy" decoding="async" />
+      <img
+        class="opening-book__film"
+        style={`left:${share(panelLeft)};top:${share(panelTop)};width:${share(panelWidth)};height:${share(panelHeight)}`}
+        src={`/portfolio/img/cs2/throw-${PICKED}.avif`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="opening-book__sight opening-book__pick" aria-hidden="true">
+      <img src="/portfolio/img/cs2/aim-large.avif" width="1052" height="720" alt="" loading="lazy" decoding="async" />
+    </div>
+    <p class="opening-book__credit">{content.credit}</p>
+  </div>
+</section>
+
+<style is:inline set:html={flights} />
+
+<style>
+  .opening-book {
+    container-type: inline-size;
+    background: var(--dark);
+  }
+
+  .opening-book__line {
+    font: 400 clamp(1.5rem, 1.1rem + 1.1vw, 2.25rem) / 1.2 var(--face-display);
+    text-wrap: pretty;
+  }
+
+  .opening-book__words {
+    display: grid;
+    gap: 1.2rem;
+    align-content: start;
+  }
+
+  .opening-book__words .prose {
+    color: var(--dark-ink);
+  }
+
+  .opening-book img {
+    width: 100%;
+    height: auto;
+  }
+
+  .opening-book__aims {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .opening-book__sight {
+    position: relative;
+    overflow: clip;
+    border-radius: clamp(4px, 0.6vw, 10px);
+  }
+
+  .opening-book__aim .opening-book__sight {
+    aspect-ratio: 640 / 438;
+  }
+
+  .opening-book__aim img {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The crosshair, which the app draws over its pictures too. */
+  .opening-book__sight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 9%;
+    aspect-ratio: 1;
+    background:
+      linear-gradient(#fff, #fff) center / 100% 1.5px no-repeat,
+      linear-gradient(#fff, #fff) center / 1.5px 100% no-repeat;
+    filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.7));
+  }
+
+  .opening-book__start {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .opening-book__start span {
+    color: var(--dark-ink-soft);
+  }
+
+  .opening-book__tablet {
+    position: relative;
+    overflow: clip;
+    border-radius: clamp(10px, 1.4vw, 22px);
+    background: #1b2430;
+    box-shadow:
+      0 0 0 1px rgb(236 231 220 / 0.16),
+      0 0 0 clamp(5px, 0.7vw, 11px) #05070b,
+      0 0 0 calc(clamp(5px, 0.7vw, 11px) + 1px) rgb(236 231 220 / 0.22),
+      0 40px 90px -20px #000;
+  }
+
+  /* The tablet's own picture has the end of the throw there, for a page that stands still. */
+  .opening-book .opening-book__film {
+    display: none;
+    position: absolute;
+    border-radius: 4% / 7.1%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .opening-book .opening-book__film {
+      display: block;
+    }
+
+    /* The films have the game's own crosshair in them. */
+    .opening-book__aim .opening-book__sight::after {
+      display: none;
+    }
+  }
+
+  .opening-book__credit {
+    font-size: 0.75rem;
+    color: var(--dark-ink-soft);
+  }
+
+  /* Standing still: the three of them one under another, with every grenade drawn. */
+  .opening-book__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: clamp(4rem, 12svh, 8rem) clamp(2rem, 5cqw, 5rem);
+    align-items: center;
+    padding: clamp(5rem, 14svh, 9rem) var(--gutter) 1rem;
+  }
+
+  .opening-book__bare,
+  .opening-book__smoke,
+  .opening-book__arcs,
+  .opening-book__ball,
+  .opening-book__shade,
+  .opening-book__pick {
+    display: none;
+  }
+
+  .opening-book__words--second,
+  .opening-book__aims {
+    grid-column: 1 / -1;
+  }
+
+  .opening-book__words--second {
+    max-width: 40rem;
+  }
+
+  .opening-book__aims {
+    margin-top: calc(clamp(4rem, 12svh, 8rem) * -1 + 2.5rem);
+  }
+
+  .opening-book__credit {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  @media (max-width: 800px) {
+    .opening-book__stage {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 3rem;
+    }
+
+    .opening-book__aims {
+      gap: 0.4rem;
+      margin-top: -1rem;
+    }
+
+    .opening-book__start {
+      display: block;
+      font-size: 0.75rem;
+    }
+
+    .opening-book__start span {
+      display: none;
+    }
+  }
+
+  @media (max-height: 700px) {
+    .opening-book__words {
+      gap: 0.8rem;
+    }
+
+    .opening-book__words .prose {
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+  }
+
+  @media (max-height: 520px) {
+    .opening-book__line {
+      font-size: 1.25rem;
+    }
+
+    .opening-book__start span {
+      display: none;
+    }
+
+    .opening-book__words .prose {
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (scale: tan(atan2(1px, 1px))) {
+      .opening-book {
+        height: calc(100svh + var(--opening-book-hold));
+        view-timeline-name: --opening-book;
+        view-timeline-axis: block;
+      }
+
+      /* --model is how wide the model is drawn once it has come closer, and --far how much
+         smaller it is before. --tile, --row and --tablet place the pictures and the tablet,
+         and the picture that goes from one to the other reads all three. */
+      .opening-book__stage {
+        --model: min(93cqw, 150svh);
+        --far: 0.75;
+        --far-x: 0cqw;
+        --far-y: 18svh;
+        --gap: 1rem;
+        --foot: max(5svh, 2.4rem);
+        --label: 1.75rem;
+        --tile: min((100cqw - var(--gutter) * 2 - var(--gap) * 4) / 5, 28svh);
+        --row: calc(100svh - var(--foot) - var(--label) - var(--tile) / 1.461);
+        --tablet: min(56cqw, 108svh);
+        --tablet-left: calc(100cqw - var(--gutter) - var(--tablet));
+        --tablet-top: calc((100svh - var(--tablet) / 1.439) / 2);
+        --column: min(30rem, 100cqw - var(--gutter) * 2 - var(--tablet) - 3rem);
+        display: block;
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        padding: 0;
+        overflow: clip;
+      }
+
+      .opening-book__bare,
+      .opening-book__smoke,
+      .opening-book__arcs,
+      .opening-book__ball,
+      .opening-book__shade,
+      .opening-book__pick {
+        display: block;
+      }
+
+      .opening-book__words,
+      .opening-book__lit,
+      .opening-book__model,
+      .opening-book__all,
+      .opening-book__smoke,
+      .opening-book__arc,
+      .opening-book__ball,
+      .opening-book__shade,
+      .opening-book__aim,
+      .opening-book__tablet,
+      .opening-book__pick {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --opening-book;
+        animation-range-start: contain var(--from, 0%);
+        animation-range-end: contain var(--to, 100%);
+      }
+
+      .opening-book__words {
+        position: absolute;
+        z-index: 2;
+        left: var(--gutter);
+        top: 12svh;
+        width: var(--column);
+      }
+
+      @media (max-height: 520px) {
+        .opening-book__words {
+          top: 6svh;
+        }
+      }
+
+      .opening-book__words--first {
+        --from: 5%;
+        --to: 14%;
+        width: min(30rem, 37cqw);
+        animation-name: opening-book-leave;
+      }
+
+      .opening-book__words--first .prose {
+        max-width: min(27rem, 31cqw);
+      }
+
+      .opening-book__words--second {
+        --from: 32%;
+        --to: 62%;
+        max-width: 27rem;
+        animation-name: opening-book-pass;
+      }
+
+      .opening-book__words--third {
+        --from: 82%;
+        --to: 94%;
+        top: var(--tablet-top);
+        animation-name: opening-book-arrive;
+      }
+
+      .opening-book__words:focus-within {
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+
+      .opening-book__model {
+        --from: 4%;
+        --to: 44%;
+        position: absolute;
+        right: -1cqw;
+        top: -1svh;
+        width: var(--model);
+        aspect-ratio: 1400 / 940;
+        transform-origin: 100% 0;
+        will-change: transform;
+        animation-name: opening-book-near;
+        animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+      }
+
+      .opening-book__lit {
+        --from: 62%;
+        --to: 86%;
+        position: absolute;
+        inset: 0;
+        animation-name: opening-book-dim;
+      }
+
+      /* The words stand on the model once it is close. */
+      .opening-book__shade {
+        --from: 24%;
+        --to: 38%;
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, var(--dark) 18%, rgb(10 13 20 / 0.84) 31%, transparent 40%);
+        animation-name: opening-book-appear;
+      }
+
+      .opening-book__bare,
+      .opening-book__all,
+      .opening-book__arcs {
+        position: absolute;
+        inset: 0;
+      }
+
+      .opening-book__all {
+        --from: 8%;
+        --to: 30%;
+        will-change: opacity;
+        animation-name: opening-book-fade;
+      }
+
+      .opening-book__arcs {
+        overflow: visible;
+      }
+
+      .opening-book__arc {
+        --from: 6%;
+        --to: 64%;
+        fill: none;
+        stroke: #fff6e6;
+        stroke-width: 2;
+        stroke-linecap: round;
+        animation-name: opening-book-stay;
+      }
+
+      .opening-book__arc--picked {
+        --to: 20%;
+        animation-name: opening-book-appear;
+      }
+
+      .opening-book__casing {
+        stroke: rgb(10 13 20 / 0.55);
+        stroke-width: 5;
+      }
+
+      .opening-book__arc circle {
+        fill: #14171e;
+      }
+
+      .opening-book__ball {
+        --from: 16%;
+        --to: 46%;
+        position: absolute;
+        left: 0;
+        top: 0;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 0 1.5px rgb(10 13 20 / 0.6);
+        will-change: transform, opacity;
+      }
+
+      .opening-book__smoke {
+        --from: 36%;
+        --to: 46%;
+        position: absolute;
+        transform-origin: 50% 85%;
+        animation-name: opening-book-bloom;
+        animation-timing-function: ease-out;
+      }
+
+      .opening-book__aims {
+        position: absolute;
+        z-index: 2;
+        left: var(--gutter);
+        right: var(--gutter);
+        top: var(--row);
+        grid-template-columns: repeat(5, var(--tile));
+        gap: 0;
+        justify-content: space-between;
+        margin: 0;
+      }
+
+      .opening-book__aim {
+        --from: calc(27% + var(--nth) * 1.5%);
+        --to: calc(60% + var(--nth) * 1%);
+        animation-name: opening-book-pass;
+      }
+
+      /* Gone the moment the picture over it sets off. */
+      .opening-book__aim--picked {
+        --to: 56%;
+        animation-name: opening-book-hand-over;
+      }
+
+      .opening-book__start {
+        height: calc(var(--label) - 0.5rem);
+        white-space: nowrap;
+      }
+
+      .opening-book__tablet {
+        --from: 78%;
+        --to: 90%;
+        position: absolute;
+        z-index: 2;
+        left: var(--tablet-left);
+        top: var(--tablet-top);
+        width: var(--tablet);
+        will-change: opacity;
+        animation-name: opening-book-appear;
+      }
+
+      /* The second of the five, on its way to being the picture on the tablet, where it ends
+         up. The tablet's own has a better crosshair, so this goes once it is there. */
+      .opening-book__pick {
+        --from: 52%;
+        --to: 96%;
+        --shown: calc(var(--tablet) * 0.6876);
+        --at-x: calc(var(--tablet-left) + var(--tablet) * 0.0127);
+        --at-y: calc(var(--tablet-top) + var(--tablet) * 0.1181);
+        --second: calc(var(--gutter) + var(--tile) + (100cqw - var(--gutter) * 2 - var(--tile) * 5) / 4);
+        position: absolute;
+        z-index: 3;
+        left: var(--at-x);
+        top: var(--at-y);
+        width: var(--shown);
+        transform-origin: 0 0;
+        will-change: transform, opacity;
+        animation-name: opening-book-pick;
+      }
+
+      .opening-book__credit {
+        position: absolute;
+        right: var(--gutter);
+        bottom: 0.6rem;
+      }
+    }
+
+    @media (max-aspect-ratio: 1 / 1) {
+      @supports (animation-timeline: view()) and (scale: tan(atan2(1px, 1px))) {
+        .opening-book__stage {
+          --model: min(148cqw, 92svh);
+          --far: 0.76;
+          --far-x: 7cqw;
+          --far-y: -9svh;
+          --gap: 0.5rem;
+          --tablet: min(100cqw - var(--gutter) * 2, 66svh);
+          --tablet-top: calc(100svh - var(--foot) - 1rem - var(--tablet) / 1.439);
+          --column: min(100cqw - var(--gutter) * 2, 34rem);
+        }
+
+        .opening-book__words,
+        .opening-book__words--third {
+          top: 7svh;
+        }
+
+        .opening-book__words--first,
+        .opening-book__words--first .prose,
+        .opening-book__words--second {
+          width: var(--column);
+          max-width: none;
+        }
+
+        .opening-book__shade {
+          background: linear-gradient(var(--dark) 40%, transparent 56%);
+        }
+
+        .opening-book__model {
+          right: auto;
+          left: calc(50% - var(--model) * 0.62);
+          top: auto;
+          bottom: 5svh;
+          transform-origin: 62% 100%;
+        }
+      }
+    }
+
+    /* The smallest phones, where the words come most of the way down. */
+    @media (max-aspect-ratio: 1 / 1) and (max-height: 700px) {
+      @supports (animation-timeline: view()) and (scale: tan(atan2(1px, 1px))) {
+        .opening-book__stage {
+          --model: min(132cqw, 76svh);
+          --far: 0.82;
+          --far-x: 4cqw;
+          --far-y: -4svh;
+          --foot: 1.9rem;
+        }
+
+        .opening-book__words,
+        .opening-book__words--third {
+          top: 4.5svh;
+        }
+
+        .opening-book__model {
+          bottom: 2svh;
+        }
+      }
+    }
+  }
+
+  @keyframes opening-book-near {
+    from {
+      transform: translate(var(--far-x), var(--far-y)) scale(var(--far));
+    }
+  }
+
+  @keyframes opening-book-dim {
+    to {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes opening-book-fade {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes opening-book-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes opening-book-stay {
+    from {
+      opacity: 0;
+    }
+    24%,
+    84% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes opening-book-bloom {
+    from {
+      opacity: 0;
+      transform: scale(0.25);
+    }
+    30% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes opening-book-pick {
+    from {
+      opacity: 0;
+      transform: translate(calc(var(--second) - var(--at-x)), calc(var(--row) - var(--at-y))) scale(tan(atan2(var(--tile), var(--shown))));
+    }
+    7% {
+      opacity: 1;
+      transform: translate(calc(var(--second) - var(--at-x)), calc(var(--row) - var(--at-y))) scale(tan(atan2(var(--tile), var(--shown))));
+      animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+    }
+    70% {
+      transform: none;
+    }
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  @keyframes opening-book-leave {
+    to {
+      opacity: 0;
+      transform: translateY(-2rem);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes opening-book-pass {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+      visibility: hidden;
+    }
+    30%,
+    76% {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-2rem);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes opening-book-hand-over {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+    32%,
+    96% {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: none;
+    }
+  }
+
+  @keyframes opening-book-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+      visibility: hidden;
+    }
+  }
+</style>

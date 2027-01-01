@@ -1,9 +1,9 @@
 import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-/** The pictures that are files on purpose: recordings of the apps, the sky, and the card a link
+/** The pictures that are files on purpose: recordings of the apps and of a game, the sky, and the card a link
  *  unfurls to. A photograph is none of these (docs/agents/photographs.md). */
-const FILES = /^(_astro\/(grain|stars)\.[\w-]+\.(png|webp)|portfolio\/img\/(og\.jpg|apps\/(films|tf2)\.avif|eater\/[\w-]+\.avif|scene\/(moon\.avif|stars\.webp|grain\.png)))$/;
+const FILES = /^(_astro\/(grain|stars)\.[\w-]+\.(png|webp)|portfolio\/img\/(og\.jpg|apps\/(films|tf2)\.avif|eater\/[\w-]+\.avif|cs2\/(model-(all|none)-\d+|smoke|aim-(\d|large)|throw-\d|tablet)\.avif|scene\/(moon\.avif|stars\.webp|grain\.png)))$/;
 
 /** No photograph is a file, each one near the reader is drawn, and a page that means to cannot read one back. */
 export const check = {

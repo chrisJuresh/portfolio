@@ -87,6 +87,25 @@ Five captures of the real map share a centre, each one and a half zoom levels in
 the last, and scale together. `FACTOR` in the component and `LEVELS` in
 `design/captures/shoot.mjs` have to agree.
 
+## Opening Book
+
+One model of Mirage, photographed twice from the same place by `shoot.mjs throws`: with every
+arc on it, and bare. The five arcs that stay are drawn over the bare one as SVG, from
+`throws.json`, which the same run writes. Do not edit that by hand.
+
+- **The numbers in `content.ts` are the site's own**, and `throws.json` has them: games,
+  lineups and how many are shown. Match them after taking it again.
+- `SMOKE` in the component is where `bake.py throws` cut the smoke out, and it prints it.
+- `PICKED` is the spawn the tablet's picture is of. Its aim picture grows into the one on the
+  tablet, so the two have to be the same throw.
+- **`throw-N.avif` are films that are pictures**, so there is no script to play them. With
+  reduced motion a tile is its still, `aim-N.avif`, and the tablet's own picture has the
+  end of the throw in it. `PANEL` is where the tablet plays it.
+- **The five tiles are `decoding="sync"`.** With `async` Chromium loaded all of them and left
+  the last two undrawn on a phone that stands still.
+- It is dark in both themes, as everything under the first screen is.
+- **Say what the tablet shows, and never how it works.**
+
 ## Catalogue and Contact
 
 The Catalogue is two projects with a picture and the rest as a list. Contact is the

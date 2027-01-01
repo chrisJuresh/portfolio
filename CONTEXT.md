@@ -32,6 +32,10 @@ app and stacks itself there.
 The restaurant map, shown as one fall from the whole of London to one
 table.
 
+**Opening Book**:
+The Counter-Strike grenades professionals repeat, shown as every one on a
+map, then five of them, then the one the tablet picks.
+
 **Catalogue**:
 The other projects, two with a picture and the rest as a list.
 
