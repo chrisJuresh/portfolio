@@ -22,10 +22,12 @@ are in `choices.mjs`.** Change one there and bake again; never edit `assets/thro
 
 ## What the Tablet says
 
-It is the live tablet's own screen, redrawn in HTML rather than captured: a capture of a whole
-tablet is unreadable at this size, and would answer one spot and not six. Its colours and its order
-are the real ones, and the pictures and clips on it are the project's own recordings. What it says is
-data and not Content, so the Editor does not offer it:
+It is drawn for this page in HTML, because a capture of a whole tablet is unreadable at this size and
+would answer one spot and not six. The pictures and clips on it are the project's own recordings.
+**Nothing from the real tablet's files belongs in this repository**, not its markup, styles, icons,
+words or data, copied or adapted. Only a finished picture or recording of it may come in.
+
+What the Tablet says is data and not Content, so the Editor does not offer it:
 
 - `throws.ts` splits the project's own name for a lineup ("Window smoke from T spawn 2") into what and
   where from, and drops the "(1)" that only its list needs.

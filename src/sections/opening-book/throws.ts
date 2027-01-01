@@ -3,7 +3,7 @@
  *
  * `design/opening-book/bake.mjs` writes every coordinate through the camera the Model was taken
  * with, so nothing here knows a game coordinate. This module pairs each Throw with its two
- * pictures and its clip, and says it the way the live tablet says it: what it is, where from, how.
+ * pictures and its clip, and says it: what it is, where from, how.
  */
 import type { ImageMetadata } from 'astro';
 import baked from './assets/throws.json';
@@ -22,8 +22,8 @@ const clips = import.meta.glob<string>('./assets/mirage-t-*.mp4', {
 const ROUND = 115;
 
 const clock = (at: number) => {
-  const left = Math.max(0, Math.round(ROUND - at));
-  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const left = new Date(1000 * Math.round(ROUND - at));
+  return left.toISOString().slice(15, 19);
 };
 
 const sentence = (words: string | null, drop: RegExp) => {
@@ -59,7 +59,7 @@ export const THROWS = baked.throws.map((one) => {
     spoken: `${what}, from ${from}`,
     ask: `“Book, ${one.type} for ${place(what, one.type)}”`,
     clock: one.spawn === null ? clock(one.t) : 'Buy time',
-    lead: one.spawn === null ? `From ${from}` : `Instant ${one.type} from your spawn, ${from}`,
+    lead: one.spawn === null ? `From ${from}` : `As the round starts, from ${from}`,
     how: one.jump ? 'Jump throw' : one.crouch ? 'Crouch' : 'Left click',
     hold: one.air ? 'Hold W as you jump' : one.crouch ? 'Then left click' : one.jump ? '' : 'Standing still',
     stand: sentence(one.where, /^Stand /),

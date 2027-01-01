@@ -138,7 +138,7 @@ const hand = (path: string) => path.slice(1, path.indexOf('C'));
       </div>
     </div>
 
-    {/* The live tablet's own screen, redrawn: its colours, its words and its order. */}
+    {/* The Tablet, drawn for this page. None of it is the real one's code: NOTES.md. */}
     <div
       class="opening-book__tablet"
       data-opening-book-tablet
@@ -182,8 +182,9 @@ const hand = (path: string) => path.slice(1, path.indexOf('C'));
             </dl>
           </div>
           <p class="opening-book__ask">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zM5 11.5a7 7 0 0 0 14 0M12 18.5V22" />
+            <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+              <rect x="7.5" y="2" width="5" height="9" rx="2.5" />
+              <path d="M4.5 9.5C4.5 16 15.5 16 15.5 9.5M10 14.5V18M7 18H13" />
             </svg>
             <span>Or say <b data-opening-book-say="ask">{first.ask}</b></span>
           </p>
@@ -511,7 +512,7 @@ const hand = (path: string) => path.slice(1, path.indexOf('C'));
     display: block;
     font-size: 0.72rem;
     font-weight: 400;
-    color: #b3bbc4;
+    color: #aeb4bd;
   }
 
   @media not all and ((min-width: 1100px) and (min-height: 700px)) {
@@ -632,7 +633,7 @@ const hand = (path: string) => path.slice(1, path.indexOf('C'));
     height: 100%;
     /* `contain`, as the lines over it are: an SVG fits its box rather than covering it. */
     object-fit: contain;
-    filter: brightness(1.45);
+    filter: brightness(1.5);
   }
 
   .opening-book__aim img,
@@ -704,7 +705,7 @@ const hand = (path: string) => path.slice(1, path.indexOf('C'));
     width: 1.5em;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.4;
     stroke-linecap: round;
   }
 
