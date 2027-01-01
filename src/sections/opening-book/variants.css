@@ -1,0 +1,20 @@
+/* The Opening Book Section's Variants: complete alternative directions, selected
+   by attribute and rendered side by side with `pnpm variants`. Nothing imports
+   this file. src/sections/NOTES.md is the grammar; docs/agents/variants.md is the
+   authority on writing one. */
+
+/* ---- no air: the Model on the page's black, lit and lighting nothing ------- */
+:root[data-variant='no-air'] .opening-book__air {
+  display: none;
+}
+
+/* ---- the title in the page's serif, as the Eater Map's is ------------------ */
+:root[data-variant='serif-title'] .opening-book__title {
+  font-family: var(--face-year);
+  letter-spacing: -0.01em;
+}
+
+/* ---- bare lines: the throws with no names on them -------------------------- */
+:root[data-variant='bare-lines'] .opening-book__places {
+  display: none;
+}

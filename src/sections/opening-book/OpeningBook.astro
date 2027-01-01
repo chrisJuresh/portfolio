@@ -1,0 +1,886 @@
+---
+// The Opening Book Section: one CS2 map with the sun going over it, and one
+// throw followed from the map into the game and onto the tablet.
+//
+// The app lights a side rather than colouring it. CT is a sunrise in the east of
+// the map and T a sunset in its west, so this Section is a place where the sun
+// moves and everything else follows it: the Model's shadows, the wash behind it,
+// the throws drawn on it and the two pictures under it. NOTES.md.
+//
+// The markup rests at SUNSET, with every T word and picture in it, and the
+// Day runs away from that. The CT half is `hidden` until timeline.ts is
+// there to show it.
+import { content } from './content';
+import { BOX, HORIZON, SHEET, SIDES, drawn, share, sunAt } from './drawing';
+import './tokens.css';
+
+import sunrise from './assets/sunrise-1920.avif';
+import sunriseSmall from './assets/sunrise-1120.avif';
+import sunset from './assets/sunset-1920.avif';
+import sunsetSmall from './assets/sunset-1120.avif';
+import throwT from './assets/throw-t.avif';
+import throwCt from './assets/throw-ct.avif';
+import tabletT from './assets/tablet-t.avif';
+import tabletCt from './assets/tablet-ct.avif';
+
+const pictures = {
+  t: { model: sunset, small: sunsetSmall, clip: throwT, tablet: tabletT },
+  ct: { model: sunrise, small: sunriseSmall, clip: throwCt, tablet: tabletCt },
+};
+const sizes = '(min-width: 1100px) 60vw, 100vw';
+const drawings = { t: drawn('t'), ct: drawn('ct') };
+const view = `${-SHEET.left} ${-SHEET.top} ${BOX.width} ${BOX.height}`;
+const rest = { t: sunAt(1), ct: sunAt(0) };
+const stands = { t: share(rest.t.x, rest.t.y), ct: share(rest.ct.x, rest.ct.y) };
+---
+
+<section
+  class="opening-book"
+  id="opening-book"
+  data-section="opening-book"
+  data-landing-word
+  data-side="t"
+  aria-labelledby="opening-book-title"
+>
+  {/* The light the Sun throws on the page. Masked off at the Section's top and
+      foot: a Section on this page paints no ground, and a wash that reached
+      either edge would be a band of one. */}
+  <div class="opening-book__air" aria-hidden="true">
+    {SIDES.map((side) => <i class:list={['opening-book__wash', `opening-book__wash--${side}`]} data-of={side} hidden={side === 'ct'} />)}
+  </div>
+
+  <div class="opening-book__inner">
+    {/* The page's own PROJECTS stands here while the Kernel holds it, which is
+        whenever there is a page turn and a script. This is for the page without one. */}
+    <p class="opening-book__masthead" data-opening-book-masthead aria-hidden="true">{content.masthead}</p>
+
+    <div class="opening-book__words">
+      <h2 class="opening-book__title" id="opening-book-title">
+        <span>{content.title}</span>{' '}
+        <span class="opening-book__game">{content.game}</span>
+      </h2>
+      <div class="opening-book__copy">{content.copy.map((paragraph) => <p>{paragraph}</p>)}</div>
+      <a class="opening-book__link" href={content.link.href}>{content.link.text}</a>
+    </div>
+
+    <div class="opening-book__stage">
+      <div class="opening-book__sheet" style={`--opening-book-sheet: ${(BOX.width / BOX.height).toFixed(4)}; aspect-ratio: ${BOX.width} / ${BOX.height}`}>
+        <svg class="opening-book__horizon" viewBox={view} aria-hidden="true">
+          <path d={HORIZON} vector-effect="non-scaling-stroke"></path>
+        </svg>
+
+        <div
+          class="opening-book__sun"
+          data-opening-book-sun
+          aria-hidden="true"
+          style={`left: ${stands.t.left}; top: ${stands.t.top}`}
+        >
+          {SIDES.map((side) => <i class:list={['opening-book__glow', `opening-book__glow--${side}`]} data-of={side} hidden={side === 'ct'} />)}
+          <i class="opening-book__disc"></i>
+        </div>
+
+        <div
+          class="opening-book__model"
+          role="img"
+          aria-label={content.model.alt}
+          style={`left: ${(SHEET.left / BOX.width) * 100}%; top: ${(SHEET.top / BOX.height) * 100}%; width: ${(BOX.model.width / BOX.width) * 100}%`}
+        >
+          {SIDES.map((side) => (
+            <img
+              src={pictures[side].model.src}
+              srcset={`${pictures[side].small.src} ${pictures[side].small.width}w, ${pictures[side].model.src} ${pictures[side].model.width}w`}
+              sizes={sizes}
+              width={pictures[side].model.width}
+              height={pictures[side].model.height}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              data-model={side}
+              hidden={side === 'ct'}
+            />
+          ))}
+          <canvas hidden></canvas>
+        </div>
+
+        {SIDES.map((side) => (
+          <div
+            class:list={['opening-book__throws', `opening-book__throws--${side}`]}
+            aria-hidden="true"
+            data-of={side}
+            hidden={side === 'ct'}
+          >
+            <svg viewBox={view}>
+              {drawings[side].throws.map((thrown, i) => (
+                <g class:list={['opening-book__throw', i === 0 && 'opening-book__throw--lead']}>
+                  <path class="opening-book__flight" d={thrown.d} pathLength="1" vector-effect="non-scaling-stroke"></path>
+                  {i === 0 && (
+                    <path class="opening-book__trail" d={thrown.d} pathLength="1" vector-effect="non-scaling-stroke"></path>
+                  )}
+                  <circle class="opening-book__from" cx={thrown.from.x} cy={thrown.from.y} r={i === 0 ? 7 : 4}></circle>
+                  <circle class="opening-book__to" cx={thrown.to.x} cy={thrown.to.y} r={i === 0 ? 9 : 5}></circle>
+                </g>
+              ))}
+            </svg>
+          </div>
+        ))}
+
+        {SIDES.map((side) => (
+          <div
+            class:list={['opening-book__places', `opening-book__places--${side}`]}
+            aria-hidden="true"
+            data-of={side}
+            hidden={side === 'ct'}
+          >
+            {drawings[side].places.map((place) => (
+              <span style={`left: ${place.at.left}; top: ${place.at.top}`}>
+                <b>{place.name}</b> {place.count}
+              </span>
+            ))}
+          </div>
+        ))}
+
+        <div class="opening-book__sides" role="group" aria-label={content.model.choose}>
+          {SIDES.map((side) => (
+            <button
+              type="button"
+              class={`opening-book__side opening-book__side--${side}`}
+              data-choose={side}
+              aria-pressed={side === 't' ? 'true' : 'false'}
+              style={`left: ${stands[side].left}; top: ${stands[side].top}`}
+            >
+              <i aria-hidden="true"></i>
+              <span>{content.sides[side].name}</span>
+              <small>{content.sides[side].light}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="opening-book__foot">
+      <div class="opening-book__pane">
+        <div class="opening-book__film">
+          {SIDES.map((side) => (
+            <video
+              data-of={side}
+              data-clip={side}
+              hidden={side === 'ct'}
+              poster={pictures[side].clip.src}
+              width="854"
+              height="480"
+              aria-label={content.throws[side].clipAlt}
+              muted
+              loop
+              playsinline
+              disablepictureinpicture
+              preload="none"
+            />
+          ))}
+          <button
+            type="button"
+            class="opening-book__play"
+            data-play={content.film.play}
+            data-pause={content.film.pause}
+            aria-label={content.film.play}
+            hidden
+          >
+            <i aria-hidden="true"></i>
+          </button>
+        </div>
+        <div class="opening-book__said">
+          {SIDES.map((side) => (
+            <div data-of={side} hidden={side === 'ct'}>
+              <h3>{content.throws[side].title}</h3>
+              <p>{content.throws[side].how}</p>
+              <p class="opening-book__record">{content.throws[side].record}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="opening-book__pane">
+        <div class="opening-book__tablet">
+          {SIDES.map((side) => (
+            <img
+              data-of={side}
+              hidden={side === 'ct'}
+              src={pictures[side].tablet.src}
+              width={pictures[side].tablet.width}
+              height={pictures[side].tablet.height}
+              alt={content.throws[side].tabletAlt}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
+        <div class="opening-book__said">
+          <div>
+            <h3>{content.tablet.title}</h3>
+            <p>{content.tablet.note}</p>
+            <p class="opening-book__ask">
+              {SIDES.map((side) => <span data-of={side} hidden={side === 'ct'}>{content.throws[side].say}</span>)}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .opening-book {
+    --opening-book-key: var(--opening-book-t-key);
+    position: relative;
+    min-height: var(--fold);
+    /* The Sun's glow is wider than what is left of the page beside it. */
+    overflow: clip;
+    font-family: var(--face-panel);
+    color: var(--ink);
+  }
+
+  .opening-book[data-side='ct'] {
+    --opening-book-key: var(--opening-book-ct-key);
+  }
+
+  .opening-book [hidden] {
+    display: none;
+  }
+
+  .opening-book i {
+    display: block;
+  }
+
+  .opening-book__inner {
+    position: relative;
+    display: grid;
+    padding: calc(2.4 * var(--opening-book-step)) var(--opening-book-side);
+  }
+
+  /* ---- the air ------------------------------------------------------------- */
+  .opening-book__air {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
+    opacity: var(--opening-book-wash);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      #000 30%,
+      #000 62%,
+      transparent 94%
+    );
+  }
+
+  .opening-book__wash {
+    position: absolute;
+    inset: 0;
+  }
+
+  .opening-book__wash--t {
+    background:
+      radial-gradient(
+        58% 62% at 32% 42%,
+        color-mix(in oklab, var(--opening-book-t-glow), transparent 78%),
+        transparent
+      ),
+      radial-gradient(72% 74% at 62% 46%, var(--opening-book-t-ground), transparent);
+  }
+
+  .opening-book__wash--ct {
+    background:
+      radial-gradient(
+        50% 62% at 98% 42%,
+        color-mix(in oklab, var(--opening-book-ct-glow), transparent 78%),
+        transparent
+      ),
+      radial-gradient(72% 74% at 62% 46%, var(--opening-book-ct-ground), transparent);
+  }
+
+  /* ---- the words ----------------------------------------------------------- */
+  .opening-book__masthead {
+    display: none;
+  }
+
+  .opening-book__title {
+    margin: 0;
+    font-size: var(--opening-book-title-size);
+    font-weight: var(--opening-book-title-weight);
+    line-height: var(--opening-book-title-leading);
+    letter-spacing: var(--opening-book-title-tracking);
+  }
+
+  .opening-book__title span {
+    display: block;
+    margin-left: -0.04em;
+  }
+
+  .opening-book__title .opening-book__game {
+    margin: 0.22em 0 0;
+    font-size: 0.5em;
+    letter-spacing: -0.02em;
+    color: color-mix(in oklab, var(--ink), transparent var(--opening-book-game-veil));
+  }
+
+  .opening-book__copy {
+    margin-top: var(--opening-book-step);
+    max-width: var(--opening-book-copy-measure);
+    font-size: var(--opening-book-copy-size);
+    line-height: var(--opening-book-copy-leading);
+    text-wrap: pretty;
+  }
+
+  .opening-book__copy p {
+    margin: 0;
+  }
+
+  .opening-book__copy p + p {
+    margin-top: 0.8em;
+  }
+
+  .opening-book__link {
+    display: inline-block;
+    margin-top: var(--opening-book-step);
+    padding-bottom: 0.15em;
+    font-size: var(--opening-book-copy-size);
+    color: var(--opening-book-key);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in oklab, var(--opening-book-key), transparent 55%);
+    transition-property: color, border-color;
+    transition-duration: 1.2s;
+  }
+
+  .opening-book__link:hover {
+    border-bottom-color: var(--opening-book-key);
+    transition-duration: 0.15s;
+  }
+
+  .opening-book__link:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* ---- the stage ----------------------------------------------------------- */
+  .opening-book__stage {
+    display: grid;
+    place-items: center;
+    margin-top: calc(1.6 * var(--opening-book-step));
+    margin-inline: calc(-1 * var(--opening-book-side));
+  }
+
+  .opening-book__sheet {
+    position: relative;
+    width: 100%;
+    user-select: none;
+  }
+
+  .opening-book__horizon,
+  .opening-book__throws,
+  .opening-book__throws svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+  }
+
+  .opening-book__horizon path {
+    stroke: color-mix(in oklab, var(--ink), transparent 78%);
+    stroke-width: 1px;
+  }
+
+  .opening-book__sun {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .opening-book__sun > i {
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+
+  .opening-book__glow {
+    width: calc(15 * var(--opening-book-sun-size));
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+
+  .opening-book__glow--t {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--opening-book-t-glow), transparent 25%),
+      color-mix(in oklab, var(--opening-book-t-glow), transparent 72%) 32%,
+      transparent
+    );
+  }
+
+  .opening-book__glow--ct {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--opening-book-ct-glow), transparent 25%),
+      color-mix(in oklab, var(--opening-book-ct-glow), transparent 72%) 32%,
+      transparent
+    );
+  }
+
+  .opening-book__disc {
+    width: var(--opening-book-sun-size);
+    aspect-ratio: 1;
+    background: color-mix(in oklab, var(--opening-book-key), white 30%);
+    transition: background-color 1.2s;
+  }
+
+  .opening-book__model {
+    position: absolute;
+  }
+
+  .opening-book__model > * {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .opening-book__model > :not(:first-child) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  /* ---- the throws and the places ------------------------------------------- */
+  .opening-book__throws--t {
+    --opening-book-line: var(--opening-book-t-text);
+    --opening-book-lead: var(--opening-book-t-strong);
+  }
+
+  .opening-book__throws--ct {
+    --opening-book-line: var(--opening-book-ct-text);
+    --opening-book-lead: var(--opening-book-ct-strong);
+  }
+
+  .opening-book__flight {
+    stroke: color-mix(in oklab, var(--opening-book-line), transparent 50%);
+    stroke-width: 1.2px;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+  }
+
+  .opening-book__trail {
+    stroke: var(--opening-book-lead);
+    stroke-width: 2.6px;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+  }
+
+  .opening-book__from {
+    fill: none;
+    stroke: var(--opening-book-line);
+    stroke-width: 2;
+  }
+
+  .opening-book__to {
+    fill: var(--opening-book-line);
+  }
+
+  .opening-book__throw--lead :is(.opening-book__from, .opening-book__to) {
+    --opening-book-line: var(--opening-book-lead);
+  }
+
+  .opening-book__places span {
+    position: absolute;
+    translate: -50% calc(-100% - 0.9em);
+    padding: 0.42em 0.62em;
+    border-radius: 0.5em;
+    font-size: var(--opening-book-chip-size);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .opening-book__places span::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 1px;
+    height: 0.9em;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  .opening-book__places b {
+    font-weight: 500;
+  }
+
+  .opening-book__places--t span {
+    background: var(--opening-book-t-chip);
+    color: var(--opening-book-t-mute);
+  }
+
+  .opening-book__places--t b {
+    color: var(--opening-book-t-text);
+  }
+
+  .opening-book__places--ct span {
+    background: var(--opening-book-ct-chip);
+    color: var(--opening-book-ct-mute);
+  }
+
+  .opening-book__places--ct b {
+    color: var(--opening-book-ct-text);
+  }
+
+  /* ---- the two ends of the Sun's path -------------------------------------- */
+  .opening-book__side {
+    position: absolute;
+    display: grid;
+    justify-items: center;
+    gap: 0.15em;
+    min-width: 4.5rem;
+    padding: calc(0.5 * var(--opening-book-sun-size) + 0.9rem) 0.5rem 0.5rem;
+    translate: -50% calc(-0.5 * var(--opening-book-sun-size) - 0.55rem);
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: var(--opening-book-note-size);
+    line-height: 1.2;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--ink), transparent var(--opening-book-veil));
+    cursor: pointer;
+  }
+
+  .opening-book__side i {
+    position: absolute;
+    left: 50%;
+    top: calc(0.5 * var(--opening-book-sun-size) + 0.55rem);
+    width: calc(0.62 * var(--opening-book-sun-size));
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .opening-book__side span {
+    margin-top: calc(0.5 * var(--opening-book-sun-size));
+    font-weight: 500;
+  }
+
+  .opening-book__side small {
+    font-size: 0.86em;
+    opacity: 0.75;
+  }
+
+  .opening-book__side[aria-pressed='true'],
+  .opening-book__side:hover {
+    color: var(--ink);
+  }
+
+  .opening-book__side[aria-pressed='true'] i {
+    visibility: hidden;
+  }
+
+  .opening-book__side:focus-visible {
+    outline: 1px solid var(--opening-book-key);
+    outline-offset: 0;
+    border-radius: 0.5rem;
+  }
+
+  /* A hand may take hold of the Sun itself, and only once a script can answer it. */
+  .opening-book[data-live] .opening-book__disc {
+    z-index: 1;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .opening-book[data-live] .opening-book__disc::after {
+    content: '';
+    position: absolute;
+    inset: -0.8rem;
+    border-radius: 50%;
+  }
+
+  /* Without script nothing turns the page black, so this stands on white paper:
+     the evening and its amber ink are both left off. */
+  @media (scripting: none) {
+    .opening-book {
+      --opening-book-key: var(--ink);
+    }
+
+    .opening-book :is(.opening-book__sides, .opening-book__air, .opening-book__glow) {
+      display: none;
+    }
+
+    .opening-book__disc {
+      background: var(--opening-book-t-glow);
+    }
+  }
+
+  /* ---- the same throw, twice more ------------------------------------------- */
+  .opening-book__foot {
+    display: grid;
+    gap: calc(2 * var(--opening-book-step)) calc(1.6 * var(--opening-book-step));
+    margin-top: calc(2 * var(--opening-book-step));
+  }
+
+  .opening-book__pane {
+    display: grid;
+    gap: var(--opening-book-step);
+    align-items: center;
+  }
+
+  .opening-book__film,
+  .opening-book__tablet {
+    position: relative;
+    display: grid;
+    overflow: clip;
+  }
+
+  .opening-book__film > video,
+  .opening-book__tablet > img,
+  .opening-book__said > div,
+  .opening-book__ask > span {
+    grid-area: 1 / 1;
+  }
+
+  .opening-book__film {
+    aspect-ratio: 16 / 9;
+    border-radius: 0.6rem;
+  }
+
+  .opening-book__film > video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The tablet: its screen in a dark bezel, with the light on its near edge. */
+  .opening-book__tablet {
+    box-sizing: border-box;
+    padding: 3.2%;
+    border-radius: 0.9rem;
+    background: #0c0c0d;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.16),
+      inset 0 1px 0 0 rgb(255 255 255 / 0.28);
+  }
+
+  .opening-book__tablet > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.35rem;
+  }
+
+  .opening-book__play {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .opening-book__play::before {
+    content: '';
+    position: absolute;
+    inset: 0.5rem;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  .opening-book__play i {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 0.62rem;
+    height: 0.7rem;
+    border-inline: 0.2rem solid currentColor;
+  }
+
+  .opening-book__play[data-paused] i {
+    translate: 0.07rem 0;
+    border: 0;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .opening-book__play:focus-visible {
+    outline: 1px solid #fff;
+    outline-offset: -0.35rem;
+  }
+
+  .opening-book__said {
+    display: grid;
+    font-size: var(--opening-book-note-size);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .opening-book__said h3 {
+    margin: 0;
+    font-size: var(--opening-book-head-size);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .opening-book__said p {
+    margin: 0.55em 0 0;
+    color: color-mix(in oklab, var(--ink), transparent var(--opening-book-veil));
+  }
+
+  .opening-book__said .opening-book__record,
+  .opening-book__said .opening-book__ask {
+    color: var(--opening-book-key);
+    transition: color 1.2s;
+  }
+
+  .opening-book__ask {
+    display: grid;
+  }
+
+  /* ---- one column, wide enough for a picture beside its words --------------- */
+  @media (min-width: 640px) and (max-width: 1099.98px), (min-width: 640px) and (max-height: 699.98px) {
+    .opening-book__pane {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .opening-book__stage {
+      margin-inline: 0;
+    }
+  }
+
+  /* ---- one column: the Model is as wide as the page, so the two ends of the
+     path are named below its corners rather than beside it --------------------- */
+  @media (max-width: 1099.98px), (max-height: 699.98px) {
+    .opening-book__side span {
+      margin-top: calc(0.5 * var(--opening-book-sun-size) + 2rem);
+    }
+  }
+
+  /* ---- wide and short: no room for one screen, and room for two columns ------- */
+  @media (min-width: 1100px) and (max-height: 699.98px) {
+    .opening-book__inner {
+      grid-template-columns: minmax(0, 1fr) 62%;
+      align-items: center;
+    }
+
+    .opening-book__stage {
+      margin-top: 0;
+    }
+
+    .opening-book__foot {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---- a phone: fewer labels, and room at both ends of the arc for its words -- */
+  @media (max-width: 639.98px) {
+    .opening-book__sheet {
+      width: calc(100% - 3.2rem);
+    }
+
+    .opening-book__places span:nth-child(n + 5) {
+      display: none;
+    }
+  }
+
+  /* ---- the landing band ------------------------------------------------------
+     One screen exactly, because this is a resting place with another after it:
+     the page turn skips whatever a middle Section hangs below its port. The
+     masthead's box is the Gallery's, by the same two lengths the Eater Map uses. */
+  @media (min-width: 1100px) and (min-height: 700px) {
+    .opening-book {
+      height: var(--fold);
+    }
+
+    .opening-book__inner {
+      box-sizing: border-box;
+      height: 100%;
+      grid-template-columns: minmax(0, 1fr) calc(var(--opening-book-stage-share) * 100%);
+      grid-template-rows: auto minmax(0, 1fr) var(--opening-book-foot);
+      padding: calc(var(--landing-top) - var(--landing-mast-top)) var(--landing-side)
+        var(--landing-inset);
+    }
+
+    .opening-book__masthead {
+      display: block;
+      grid-area: 1 / 1;
+      width: max-content;
+      margin: 0;
+      font-size: var(--landing-mast-size);
+      font-weight: 500;
+      line-height: 0.86;
+      letter-spacing: -0.005em;
+      text-transform: uppercase;
+      font-feature-settings: 'case' 1;
+    }
+
+    .opening-book__words {
+      grid-area: 2 / 1;
+      align-self: center;
+      z-index: 1;
+    }
+
+    .opening-book__stage {
+      grid-area: 1 / 2 / 3 / 3;
+      min-height: 0;
+      container-type: size;
+      margin: 0 calc(-0.55 * var(--landing-side)) 0 0;
+    }
+
+    .opening-book__sheet {
+      width: min(100cqw, 100cqh * var(--opening-book-sheet));
+    }
+
+    .opening-book__foot {
+      grid-area: 3 / 1 / 4 / 3;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: var(--opening-book-step);
+      min-height: 0;
+    }
+
+    .opening-book__pane {
+      grid-template-columns: auto minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .opening-book__film,
+    .opening-book__tablet {
+      height: calc(var(--opening-book-foot) - var(--opening-book-step));
+    }
+
+    .opening-book__tablet {
+      aspect-ratio: 1.56;
+      padding: calc(0.035 * var(--opening-book-foot));
+    }
+
+    .opening-book__tablet > img {
+      height: 100%;
+    }
+  }
+
+  /* The page's own PROJECTS is standing in this slot: src/kernel/hold.ts. */
+  :root[data-landing-held] .opening-book__masthead {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .opening-book__link,
+    .opening-book__disc,
+    .opening-book__said .opening-book__record,
+    .opening-book__said .opening-book__ask {
+      transition: none;
+    }
+  }
+</style>

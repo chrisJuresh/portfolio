@@ -177,6 +177,7 @@ export const check = {
           for (const [label, y, wants] of [
             ['the Gallery', ports[1], 'projects'],
             ['the Eater Map', ports[2], 'eater-map'],
+            ['Opening Book', ports[3], 'opening-book'],
             ['the Gallery again', ports[1], 'projects'],
           ]) {
             window.scrollTo(0, y);

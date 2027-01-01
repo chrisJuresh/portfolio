@@ -356,22 +356,23 @@ never asserts a time.
 
 ## The hold: PROJECTS standing still between the Showcases
 
-Turning from the Gallery to the Eater Map moves the composition and the Rail's
+Turning from one Showcase to the next moves the composition and the Rail's
 highlight and leaves the word where it is. `hold.ts` publishes state on the root
 and touches no element, because the Kernel may not read a Section. Each Section
 spends the state in its own stylesheet.
 
 | on the root | when | who reads it |
 | --- | --- | --- |
-| `data-landing-held` | from the landing until a screen past the last marked port | the Front Screen pins its word; the Eater Map hides its own masthead |
-| `data-landing-crossing` | strictly between the two ports | the Front Screen draws the roof |
-| `--landing-from`, `--landing-to` | the two ports, rewritten only when the layout moves them | the roof's and the word's scroll timelines, and the corner pictures' lift |
+| `data-landing-held` | from the landing until a screen past the last marked port | the Front Screen pins its word; each later Showcase hides its own masthead |
+| `data-landing-crossing` | strictly between two neighbouring ports | the Front Screen draws the roof |
+| `--landing-from`, `--landing-to` | the first port and the last, rewritten only when the layout moves them | the word's scroll timeline, and the corner pictures' lift |
+| `--landing-leg-from`, `--landing-leg-to` | the two ports of the turn being taken, rewritten when a different turn starts | the roof's scroll timeline |
 | `--landing-past` | only in a browser without scroll timelines, and only while held | the held word's fallback |
 
 **Which Sections.** A Section marks itself `data-landing-word` when it stands the
 landing's word in its own masthead's slot. The hold runs from the first marked
-Section's port to the last one's. The Gallery and the Eater Map carry it. The
-Catalogue does not, by decision: it is not a Showcase
+Section's port to the last one's. The Gallery, the Eater Map and Opening
+Book carry it. The Catalogue does not, by decision: it is not a Showcase
 (`src/sections/catalogue/NOTES.md`). With fewer than two marked Sections, or
 below the band, nothing is held.
 
@@ -394,7 +395,10 @@ the word's own column, painted `--ground`, from the window's top edge to the
 word's baseline, dissolving across the J's descender. `FrontScreen.astro` draws
 it.
 
-**It is up only between the two ports.** At rest nothing is crossing, so it would
+**It is up only between two ports, one turn at a time.** With three Showcases the
+middle one is a resting place inside the hold, so a roof run from the first port to
+the last would be at its tallest over a composition nobody is turning away from.
+Each turn is its own leg and the roof is drawn against that. At rest nothing is crossing, so it would
 cut a resting composition. In the band the Gallery's subheading has its cap tops
 22 to 48px above the word's ink bottom, and the Eater Map's first Point hairline
 is 26 to 47px down the window. A z-index cannot separate them: the hairlines are
@@ -441,7 +445,7 @@ says so. It still works in `astro dev`. To know a timeline is running, read
 
 ## The Rail
 
-Three names marking which Showcase the reader is in front of, and the Catalogue
+Four names marking which Showcase the reader is in front of, and the Catalogue
 for everything else. There is exactly one Rail and it belongs to the Kernel, so
 turning a page moves the highlight and nothing else.
 
@@ -484,8 +488,8 @@ assertion about them is only a note. `aria-current` goes on the link, where it i
 announced. `role="list"` is there because VoiceOver drops list semantics when
 `list-style` is `none`.
 
-**Outside the band** the row wraps, because the three names do not fit one line
-at 360 or 320. Both gaps are multiples of the type size, so the row scales as one
+**Outside the band** the row wraps, because the four names do not fit one line
+on a phone. Both gaps are multiples of the type size, so the row scales as one
 drawing. `--rail-crown` is clearance for the cut word, which hangs past the Front
 Screen's foot and over the Rail.
 

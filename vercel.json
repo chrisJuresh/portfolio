@@ -18,6 +18,7 @@
     { "source": "/portfolio/front-screen", "destination": "/portfolio" },
     { "source": "/portfolio/projects", "destination": "/portfolio" },
     { "source": "/portfolio/eater-map", "destination": "/portfolio" },
+    { "source": "/portfolio/opening-book", "destination": "/portfolio" },
     { "source": "/portfolio/catalogue", "destination": "/portfolio" }
   ],
   "headers": [
