@@ -39,5 +39,5 @@ export const content = defineContent(schema, {
   },
   modelAlt: 'A model of the map Mirage with its roof off, and 219 grenades drawn as curves from where they are thrown to where they land.',
   aimAlt: 'What you aim at: a street of sandstone and red plaster, with the crosshair above it.',
-  credit: 'Counter-Strike 2 © Valve',
+  credit: 'Match data: CS2 S-Tier Demos. Game and maps © Valve',
 });
