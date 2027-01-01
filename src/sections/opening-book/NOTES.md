@@ -84,6 +84,7 @@ has a foot no reader can turn to.
 | 147 pros and 1,571 rounds; 68 pros and 2,421 rounds | `players` and `uses` of `mirage-t-s191` and `mirage-ct-m000` |
 | how each is thrown and where to aim | the same two entries, shortened |
 | a script throws and films them | the app's `pipeline/README.md`. Not "each one": some have no clip |
+| the credit | the app's own About |
 | what the tablet shows, and what it can be asked | the author's own description of it |
 
 These move only if Opening Book's data is rebuilt.
@@ -92,6 +93,9 @@ These move only if Opening Book's data is rebuilt.
 it is made, in the words, a picture, a comment or a commit message, and no claim
 about what a game or a league allows. Its pictures are of a made-up round, in the
 colours of the side being played. Only finished pictures of it belong here.
+
+**The credit line stays on the screen at every size and on both sides.** It names
+the match data and Valve, whose maps and game these are. The Check looks for it.
 
 The words do not call the project open source, and the one link is to the site.
 Match data and Valve's map art are both on non-commercial terms, and this page is

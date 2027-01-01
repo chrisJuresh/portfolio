@@ -225,6 +225,8 @@ const stands = { t: share(rest.t.x, rest.t.y), ct: share(rest.ct.x, rest.ct.y) }
         </div>
       </div>
     </div>
+
+    <p class="opening-book__credit">{content.credit}</p>
   </div>
 </section>
 
@@ -748,6 +750,15 @@ const stands = { t: share(rest.t.x, rest.t.y), ct: share(rest.ct.x, rest.ct.y) }
     display: grid;
   }
 
+  /* ---- whose it is ----------------------------------------------------------- */
+  .opening-book__credit {
+    margin: calc(2 * var(--opening-book-step)) 0 0;
+    font-size: var(--opening-book-chip-size);
+    line-height: 1.45;
+    text-wrap: balance;
+    color: color-mix(in oklab, var(--ink), transparent var(--opening-book-veil));
+  }
+
   /* ---- one column, wide enough for a picture beside its words --------------- */
   @media (min-width: 640px) and (max-width: 1099.98px), (min-width: 640px) and (max-height: 699.98px) {
     .opening-book__pane {
@@ -781,6 +792,10 @@ const stands = { t: share(rest.t.x, rest.t.y), ct: share(rest.ct.x, rest.ct.y) }
     .opening-book__foot {
       grid-column: 1 / -1;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .opening-book__credit {
+      grid-column: 1 / -1;
     }
   }
 
@@ -848,6 +863,16 @@ const stands = { t: share(rest.t.x, rest.t.y), ct: share(rest.ct.x, rest.ct.y) }
       grid-template-columns: repeat(2, minmax(0, 1fr));
       margin-top: var(--opening-book-step);
       min-height: 0;
+    }
+
+    /* In the margin under the two pictures, so it costs the composition nothing. */
+    .opening-book__credit {
+      position: absolute;
+      left: var(--landing-side);
+      bottom: calc(0.5 * var(--landing-inset));
+      margin: 0;
+      line-height: 1;
+      translate: 0 50%;
     }
 
     .opening-book__pane {

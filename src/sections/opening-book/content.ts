@@ -23,6 +23,8 @@ const schema = z.object({
   title: z.string().min(1),
   game: z.string().min(1),
   copy: z.array(z.string().min(1)).min(1),
+  /** Whose match data and whose game this is made from. */
+  credit: z.string().min(1),
   link: z.object({ text: z.string().min(1), href: z.url() }),
   /** The Model's own words, and the two buttons that move the Sun. */
   model: z.object({ alt: z.string().min(1), choose: z.string().min(1) }),
@@ -48,6 +50,7 @@ export const content = defineContent(schema, {
     'A script then threw them in the game and filmed it, so you can see where to aim and ' +
       'where they land.',
   ],
+  credit: 'Match data: CS2 S-Tier Demos. Maps and game pictures ©\u00a0Valve.',
   link: { text: 'cs2.chrisj.uk', href: 'https://cs2.chrisj.uk' },
   model: {
     alt:
@@ -87,7 +90,7 @@ export const content = defineContent(schema, {
         'The throw in the game: a molotov thrown over a crate on the run, then fire spreading under the arch at A ramp.',
       tabletAlt:
         'The tablet on the CT side. It says “A ramp molotov”, with the picture to aim at, where to stand, a small map and four other throws.',
-      say: '“Book, where do I hold connector”',
+      say: '“Book, molotov for A ramp”',
     },
   },
 });

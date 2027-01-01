@@ -55,7 +55,12 @@ const read = (/** @type {import('playwright').Page} */ page) =>
     const box = root.getBoundingClientRect();
     const sheet = root.querySelector('.opening-book__sheet')?.getBoundingClientRect();
     const disc = root.querySelector('.opening-book__disc')?.getBoundingClientRect();
+    const credit = root.querySelector('.opening-book__credit');
+    const line = credit?.getBoundingClientRect();
     return {
+      credited:
+        !!credit && !!line && seen(credit) && line.height > 0 && line.left >= 0 && line.right <= innerWidth &&
+        line.bottom <= box.bottom + 1 && /Valve/.test(credit.textContent ?? ''),
       side: root.dataset.side ?? null,
       pressed: [...root.querySelectorAll('[data-choose][aria-pressed="true"]')].map((b) => b.getAttribute('data-choose')),
       // 0 is the sheet's left edge and 1 its right: T stands in the west.
@@ -86,6 +91,7 @@ function sided(seen, side, where) {
         `and ${side === 't' ? 'sunset is in the west' : 'sunrise is in the east'}`,
     );
   }
+  if (!seen.credited) failures.push(`${where}: the line crediting the match data and Valve is not on show`);
   for (const { what, of } of seen.pairs) {
     if (of.join() !== side) failures.push(`${where}: ${what} on the screen is "${of.join()}", not "${side}"`);
   }
