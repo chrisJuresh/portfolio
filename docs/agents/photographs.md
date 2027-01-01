@@ -27,6 +27,10 @@ None of it stops somebody photographing their screen. The marks are for that.
 
 The store keeps what both branches name, so nothing is ever removed from it by a script.
 
+**The store's Vercel project must not be connected to this repository.** `vercel link` connects
+it by itself, and then a push to `main` deploys the page over the store and every photograph is
+gone. `vercel git disconnect`, run in the store's folder, undoes it and asks a person first.
+
 ## What fails silently
 
 - **`PHOTO_KEY` is the one secret**, set on the `portfolio` project in Vercel. It is made from
