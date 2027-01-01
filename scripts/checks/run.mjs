@@ -22,12 +22,13 @@ import { check as loads } from './checks/loads.mjs';
 import { check as nightfall } from './checks/nightfall.mjs';
 import { check as photographs } from './checks/photographs.mjs';
 import { check as readme } from './checks/readme.mjs';
+import { check as sealed } from './checks/sealed.mjs';
 import { check as ticks } from './checks/ticks.mjs';
 import { check as unpublishable } from './checks/unpublishable.mjs';
 import { check as words } from './checks/words.mjs';
 import { serve } from './lib/serve.mjs';
 
-const CHECKS = [loads, across, nightfall, ticks, words, photographs, deepLinks, unpublishable, readme, editor];
+const CHECKS = [loads, sealed, across, nightfall, ticks, words, photographs, deepLinks, unpublishable, readme, editor];
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]+$/, '');
 const dist = `${repoRoot}/dist`;
@@ -64,6 +65,9 @@ if (!existsSync(dist)) {
   process.exit(2);
 }
 
+// The page is what is being checked, and not the store or the network between: a made-up picture
+// stands in for each photograph. `seal.py --check` is what asks the store for the real ones.
+process.env.PHOTO_STAND_IN = '1';
 const served = await serve(dist);
 
 // Playwright hides scrollbars by default, which makes 100vw and the page's own width agree

@@ -1,6 +1,7 @@
 import { createReadStream, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
+import { servesPhotographs } from './scripts/photos-local.mjs';
 import {
   contentType,
   resolveFile,
@@ -71,6 +72,7 @@ function servesWhatAstroDoesNotBuild() {
      *    ) => void) => void } }} server */
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        if (servesPhotographs(req, res)) return;
         const url = req.url ?? '/';
         const pathname = url.split('?')[0] ?? '/';
         const query = url.slice(pathname.length);

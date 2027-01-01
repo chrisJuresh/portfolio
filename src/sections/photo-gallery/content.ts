@@ -5,8 +5,8 @@ const schema = z.object({
   group: z.string().min(1),
   title: z.string().min(1),
   copy: z.string().min(1),
-  /** One stack each, in the order the app draws them, and how many photographs it has:
-   *  `<id>-0.avif` is the cover. */
+  /** One stack each, in the order the app draws them, and how many photographs it has.
+   *  The first of each is the cover. */
   stacks: z.array(z.object({ id: z.string().min(1), count: z.number().int().min(1).max(8) })).length(36),
   appAlt: z.string().min(1),
 });

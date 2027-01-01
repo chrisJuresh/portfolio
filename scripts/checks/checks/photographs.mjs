@@ -29,11 +29,11 @@ export const check = {
       await strip.locator('button').nth(1).click();
       if (!(await opened())) failures.push('clicking a photograph did not open it');
       else {
-        const picture = page.locator('.lightbox img');
-        const first = await picture.getAttribute('src');
-        await picture.evaluate((image) => image.decode());
+        const picture = page.locator('.lightbox .photo');
+        const first = await picture.getAttribute('data-photo');
+        await page.locator('.lightbox .photo[data-photo-drawn]').waitFor({ timeout: 15_000 });
         await page.keyboard.press('ArrowRight');
-        if ((await picture.getAttribute('src')) === first) failures.push('the right arrow did not turn the page');
+        if ((await picture.getAttribute('data-photo')) === first) failures.push('the right arrow did not turn the page');
         await page.keyboard.press('Escape');
         if (await opened()) failures.push('Escape did not close the photograph');
       }

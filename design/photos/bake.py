@@ -1,26 +1,38 @@
-"""The photograph strip, the gallery's stacks, and the dusk at the foot of the page."""
+"""Everything on the page that is a photograph, sealed: the strip, the gallery's stacks, the closing
+dusk, the two buildings and the captures of the vault (docs/agents/photographs.md).
+
+    bake.py [strip] [stacks] [scene] [apps]
+"""
 import sys,pathlib
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from PIL import Image,ImageOps
-sys.path.insert(0,str(pathlib.Path(__file__).parents[1]))
-from sources import PICKS,photo,save
+sys.path.insert(0,str(pathlib.Path(__file__).parent));sys.path.insert(0,str(pathlib.Path(__file__).parents[1]))
+from seal import commit,seal,write
+from sources import PICKS,content_hash,photo,work
+FULL=2560
 
-def strip(item):
-    name,source=item;m=photo(source)
-    save(ImageOps.fit(m,(660,880),Image.LANCZOS),f'photos/{name}.avif',56)
-    m.thumbnail((2000,2000),Image.LANCZOS);save(m,f'photos/{name}-large.avif',56)
+def small(source,w,h):return ImageOps.fit(photo(source),(w,h),Image.LANCZOS)
+def full(source):m=photo(source);m.thumbnail((FULL,FULL),Image.LANCZOS);return m
+def dusk():m=photo(PICKS['dusk'],'x');m=m.crop((0,0,m.width,int(m.height*.8)));m.thumbnail((FULL,FULL),Image.LANCZOS);return m
+def made(name):return Image.open(work(f'{name}.png'))
 
-def stack(item):
-    name,depth,source=item
-    save(ImageOps.fit(photo(source,'dx'),(360,480),Image.LANCZOS),f'stacks/{name}-{depth}.avif',54)
+KINDS={
+    'strip':lambda:{f'strip/{n}':partial(small,s,1080,1440) for n,s in PICKS['strip'].items()}|{f'full/{n}':partial(full,s) for n,s in PICKS['strip'].items()},
+    'stacks':lambda:{f'stacks/{n}-{i}':partial(small,s,540,720) for n,l in PICKS['stacks'].items() for i,s in enumerate(l)},
+    'scene':lambda:{'scene/dusk':dusk}|{f'scene/{n}':partial(made,n) for n in('eye-day','eye-night','paul-day','paul-night')},
+    'apps':lambda:{f'apps/{n}':partial(made,f'app-{n}') for n in('vault','vault-phone')},
+}
 
-def dusk(source):
-    m=photo(source,'x');m=m.crop((0,0,m.width,int(m.height*.8)))
-    for w in(1200,2400):save(m.resize((w,round(m.height*w/m.width)),Image.LANCZOS),f'scene/dusk-{w}.avif',60)
+def every(picks):
+    """Each photograph picks.json names, wherever in it."""
+    if isinstance(picks,str):yield picks
+    else:
+        for one in(picks.values() if isinstance(picks,dict) else picks):yield from every(one)
 
 if __name__=='__main__':
-    with ProcessPoolExecutor(8) as pool:
-        jobs=[pool.submit(strip,x) for x in PICKS['strip'].items()]
-        jobs+=[pool.submit(stack,(n,i,s)) for n,l in PICKS['stacks'].items() for i,s in enumerate(l)]
-        jobs.append(pool.submit(dusk,PICKS['dusk']))
-        for job in jobs:job.result()
+    kinds=sys.argv[1:] or list(KINDS);jobs={}
+    for kind in kinds:jobs|=KINDS[kind]()
+    with ThreadPoolExecutor(4) as pool:listed=dict(zip(jobs,pool.map(lambda name:seal(jobs[name](),name),jobs)))
+    write(listed,{name.split('/')[0] for name in jobs})
+    commit({content_hash(n) for n in every(PICKS)});print(len(listed),'sealed')

@@ -44,7 +44,6 @@ __pycache__/
 # full-resolution photo originals (~250MB), kept in the main checkout. What the page
 # serves is baked from them: design/README.md.
 photos/
-!portfolio/img/photos/
 !design/photos/
 
 # camera raws, wherever they are dropped

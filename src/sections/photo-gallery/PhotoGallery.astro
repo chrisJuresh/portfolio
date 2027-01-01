@@ -2,6 +2,7 @@
 // A wall of photographs that turns out to be the app, and stacks itself there. The last
 // frame is a capture of the app itself, and places.json, which the same capture wrote,
 // is where it draws each stack.
+import Photo from '../../kernel/Photo.astro';
 import { content } from './content';
 import places from './places.json';
 import './tokens.css';
@@ -141,7 +142,7 @@ const wide = journey('desktop');
 const upright = journey('phone');
 const DEEPEST = Math.max(...content.stacks.map(({ count }) => count));
 const tiles = photographs.map(({ id, stack, depth, count }, i) => ({
-  src: `/portfolio/img/stacks/${id}-${depth}.avif`,
+  name: `stacks/${id}-${depth}`,
   wideOnly: stack >= VIEWS.phone.shown,
   style: [
     ...(wide[i]?.style ?? []),
@@ -159,30 +160,26 @@ const frames = `${written(wide)}@media (max-aspect-ratio:1/1){${written(upright)
   <div class="photo-gallery__sort" data-rests="0 0.4 1">
     <div class="photo-gallery__stage" style={camera}>
       <div class="photo-gallery__app">
-        <picture class="photo-gallery__empty" aria-hidden="true">
-          <source media="(max-aspect-ratio: 1 / 1)" srcset="/portfolio/img/apps/vault-phone.avif" width="864" height="1874" />
-          <img src="/portfolio/img/apps/vault.avif" width="2304" height="1440" alt="" loading="lazy" decoding="async" />
-        </picture>
-        <div class="photo-gallery__wall" aria-hidden="true">
+        <div class="photo-gallery__empty" aria-hidden="true">
+          <Photo class="photo-gallery__wide" name="apps/vault" />
+          <Photo class="photo-gallery__upright" name="apps/vault-phone" />
+        </div>
+        <div class="photo-gallery__wall" aria-hidden="true" data-photos-together>
+          <i class="photo-gallery__ruler" data-photo-ruler></i>
           {
             tiles.map((tile) => (
-              <img
-                class:list={['photo-gallery__tile', { 'photo-gallery__tile--wide': tile.wideOnly }]}
-                src={tile.src}
+              <Photo
+                class={tile.wideOnly ? 'photo-gallery__tile photo-gallery__tile--wide' : 'photo-gallery__tile'}
+                name={tile.name}
                 style={tile.style}
-                width="360"
-                height="480"
-                alt=""
-                loading="lazy"
-                decoding="async"
               />
             ))
           }
         </div>
-        <picture class="photo-gallery__capture">
-          <source media="(max-aspect-ratio: 1 / 1)" srcset="/portfolio/img/apps/vault-phone.avif" width="864" height="1874" />
-          <img src="/portfolio/img/apps/vault.avif" width="2304" height="1440" alt={content.appAlt} loading="lazy" decoding="async" />
-        </picture>
+        <div class="photo-gallery__capture">
+          <Photo class="photo-gallery__wide" name="apps/vault" alt={content.appAlt} />
+          <Photo class="photo-gallery__upright" name="apps/vault-phone" alt={content.appAlt} />
+        </div>
       </div>
       <div class="photo-gallery__words">
         <h3 class="photo-gallery__title" id="photo-gallery-title">{content.title}</h3>
@@ -239,10 +236,8 @@ const frames = `${written(wide)}@media (max-aspect-ratio:1/1){${written(upright)
       0 40px 90px -30px rgb(0 0 0 / 0.8);
   }
 
-  .photo-gallery__empty img,
-  .photo-gallery__capture img {
-    width: 100%;
-    height: auto;
+  .photo-gallery__upright {
+    display: none;
   }
 
   .photo-gallery__words {
@@ -267,6 +262,14 @@ const frames = `${written(wide)}@media (max-aspect-ratio:1/1){${written(upright)
 
   /* Upright windows get the app as a phone draws it. */
   @media (max-aspect-ratio: 1 / 1) {
+    .photo-gallery__wide {
+      display: none;
+    }
+
+    .photo-gallery__upright {
+      display: block;
+    }
+
     .photo-gallery__stage {
       --app: min(78cqw, 32.3svh);
       --shape: 2.16794;
@@ -366,6 +369,14 @@ const frames = `${written(wide)}@media (max-aspect-ratio:1/1){${written(upright)
         z-index: 0;
       }
 
+      /* As wide as a photograph is when the wall fills the window, which is the largest it is. */
+      .photo-gallery__ruler {
+        position: absolute;
+        width: var(--cell);
+        aspect-ratio: 3 / 4;
+        visibility: hidden;
+      }
+
       .photo-gallery__tile {
         --end-w: var(--aw);
         --late: var(--al);
@@ -376,8 +387,6 @@ const frames = `${written(wide)}@media (max-aspect-ratio:1/1){${written(upright)
         top: calc(50% - var(--size) * 0.66667);
         width: var(--size);
         height: calc(var(--size) * 1.33334);
-        max-width: none;
-        object-fit: cover;
         background: #171a22;
         will-change: transform, translate;
         animation-timing-function: linear;

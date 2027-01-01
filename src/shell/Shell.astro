@@ -7,6 +7,7 @@ import italic from '../kernel/fonts/librecaslon-text-italic.woff2?url';
 import regular from '../kernel/fonts/librecaslon-text-regular.woff2?url';
 import { THEME_KEY } from '../kernel/theme';
 import '../kernel/base.css';
+import '../kernel/photos.css';
 // Written by the Editor and by nothing else (scripts/editor/lib/overrides.mjs), so last.
 import '../overrides.css';
 
@@ -56,8 +57,10 @@ const FACES = [condensed, regular, italic];
     </script>
     <slot name="head" />
     <script>
+      import { mountPhotos } from '../kernel/photos';
       import { mountRests } from '../kernel/rests';
 
+      mountPhotos();
       mountRests();
     </script>
   </head>

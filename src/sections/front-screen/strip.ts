@@ -1,3 +1,5 @@
+import { showPhoto } from '../../kernel/photos';
+
 /** How far a flick carries, in milliseconds of its closing speed. */
 const FLICK = 260;
 /** A press that moves less than this is a click. */
@@ -58,7 +60,7 @@ export function mountStrip(strip: HTMLElement | null, dialog: HTMLDialogElement 
 }
 
 function mountDialog(strip: HTMLElement, dialog: HTMLDialogElement, dragged: () => boolean): void {
-  const picture = dialog.querySelector('img') as HTMLImageElement;
+  const picture = dialog.querySelector('.photo') as HTMLElement;
   const caption = dialog.querySelector('p') as HTMLElement;
   const slides = Array.from(strip.querySelectorAll<HTMLElement>('[data-large]'));
   let at = 0;
@@ -67,8 +69,8 @@ function mountDialog(strip: HTMLElement, dialog: HTMLDialogElement, dragged: () 
     at = (index + slides.length) % slides.length;
     const slide = slides[at] as HTMLElement;
     const small = slide.querySelector('img') as HTMLImageElement;
-    picture.src = slide.dataset.large ?? small.src;
-    picture.alt = small.alt;
+    showPhoto(picture, slide.dataset.large ?? '', slide.dataset.largeSize ?? '');
+    picture.setAttribute('aria-label', small.alt);
     caption.textContent = small.alt;
   };
 
@@ -80,7 +82,7 @@ function mountDialog(strip: HTMLElement, dialog: HTMLDialogElement, dragged: () 
     });
   });
   dialog.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => picture.removeAttribute('src'));
+  dialog.addEventListener('close', () => showPhoto(picture, '', ''));
   dialog.addEventListener('keydown', (event) => {
     if (event.key === 'ArrowRight') show(at + 1);
     if (event.key === 'ArrowLeft') show(at - 1);

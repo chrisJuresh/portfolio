@@ -24,6 +24,11 @@ await page.evaluate(() => {
   const scene = document.querySelector('.front-screen__scene');
   scrollTo({ top: (scene.offsetHeight - innerHeight) * 0.58, behavior: 'instant' });
 });
+await page.waitForFunction(() =>
+  Array.from(document.querySelectorAll('.front-screen__scene .photo')).every(
+    (photo) => photo.getClientRects().length === 0 || 'photoDrawn' in photo.dataset,
+  ),
+);
 await page.waitForTimeout(1500);
 await page.screenshot({
   path: fileURLToPath(new URL('../../portfolio/img/og.jpg', import.meta.url)),

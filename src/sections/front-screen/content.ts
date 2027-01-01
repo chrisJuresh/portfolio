@@ -29,7 +29,7 @@ const schema = z.object({
   }),
   /** The word that rises behind the skyline, and the link that goes to it. */
   projects: z.string().min(1),
-  /** In display order. `file` is a name under /portfolio/img/photos/. */
+  /** In display order. `file` is its name in design/photos/picks.json. */
   photos: z.object({
     label: z.string().min(1),
     items: z.array(z.object({ file: z.string().min(1), alt: z.string().min(1) })).min(3),

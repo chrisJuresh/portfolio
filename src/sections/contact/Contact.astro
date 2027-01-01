@@ -1,19 +1,12 @@
 ---
 // The last screen: an address over the estuary at dusk.
+import Photo from '../../kernel/Photo.astro';
 import { content } from './content';
 import './tokens.css';
 ---
 
 <section class="contact" id="contact" data-section="contact" aria-labelledby="contact-heading">
-  <img
-    class="contact__dusk"
-    src="/portfolio/img/scene/dusk-2400.avif"
-    srcset="/portfolio/img/scene/dusk-1200.avif 1200w, /portfolio/img/scene/dusk-2400.avif 2400w"
-    sizes="max(100vw, 130vh)"
-    alt=""
-    loading="lazy"
-    decoding="async"
-  />
+  <Photo class="contact__dusk" name="scene/dusk" />
   <div class="contact__words">
     <h2 class="contact__heading" id="contact-heading">{content.heading}</h2>
     <p class="contact__email"><a href={content.email.href}>{content.email.text}</a></p>
@@ -37,10 +30,8 @@ import './tokens.css';
   .contact__dusk {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 100%;
+    aspect-ratio: auto;
+    --photo-at: 50% 100%;
     mask-image: linear-gradient(transparent, #000 45%);
   }
 

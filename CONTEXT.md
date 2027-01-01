@@ -16,7 +16,7 @@ The head and the script that opens a deep link. It holds no composition.
 
 **Kernel**:
 What more than one Section uses: faces, colours, type, theme, Rests, the
-photograph dialog.
+photographs and their dialog.
 
 ## The Sections
 
@@ -52,6 +52,9 @@ Photographs of one thing, stacked with the best on top.
 
 **Strip**:
 The row of photographs in the résumé.
+
+**Sealed**:
+A photograph as it is kept: marked and encrypted, and never a file on the site.
 
 **Capture**:
 A picture of one of the author's apps as it runs, taken by

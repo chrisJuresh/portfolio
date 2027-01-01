@@ -5,6 +5,9 @@
   // to them is over a thousand errors.
   "include": [
     "scripts/feature/**/*",
+    "api/**/*.js",
+    "api/**/*.mjs",
+    "scripts/photos-local.mjs",
     "scripts/static-tree.mjs",
     "scripts/static-tree.test.mjs",
     "astro.config.mjs"

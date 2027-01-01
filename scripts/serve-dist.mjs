@@ -20,6 +20,7 @@
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { servesPhotographs } from './photos-local.mjs';
 import { contentType, deployedFile } from './static-tree.mjs';
 
 const dist = fileURLToPath(new URL('../dist', import.meta.url));
@@ -33,6 +34,7 @@ try {
 }
 
 createServer((request, response) => {
+  if (servesPhotographs(request, response)) return;
   const file = deployedFile(dist, request.url ?? '/', { statSync });
   if (!file) {
     response.statusCode = 404;

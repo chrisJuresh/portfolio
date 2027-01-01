@@ -6,6 +6,7 @@ in `checks/`. `pnpm check -- --no-build --only loads,words` while iterating.
 | Check | fails when |
 | --- | --- |
 | `loads` | a picture or a face does not arrive, or something logs an error |
+| `sealed` | a photograph is a file, one near the reader is not drawn, or a script can read one back |
 | `across` | the page is wider than the window |
 | `nightfall` | the scene does not open on the right sky or does not finish by `#projects` |
 | `ticks` | a tick, a flick or a key does not move the page exactly one Rest, or not back again |

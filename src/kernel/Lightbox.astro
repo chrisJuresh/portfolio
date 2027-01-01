@@ -3,7 +3,7 @@
 ---
 
 <dialog class="lightbox" aria-label="Photograph">
-  <img class="lightbox__picture" alt="" />
+  <span class="photo lightbox__picture" role="img" data-photo="" data-photo-size=""></span>
   <p class="lightbox__caption"></p>
 </dialog>
 
@@ -47,7 +47,8 @@
   .lightbox__picture {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    aspect-ratio: auto;
+    --photo-fit: contain;
   }
 
   .lightbox__caption {

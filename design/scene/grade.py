@@ -1,17 +1,16 @@
-"""Light both cut-outs twice, by day and by floodlight: portfolio/img/scene/."""
+"""Light both cut-outs twice, by day and by floodlight: work/, for photos/bake.py to seal."""
 import sys,pathlib,numpy as np,cv2
 from PIL import Image
 sys.path.insert(0,str(pathlib.Path(__file__).parents[1]))
-from sources import OUT,work
+from sources import work
 g=lambda x,s:cv2.GaussianBlur(x,(0,0),s)
 ss=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
 lin=lambda x:x**2.2
 enc=lambda x:np.clip(x,0,1)**(1/2.2)
 rng=np.random.default_rng(4)
-def save(rgb,al,name,ws):
+def save(rgb,al,name,w):
     o=Image.fromarray((np.dstack([np.clip(rgb,0,1),np.clip(al,0,1)])*255+.5).astype(np.uint8),'RGBA')
-    for w in ws:
-        r=o.resize((w,round(o.height*w/o.width)),Image.LANCZOS);r.save(OUT/f'scene/{name}-{w}.avif',quality=58,speed=3)
+    o.resize((w,round(o.height*w/o.width)),Image.LANCZOS).save(work(f'{name}.png'))
 def paul():
     a=np.array(Image.open(work('dome-cut.png'))).astype(np.float32)/255;H,W=a.shape[:2]
     a=a[int(H*.045):int(H*.90)];h=a.shape[0];C,A=a[...,:3],a[...,3]
@@ -24,7 +23,7 @@ def paul():
     A=A*(1-green*ss(.70,.76,y))
     day=enc(lin(C)*1.12);l=day@np.float32([.3,.59,.11]);day=l[...,None]+(day-l[...,None])*1.08
     day=np.clip((day-.5)*1.12+.5,0,1)*np.float32([1.02,1.0,.97])
-    save(day,A,'paul-day',(820,1500))
+    save(day,A,'paul-day',1700)
     # night. The overcast frame is close to pure albedo, so light it: a cold sky, and floodlamps on every ledge throwing up
     alb=lin(C)
     def lamp(base,reach,p):  # brightest at the ledge, falling upwards; nothing below
@@ -37,7 +36,7 @@ def paul():
     n=alb*F[...,None]*lampc*1.05+alb*np.float32([.030,.045,.095])*1.1
     bloom=g(np.clip(n-.35,0,1),22)*.9
     n=enc(n+bloom)
-    save(n,A,'paul-night',(820,1500))
+    save(n,A,'paul-night',1700)
 def eye():
     a=np.array(Image.open(work('eye-cut.png'))).astype(np.float32)/255;H,W=a.shape[:2];C,A=a[...,:3],a[...,3]
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32);X=xx/3;Y=yy/3   # preview units
@@ -51,7 +50,7 @@ def eye():
     sat=np.where(sky,.35,1.0)[...,None];d=l[...,None]+(d-l[...,None])*g(sat[...,0].astype(np.float32),6)[...,None]
     top=ss(380,470,Y)[...,None];lift=np.where(l>.5,1.08,.92)[...,None]
     d=np.clip(d*(lift*(1-top)+top),0,1)
-    save(d,AA,'eye-day',(900,1700))
+    save(d,AA,'eye-day',2200)
     # night
     cx,cy=531.,319.;r=np.hypot(X-cx,(Y-cy));
     rim=ss(212,222,r)*(1-ss(258,266,r));l0=l
@@ -90,6 +89,6 @@ def eye():
     n=n*An[...,None]
     out=n+glow;oa=np.clip(np.maximum(An,ga),0,1)
     rgb=enc(np.where(oa[...,None]>0.003,out/np.maximum(oa[...,None],.003),0))
-    save(rgb,oa*side*(1-ss(water+110,water+225,Y))*np.minimum(1,ss(0,60,Y)*1.0+(0)),'eye-night',(900,1700))
+    save(rgb,oa*side*(1-ss(water+110,water+225,Y))*np.minimum(1,ss(0,60,Y)*1.0+(0)),'eye-night',2200)
 paul()
 eye()

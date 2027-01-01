@@ -2,17 +2,18 @@
 // The résumé, and London behind it. Scrolling takes the scene from day to night
 // and lifts the word "Projects" behind the skyline. NOTES.md has what the
 // profile README's capture needs from this markup.
+import Photo from '../../kernel/Photo.astro';
+import { photoSize } from '../../kernel/photo-list';
 import { content } from './content';
 import './tokens.css';
 
 const listings = [content.work, content.education];
 const SCENE = '/portfolio/img/scene';
-const EAGER = 3;
 
 /** The two buildings, each photographed by day and relit for night. */
 const buildings = [
-  { name: 'wheel', file: 'eye', small: 900, large: 1700, width: 1700, height: 1382, sizes: '(min-width: 1080px) 54vw, 150vw' },
-  { name: 'dome', file: 'paul', small: 820, large: 1500, width: 1500, height: 1707, sizes: '(min-width: 1080px) 44vw, 112vw' },
+  { name: 'wheel', file: 'eye' },
+  { name: 'dome', file: 'paul' },
 ];
 ---
 
@@ -32,22 +33,17 @@ const buildings = [
       data-strip
     >
       {
-        content.photos.items.map((photo, index) => (
+        content.photos.items.map((photo) => (
           <button
             class="front-screen__slide"
             type="button"
             aria-label={`${photo.alt}, larger`}
-            data-large={`/portfolio/img/photos/${photo.file}-large.avif`}
+            data-large={`full/${photo.file}`}
+            data-large-size={photoSize(`full/${photo.file}`)}
+            data-photo-cover
           >
-            <img
-              src={`/portfolio/img/photos/${photo.file}.avif`}
-              alt={photo.alt}
-              width="660"
-              height="880"
-              loading={index < EAGER ? 'eager' : 'lazy'}
-              decoding="async"
-              draggable="false"
-            />
+            <Photo name={`strip/${photo.file}`} />
+            <img class="photo-words" alt={photo.alt} draggable="false" />
           </button>
         ))
       }
@@ -97,17 +93,7 @@ const buildings = [
       buildings.map((building) => (
         <div class={`front-screen__building front-screen__building--${building.name}`} aria-hidden="true">
           {['day', 'night'].map((light) => (
-            <img
-              class={`front-screen__${light}`}
-              src={`${SCENE}/${building.file}-${light}-${building.large}.avif`}
-              srcset={`${SCENE}/${building.file}-${light}-${building.small}.avif ${building.small}w, ${SCENE}/${building.file}-${light}-${building.large}.avif ${building.large}w`}
-              sizes={building.sizes}
-              width={building.width}
-              height={building.height}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
+            <Photo class={`front-screen__${light}`} name={`scene/${building.file}-${light}`} />
           ))}
         </div>
       ))
@@ -195,6 +181,7 @@ const buildings = [
   }
 
   .front-screen__slide {
+    position: relative;
     flex: none;
     width: var(--front-screen-photo);
     max-width: 78cqw;
@@ -208,11 +195,6 @@ const buildings = [
   .front-screen__slide:focus-visible {
     outline-offset: -4px;
     outline-color: #fff;
-  }
-
-  .front-screen__slide img {
-    width: 100%;
-    height: auto;
   }
 
   .front-screen__listing + .front-screen__listing {
@@ -354,12 +336,11 @@ const buildings = [
     bottom: 0;
   }
 
-  .front-screen__building img {
+  .front-screen__building > :is(.front-screen__day, .front-screen__night) {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
+    aspect-ratio: auto;
+    --photo-fit: fill;
   }
 
   .front-screen__building--dome {

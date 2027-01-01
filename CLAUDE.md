@@ -89,6 +89,7 @@ main checkout and does not run animations.
 | anything in `src/` | [`src/NOTES.md`](src/NOTES.md) |
 | the first screen's column, photographs or listings | [`docs/agents/external-capture.md`](docs/agents/external-capture.md): the profile README is cropped off them |
 | a picture | [`docs/agents/recapture.md`](docs/agents/recapture.md) |
+| a photograph, `api/` or `src/kernel/photos.ts` | [`docs/agents/photographs.md`](docs/agents/photographs.md): none of them is a file |
 | a Check | [`scripts/checks/NOTES.md`](scripts/checks/NOTES.md) |
 | `scripts/editor/`, or a pasted Annotation or Recording | [`scripts/editor/NOTES.md`](scripts/editor/NOTES.md) |
 
