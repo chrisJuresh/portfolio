@@ -116,7 +116,7 @@ async function readStrip(page) {
         const image = slide.querySelector('img');
         return {
           alt: image?.getAttribute('alt') ?? null,
-          src: image?.getAttribute('src') ?? null,
+          src: slide.querySelector('.photo')?.getAttribute('data-photo') ?? null,
         };
       }),
     };
@@ -127,13 +127,7 @@ async function readStrip(page) {
  * Where the corner eye's left edge lands, and where the strip's first
  * photograph does, in document coordinates and in one round trip.
  *
- * `backgroundPosition` is where the answer is, because the picture is a
- * background and its box is the whole band — there is no element to take a rect
- * off. Chromium computes the four-value form down to two, and the horizontal one
- * stays a LENGTH only while the offset is measured from `left`; measured from
- * `right` it comes back as a percentage, which parses to a plausible small
- * number and would make this assert nothing. So the unit is checked rather than
- * assumed — `pinned` is that check and not a formality.
+ * The eye is two pictures, one a theme, and the one on show is the one with a box.
  */
 async function readEye(page) {
   return page.evaluate(() => {
@@ -169,15 +163,13 @@ async function readEye(page) {
     const x = Number.parseFloat(getComputedStyle(probe).marginLeft);
     probe.remove();
 
-    const style = getComputedStyle(eye);
-    const position = style.backgroundPosition;
-    const across = position.trim().split(/\s+/)[0] ?? '';
-    const box = eye.getBoundingClientRect();
+    const box = Array.from(document.querySelectorAll('.kernel-corners :is(.eye, .eye-lit) .photo'))
+      .map((photo) => photo.getBoundingClientRect())
+      .find(({ width }) => width > 0);
+    if (!box) return { missing: 'neither of the corner eye\'s two pictures has a box' };
     return {
-      position,
-      pinned: across.endsWith('px'),
-      left: box.left + Number.parseFloat(across),
-      width: Number.parseFloat(style.backgroundSize),
+      left: box.left,
+      width: box.width,
       photograph: first.getBoundingClientRect().left,
       x,
     };
@@ -364,12 +356,6 @@ export const check = {
       const eye = await readEye(page);
       if ('missing' in eye) {
         failures.push(eye.missing);
-      } else if (!eye.pinned) {
-        failures.push(
-          `the corner eye's background-position begins '${eye.position}' — it is a share of the box less the ` +
-            'picture rather than a length, so it is no longer measured off the photographs at all and moves ' +
-            'every time --eye-w does',
-        );
       } else {
         const gap = eye.left - eye.photograph;
         if (Math.abs(gap - eye.x) > PLACED) {
@@ -543,13 +529,13 @@ export const check = {
         );
       }
       const filenamed = read.photographs.filter((one) => {
-        const stem = (one.src ?? '').split('/').pop()?.replace(/\.[a-z]+$/i, '') ?? '';
+        const stem = (one.src ?? '').split('/').pop() ?? '';
         return stem.length > 0 && (one.alt ?? '').includes(stem);
       });
       if (filenamed.length > 0) {
         failures.push(
           `${filenamed.length} photographs are described by their own filename — the first is ` +
-            `${filenamed[0]?.src ?? '(no src)'} with alt "${filenamed[0]?.alt ?? ''}"`,
+            `${filenamed[0]?.src ?? '(no photograph)'} with alt "${filenamed[0]?.alt ?? ''}"`,
         );
       }
       notes.push(`${read.photographs.length} photographs, each with its own alt text`);

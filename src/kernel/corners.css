@@ -121,7 +121,18 @@
   position: absolute;
   left: 0;
   right: 0;
+  overflow: clip;
   background-repeat: no-repeat;
+}
+
+/* A photograph that is not displayed is not asked for, so each theme fetches its own. */
+.kernel-corners .photo {
+  position: absolute;
+}
+
+:root:not([data-theme='dark']) .kernel-corners :is(.plate-lit .photo, .eye-lit .photo, .by-night),
+:root[data-theme='dark'] .kernel-corners :is(.plate .photo, .eye .photo, .by-day) {
+  display: none;
 }
 
 /* THE BREATH IS THE BAND'S. One animation, on the box every lit layer stands
@@ -226,14 +237,6 @@
   opacity: 0;
 }
 
-.kernel-corners .plate-lit {
-  background-image: var(--plate-lit-src);
-}
-
-.kernel-corners .eye-lit {
-  background-image: var(--eye-lit-src);
-}
-
 /* Dark only, for the sky's reason, and one strength per picture: the moon is
    high and to the right of the plate and nearly over the eye, and the two
    frames are not equally loud to begin with. */
@@ -251,8 +254,8 @@
   );
 }
 
-/* Width from the token, height auto from the file's own aspect — so the aspect
-   ratio lives in the file and the picture is never squeezed into a band it is
+/* Width from the token, height from the photograph's own aspect — so the aspect
+   ratio lives with the photograph and the picture is never squeezed into a band it is
    the wrong shape for. It overflows and the box does the cutting. The picture
    and the light on it share every line of this, and only the file and the
    opacity are each one's own. */
@@ -260,22 +263,28 @@
 .kernel-corners .plate-lit {
   top: 0;
   height: var(--plate-band);
-  background-position: left var(--plate-x) bottom calc(-1 * var(--plate-crop) * var(--plate-w));
-  background-size: var(--plate-w) auto;
+}
+
+.kernel-corners :is(.plate, .plate-lit) .photo {
+  left: var(--plate-x);
+  bottom: calc(-1 * var(--plate-crop) * var(--plate-w));
+  width: var(--plate-w);
 }
 
 .kernel-corners .plate {
-  background-image: var(--plate-src);
   opacity: var(--plate-opacity);
 }
 
 .kernel-corners .car {
   top: 0;
   height: var(--fold);
-  background-image: var(--car-src);
-  background-position: right var(--car-x) top calc(var(--car-y) - var(--car-crop) * var(--car-w));
-  background-size: var(--car-w) auto;
   opacity: var(--car-opacity);
+}
+
+.kernel-corners .car .photo {
+  right: var(--car-x);
+  top: calc(var(--car-y) - var(--car-crop) * var(--car-w));
+  width: var(--car-w);
 }
 
 /* THE CAR IS BACKLIT. The moon is behind it, so where the other two pictures
@@ -306,34 +315,23 @@
    the page rather than by comparing two spellings, so either number drifting
    fails the build from this end too.
 
-   --page-across AND NOT 50%: a percentage in `background-position` is a share
-   of the positioning area LESS the image, not of the box, so `50% - 13.5rem`
-   would move every time --eye-w did. --page-across is the page without the
-   scrollbar's gutter, which is the same box .kernel-corners spans and the same
-   one the column is centred in, so the two land on the same edge. */
+   --page-across is the page without the scrollbar's gutter, which is the same box
+   .kernel-corners spans and the same one the column is centred in, so the two
+   land on the same edge. */
 .kernel-corners .eye,
 .kernel-corners .eye-lit {
   /* --eye-column is declared on the band, above. */
   top: 0;
   height: calc(var(--fold) - var(--eye-y));
-  background-position:
-    left calc(var(--eye-column) + var(--eye-x))
-    bottom calc(-1 * var(--eye-crop) * var(--eye-w));
-  background-size: var(--eye-w) auto;
+}
+
+.kernel-corners :is(.eye, .eye-lit) .photo {
+  left: calc(var(--eye-column) + var(--eye-x));
+  bottom: calc(-1 * var(--eye-crop) * var(--eye-w));
+  width: var(--eye-w);
 }
 
 .kernel-corners .eye {
-  background-image: var(--eye-src);
   opacity: var(--eye-opacity);
 }
 
-/* NEITHER GHOST IS DRAWN IN THE DARK THEME: the moonlit ladder is the whole
-   picture there (THE PICTURES BY MOONLIGHT, above), and corners.ts sets
-   --plate-src and --eye-src to `none` in that theme so nothing is fetched for a
-   layer that would not paint. Hidden rather than removed, so the geometry the
-   `carousel` Check reads off .eye is still there to read. The car stays, as a
-   silhouette, above. */
-:root[data-theme='dark'] .kernel-corners .plate,
-:root[data-theme='dark'] .kernel-corners .eye {
-  visibility: hidden;
-}

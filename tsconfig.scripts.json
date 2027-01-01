@@ -34,6 +34,9 @@
   //                       cover" should be answerable by reading this line.
   "include": [
     "scripts/feature/**/*",
+    "api/**/*.js",
+    "api/**/*.mjs",
+    "scripts/photos-local.mjs",
     "scripts/static-tree.mjs",
     "scripts/static-tree.test.mjs",
     "astro.config.mjs"

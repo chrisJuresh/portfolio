@@ -1,6 +1,6 @@
 {
   "title": "The corner pictures",
-  "note": "The plate, the car and the eye: three photographs graded to one paper stock and cut to ladders of WebP under portfolio/img/: a light-theme print of each, the car's dark print, and for the plate and the eye the Moonlight's picture of each, which is what the dark theme shows of them. The Kernel's corners.ts picks a rung at run time, so a re-bake shows on the page as soon as this tree is rebuilt.",
+  "note": "The plate, the car and the eye: three photographs graded to one paper stock and sealed (docs/agents/photographs.md): a light-theme print of each, the car's dark print, and for the plate and the eye the Moonlight's picture of each, which is what the dark theme shows of them. A re-bake shows here as soon as this tree is rebuilt, and on the site once design/photos/seal.py --publish has run.",
   "needs": "the original frame. The raws are gitignored, so `source` has to point at your own copy; without one the run stops on `no such file` and nothing is written.",
   "run": [
     "python",

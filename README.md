@@ -91,8 +91,9 @@ than described. It is one document, served statically from Vercel.
 │   ├── kernel/         # faces, ground, theme, the Turn, corner pictures, effect stack
 │   └── sections/       # one folder per Section — see its NOTES.md
 ├── scripts/            # the build's own steps, the Checks, the Editor, `pnpm feature`
+├── api/                # the function the photographs come from — see docs/agents/photographs.md
 ├── portfolio/          # served verbatim, not built
-│   ├── img/            # web-optimised photographs
+│   ├── img/            # textures, project pictures and the link card; photographs are not files
 │   │   └── tex/        # the baked textures — see its README
 │   └── video/          # the Projects Panel's recordings — see docs/agents/recapture.md
 ├── projects/           # no page here any more — /projects 308s to /portfolio#projects
@@ -247,11 +248,9 @@ document without touching the page.
 Everything else — layout, palette, motion — is a Section's own folder, and
 `src/sections/NOTES.md` is the convention every one of them follows.
 
-Full-resolution photo originals are deliberately untracked (see
-`.gitignore`); the repo carries only the optimised web copies in
-`portfolio/img/`, which keeps the repository lean and deploys fast. To
-optimise new originals: Pillow — `ImageOps.exif_transpose`, resize to
-800 px wide, quality 82, progressive JPEG (~110 KB each).
+The photographs are in no repository and at no address. Originals stay in the
+ignored `portfolio/photos/`, and the page is sent a marked copy made for each
+visit: [`docs/agents/photographs.md`](docs/agents/photographs.md).
 
 ## Typography
 

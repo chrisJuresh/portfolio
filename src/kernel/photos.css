@@ -1,0 +1,38 @@
+/* A photograph, which photos.ts draws. It takes the shape of the picture unless the Section
+   says otherwise, and --photo-fit and --photo-at are its object-fit and object-position. */
+:where(.photo) {
+  display: block;
+  position: relative;
+  overflow: clip;
+  aspect-ratio: var(--photo-shape);
+}
+
+.photo,
+[data-photo-cover] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* Over a photograph that says something: it carries the words, and it is what a right click
+   finds. It has no picture until the photograph is drawn, which the profile README's capture
+   waits for. */
+.photo-words {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+/* While a picture of the screen may be being taken; see photos.ts. */
+[data-photos-away] .photo {
+  visibility: hidden !important;
+}
+
+@media print {
+  .photo {
+    display: none !important;
+  }
+}

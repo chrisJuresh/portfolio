@@ -5,6 +5,10 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build",
   "outputDirectory": "dist",
+  "regions": ["lhr1"],
+  "functions": {
+    "api/photos.js": { "memory": 2048, "maxDuration": 20, "includeFiles": "api/_photos/list.json" }
+  },
   "redirects": [
     { "source": "/projects", "destination": "/portfolio#projects", "permanent": true },
     { "source": "/projects/", "destination": "/portfolio#projects", "permanent": true },
@@ -17,6 +21,16 @@
     { "source": "/portfolio/catalogue", "destination": "/portfolio" }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noimageindex, noai, noimageai" },
+        { "key": "TDM-Reservation", "value": "1" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Permissions-Policy", "value": "display-capture=()" },
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" }
+      ]
+    },
     {
       "source": "/_astro/(.*)",
       "headers": [

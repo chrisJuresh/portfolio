@@ -2,7 +2,8 @@
 
 The cut-out RGBA PNGs `build-plate.py` develops the three corner pictures from.
 **Ignored** — 20MB each, and derivatives of the personal library `photos/` is
-ignored for. What ships is the ladder in `portfolio/img/`, which is committed.
+ignored for. What ships is sealed
+(`docs/agents/photographs.md`).
 
 ```bash
 python design/plate/build-plate.py design/plate/sources/<file> [plate|car|eye]
@@ -24,10 +25,9 @@ because it is a hand cut-out and not re-derivable. Do not hand it to the script.
 
 ## How to check a guess without trusting this table
 
-Run the build for that picture and read `git status`. The pipeline is
-deterministic, so the right source rebuilds `design/plate/<stem>-source.webp` and
-that picture's light ladder **byte-identically** — they come back unmodified. A
-wrong source changes them.
+Run the build for that picture and read `git diff api/_photos/list.json`. The
+pipeline is deterministic, so the right source gives each picture the version it
+already had, and a wrong one changes them.
 
 That is a better test than comparing pixels: `<stem>-source.webp` is lossy WebP
 with alpha and the encoder discards RGB under transparent pixels, so a naive

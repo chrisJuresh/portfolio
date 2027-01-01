@@ -19,15 +19,16 @@
 
   /* MASKED BY WHAT STANDS IN FRONT OF IT. The two lit pictures breathe down to
      a third of themselves, and at the trough a star behind the dome would show
-     through it at two thirds — so the pictures' own alpha is taken out of the
-     sky, file for file and position for position with the layers that draw
-     them, and a star is behind a building at every moment of the breath. Then
+     through it at two thirds — so the pictures' own shapes are taken out of
+     the sky, position for position with the layers that draw them (the shape
+     alone is a plain file, design/plate/build-plate.py: a mask has to have an
+     address and a photograph has none), and a star is behind a building at every moment of the breath. Then
      the glare round the moon, and the foot, which dissolves the sky before the
      band ends so there is no line for the reader to scroll past.
 
      The layers composite bottom up: the three pictures unioned, the moon's
-     clearing less that union, and the foot over the result. A picture's layer
-     is `none` until corners.ts has resolved its rung, and a `none` layer is a
+     clearing less that union, and the foot over the result. A shape is
+     `none` where corners.ts has left its picture out, and a `none` layer is a
      transparent one, which takes nothing out. The plate and the eye are
      measured against the band's foot rather than their own boxes' — the same
      place while --plate-y and --eye-y are 0, and a sliver of sky under the
@@ -39,9 +40,9 @@
       transparent 0%,
       #000 100%
     ),
-    var(--plate-lit-src),
-    var(--car-src),
-    var(--eye-lit-src);
+    var(--plate-shape),
+    var(--car-shape),
+    var(--eye-shape);
   mask-composite: intersect, subtract, add, add, add;
   mask-repeat: no-repeat;
   mask-size:

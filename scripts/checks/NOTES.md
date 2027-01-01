@@ -96,6 +96,7 @@ cannot be verified there even by hand.
 | ---------------- | --------------------------------------------------------------------------- |
 | `across`         | anything reaches past the page across in any of the three compositions — a box sized from a viewport unit counts a scrollbar's gutter, and the root's clip then hides what it cost |
 | `assets`         | anything the page fetches 404s or never answers, in either theme, with every Effect Stack layer lit |
+| `sealed`         | a photograph is a file, one near the reader is not drawn, or a script can read one back off its canvas |
 | `carousel`       | the photograph strip's Timeline is not where the strip is, either end of it comes off the text column, the corner eye stops being measured off that same edge, the arrow keys or the focus ring go, the dissolve stops following the Timeline, or the one-screen budget stops affording a photograph |
 | `console`        | anything logs an error or throws, including across a theme flip — warnings deliberately not, because on this page they are nearly always Chromium's own |
 | `faces`          | a declared `@font-face` will not load, or no face Token names a declared family |
@@ -569,11 +570,8 @@ Three boundaries, stated because a green run is otherwise read as more than it i
 None is a gap to be closed casually — each would cost more machinery than the
 failure it would catch.
 
-**`assets` covers what the page fetched, not every file it names.** A rung of a
-corner picture that exists in the tree and is not asked for at this viewport and
-this pixel ratio is not checked. Widening it means walking the CSS for `url()`s or
-rendering the whole rung grid; a missing rung surfaces the moment a display asks
-for it, and `assets` catches it then.
+**`assets` covers what the page fetched, not every file it names**, and the photographs
+are `sealed`'s. Made-up pictures stand in for them in every Check.
 
 **`moments` reads the first element behind each mark.** A Section that marks six
 elements and wires up only the first still satisfies "something moves". What this

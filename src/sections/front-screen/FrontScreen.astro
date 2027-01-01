@@ -2,6 +2,7 @@
 // The Front Screen. NOTES.md is the reasoning: the one-screen budget, the Cut
 // Title's two regimes, what is deliberately not here yet, and which numbers are
 // Tokens and which are measurements of the drawing.
+import Photo from '../../kernel/Photo.astro';
 import { content } from './content';
 import { TOGGLE } from './theme-toggle';
 import drawing from './assets/cut-title.svg?raw';
@@ -32,30 +33,6 @@ const listings = [
   { key: 'education', listing: content.education },
 ];
 
-/**
- * Where the photographs' bytes are, and the ONE LINE in this Section that knows.
- *
- * `/portfolio/img/` is not built by anything — it is laid into dist/ beside the
- * document by scripts/assemble-dist.mjs, which is what lets 15 MB of photographs
- * be served without passing through a bundler. `src/kernel/corners.ts` says the
- * same thing about the corner pictures.
- *
- * No `?v=` digest, and that is the live page's own posture for these files
- * rather than an omission: a photograph here is never re-baked, it is replaced by
- * a differently named one. The corner ladder carries a digest because the
- * generator rewrites the same filenames.
- */
-const PHOTO_BASE = '/portfolio/img/';
-
-/**
- * How many photographs are fetched before the reader has asked for any.
- *
- * The strip is a horizontal scroller, so everything past the second one is off
- * to the right and `loading="lazy"` is honoured on that axis too. Two, because
- * the first is on screen at first paint and the second is the one the dissolve
- * reaches over.
- */
-const EAGER = 2;
 ---
 
 {/* data-section is the loader's handle, and `id` is the Section's deep link —
@@ -111,13 +88,10 @@ const EAGER = 2;
         {
           content.photos.items.map((photo, index) => (
             <figure class="front-screen__slide" data-front-screen-slide style={`--front-screen-at: ${index}`}>
-              <img
-                src={`${PHOTO_BASE}${photo.file}`}
-                alt={photo.alt}
-                loading={index < EAGER ? undefined : 'lazy'}
-                decoding="async"
-                draggable="false"
-              />
+              {/* No address to fetch it from: photos.ts asks for a copy and draws it, and the
+                  empty picture over it is where its words are. */}
+              <Photo class="front-screen__picture" name={`strip/${photo.file.replace('.jpg', '')}`} />
+              <img class="photo-words" alt={photo.alt} draggable="false" />
             </figure>
           ))
         }
@@ -571,7 +545,7 @@ const EAGER = 2;
     .front-screen__location,
     .front-screen__intro > p,
     .front-screen__slide,
-    .front-screen__slide img,
+    .front-screen__picture,
     .front-screen__bar,
     .front-screen__heading,
     .front-screen__entry,
@@ -636,7 +610,7 @@ const EAGER = 2;
       animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
     }
 
-    .front-screen__slide img {
+    .front-screen__picture {
       --front-screen-in-at: var(--front-screen-slide-in);
       --front-screen-in-for: 0.52;
       animation-name: front-screen-picture-in;
@@ -1041,6 +1015,7 @@ const EAGER = 2;
   /* `overflow: clip`, so the picture can be scaled inside its own box — by the
      reveal, and under the pointer — without the box or its neighbours moving. */
   .front-screen__slide {
+    position: relative; /* for .photo-words */
     flex: 0 0 auto;
     margin: 0;
     height: 100%;
@@ -1049,13 +1024,9 @@ const EAGER = 2;
     overflow: clip;
   }
 
-  .front-screen__slide img {
-    display: block;
+  .front-screen__picture {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    user-select: none;
-    -webkit-user-drag: none;
     transition: scale var(--front-screen-slide-lean) cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -1065,7 +1036,7 @@ const EAGER = 2;
      "under", and a tap would leave the picture stuck in — and a reader who has
      not asked for stillness. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .front-screen__photos:not(.is-dragging) .front-screen__slide:hover img {
+    .front-screen__photos:not(.is-dragging) .front-screen__slide:hover .front-screen__picture {
       scale: var(--front-screen-slide-lean-by);
     }
   }
