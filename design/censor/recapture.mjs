@@ -2,13 +2,14 @@
  * Films the photo vault for the Projects Panel. docs/agents/recapture.md is how to use it.
  *
  *   node design/censor/recapture.mjs <a scratch folder, for pictures to look at>
- *   node design/censor/recapture.mjs <a scratch folder> --stills    only the stills, and only there
+ *   node design/censor/recapture.mjs <a scratch folder> --if-new    nothing, if it still looks as it did
  *
  * One screenshot for each place the page passes through, so a slow machine makes the filming
  * slower and not the clip.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { link, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -16,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import { STILLS, VIEWS } from './capture-frame.mjs';
-import { choosePhotos, drawn, openVault } from './vault-page.mjs';
+import { choosePhotos, drawn, openVault, unanswered } from './vault-page.mjs';
 
 const REPO = fileURLToPath(new URL('../../', import.meta.url));
 const VIDEO = join(REPO, 'portfolio/video');
@@ -56,6 +57,7 @@ async function open(browser, name, photos, scale) {
   if (looks.theme !== 'light') fail(`${name}: the page is ${looks.theme}, not light`);
   if (!looks.header.includes('Best photos')) fail(`${name}: not sorted by Best photos. It says "${looks.header}"`);
   if (looks.top !== view.top) fail(`${name}: the toolbar or title is ${looks.top}px down and not ${view.top}`);
+  if (unanswered.get(page).length) fail(`${name}: the interface now asks for what design/censor/ has no answer to: ${unanswered.get(page).join(', ')}`);
   return page;
 }
 
@@ -70,6 +72,21 @@ async function still4k(browser, name, photos, folder) {
   await ffmpeg('-i', png, '-c:v', 'libwebp', '-quality', '86', webp);
   await rm(png);
   return webp;
+}
+
+/** How much of a still has to have changed by more than encoding it again does, in levels of 255. */
+const ENOUGH = 0.0015;
+const LEVELS = 20;
+async function share(before, after) {
+  if (!existsSync(before)) return 1;
+  const pixels = async (file) => (await run('ffmpeg', ['-v', 'error', '-i', file, '-vf', 'scale=630:-2:flags=area,format=rgb24', '-f', 'rawvideo', '-'], { encoding: 'buffer', maxBuffer: 1e8 })).stdout;
+  const [one, other] = await Promise.all([pixels(before), pixels(after)]);
+  if (one.length !== other.length) return 1;
+  let changed = 0;
+  for (let at = 0; at < one.length; at += 3) {
+    if ([0, 1, 2].some((channel) => Math.abs(one[at + channel] - other[at + channel]) > LEVELS)) changed += 1;
+  }
+  return changed / (one.length / 3);
 }
 
 /** Film one view into `portfolio/video/`. */
@@ -132,12 +149,15 @@ const shots = resolve(process.argv[2] ?? fail('say where to put the pictures to 
 if (shots.startsWith(resolve(REPO)) || /[\\/]Documents[\\/]photos/i.test(shots)) fail(`${shots} is inside a repository, and these are photographs`);
 await mkdir(shots, { recursive: true });
 
-const photos = await choosePhotos();
+const photos = choosePhotos();
 const browser = await chromium.launch();
-if (process.argv.includes('--stills')) {
-  console.log((await Promise.all(Object.keys({ ...VIEWS, ...STILLS }).map((name) => still4k(browser, name, photos, shots)))).join('\n'));
-  await browser.close();
-  process.exit(0);
+if (process.argv.includes('--if-new')) {
+  const shares = await Promise.all(Object.keys({ ...VIEWS, ...STILLS }).map(async (name) => share(join(VIDEO, `${(VIEWS[name] ?? STILLS[name]).file}-4k.webp`), await still4k(browser, name, photos, shots))));
+  console.log(`different from the last film: ${shares.map((one) => `${(100 * one).toFixed(2)}%`).join(', ')}`);
+  if (shares.every((one) => one < ENOUGH)) {
+    await browser.close();
+    process.exit(0);
+  }
 }
 const hash = createHash('sha256');
 for (const files of await Promise.all([

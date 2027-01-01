@@ -68,7 +68,7 @@ const RECORDING_BASE = '/portfolio/video/';
  * in the Kernel is: the Editor's business is a word the author chose, and this is
  * a digest a tool prints. Nothing here is authored.
  */
-const VERSION = '?v=b1f890e5';
+const VERSION = '?v=1ba2abe3';
 
 /**
  * The two recordings, and the one that is on a phone's screen. A phone is shown the app as a

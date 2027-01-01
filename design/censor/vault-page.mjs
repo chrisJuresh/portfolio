@@ -1,31 +1,28 @@
 /**
- * The photo vault, opened the way the clips show it.
+ * The photo vault, opened the way the clips show it, with no vault: GitHub films it
+ * (.github/workflows/wall.yml), and nothing of the owner's is reached from there.
  *
- * The grid is the photographs in wall.json and no others: the owner's rule, so that filming
- * again, which nobody looks at first, shows a new interface and never a new photograph. The
- * vault's own filters can still take one out: what is shown is of nobody, less any with a friend
- * or somebody named in it. The first filter does not cover the second, because it does not count
- * passers-by. A picture that is not in that grid is refused, at any address, and so is anything
- * that is not a read.
- *
- * The interface is the one on the photos repository's `main`, whatever this computer runs.
+ * The interface is the one on the photos repository's `main`. The grid is the photographs in
+ * wall.json and no others: the owner's rule, so that filming again, which nobody looks at first,
+ * shows a new interface and never a new photograph. They are in wall/, each at the size the
+ * clips draw it and no larger, and answers.json is what the vault says besides. pack.mjs makes
+ * all three. Anything else the interface asks for is a reason not to film: see `unanswered`.
  */
 import { execFile } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { STILLS, VIEWS } from './capture-frame.mjs';
 
-const VAULT = 'http://127.0.0.1:8770';
+const ADDRESS = 'http://vault.localhost';
 const PHOTOS = process.env.PHOTOS_REPO ?? join(homedir(), 'Documents/photos');
+export const PICTURES = fileURLToPath(new URL('./wall/', import.meta.url));
+const read = (name) => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 
-/** Each photograph by content hash, in its order, and how many its stack is drawn as. */
-const WALL = JSON.parse(readFileSync(new URL('./wall.json', import.meta.url), 'utf8'));
-
-/** The thumbnail, the two larger copies and the full size, by content hash. */
+/** Any of the sizes the vault has a photograph in, by content hash. */
 const RENDITION = /^\/[tmdx]\/([0-9a-f]{64})\.(?:webp|avif)$/;
-const TEXT = /^(?:text\/|application\/(?:json|javascript|manifest\+json)|image\/svg\+xml|font\/)/;
 
 /* `!important` because the vault writes --header-top inline on the root. */
 const roomAtTheTop = ({ top }) => `
@@ -33,31 +30,13 @@ const roomAtTheTop = ({ top }) => `
   header.title { padding-top: ${top}px !important; }
 `;
 
-/** Every page of a listing. */
-async function listing(query) {
-  const photos = [];
-  let cursor = '';
-  for (;;) {
-    const answer = await fetch(`${VAULT}/api/photos?sort=best&limit=100&people=nobody&${query}${cursor}`);
-    if (!answer.ok) throw new Error(`the vault answered ${answer.status} to ${query}: ${await answer.text()}`);
-    const page = await answer.json();
-    photos.push(...page.photos);
-    if (!page.next) break;
-    cursor = `&before=${page.next.before}&before_id=${page.next.before_id}`;
-  }
-  return photos;
-}
-
 /**
- * The photographs of the grid, as the vault lists them. What shows behind a stack is its own
- * cover again, because the others in it are not in wall.json.
+ * The photographs of the grid, as the vault would list them. wall.json has each one's hash, how
+ * many its stack is drawn as, and its size. What shows behind a stack is its own cover again,
+ * because the others in it are not in wall.json.
  */
-export async function choosePhotos() {
-  const [friends, stacks] = await Promise.all([listing('person=friends'), listing('stack=on')]);
-  const known = new Set(friends.map((one) => one.s));
-  const listed = new Map(stacks.flatMap((one) => [one, ...(one.m ?? [])]).map((one) => [one.s, one]));
-  return WALL.filter(([s]) => listed.has(s) && !known.has(s)).map(([s, deep], at) => {
-    const { w, h } = listed.get(s);
+export function choosePhotos() {
+  return read('./wall.json').map(([s, deep, w, h], at) => {
     const m = Array.from({ length: deep }, (_, behind) => ({ id: -(at * 10 + behind + 1), s, w, h }));
     return deep > 1 ? { ...m[0], n: deep, m } : m[0];
   });
@@ -72,33 +51,38 @@ async function released(pathname) {
   return { body: stdout, contentType: `${type}; charset=utf-8` };
 }
 
+/** What each page asked for that there is no answer to here. */
+export const unanswered = new WeakMap();
+
 /** A page at the top of that grid: stacked, sorted, nothing open, every picture in sight drawn. */
 export async function openVault(browser, name, photos, { theme = 'light', scale = VIEWS[name]?.scale } = {}) {
   const view = VIEWS[name] ?? STILLS[name];
   const { width, height } = view;
-  const allowed = new Set(photos.map((one) => one.s));
+  const listed = new Set(photos.map((one) => one.s));
+  const answers = read('./answers.json');
   /* The vault's CSP refuses an injected style. */
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale, bypassCSP: true, serviceWorkers: 'block' });
+  unanswered.set(page, []);
 
   await page.route('**/*', async (route) => {
-    const { pathname } = new URL(route.request().url());
-    if (route.request().method() !== 'GET') return route.abort();
-    if (allowed.has(RENDITION.exec(pathname)?.[1])) return route.continue();
+    const { pathname, searchParams } = new URL(route.request().url());
+    const hash = RENDITION.exec(pathname)?.[1];
+    if (listed.has(hash) && existsSync(join(PICTURES, `${hash}.webp`))) return route.fulfill({ path: join(PICTURES, `${hash}.webp`), contentType: 'image/webp' });
+    if (pathname === '/api/facets') return route.fulfill({ json: answers.facets });
+    if (pathname === '/api/photos') return route.fulfill({ json: { ...answers.photos, sort: searchParams.get('sort'), photos, next: null } });
+    /* Coarse textures for a grid that is moving fast. Without them it draws the pictures. */
+    if (pathname === '/g') return route.abort();
     const file = await released(pathname);
     if (file) return route.fulfill(file);
-    const response = await route.fetch();
-    if (pathname === '/api/photos' && response.ok()) {
-      /* The counts stay the vault's own. */
-      return route.fulfill({ response, json: { ...(await response.json()), photos, next: null } });
-    }
-    return TEXT.test(response.headers()['content-type'] ?? '') ? route.fulfill({ response }) : route.abort();
+    unanswered.get(page).push(`${route.request().method()} ${pathname}`);
+    return route.abort();
   });
   await page.addInitScript((chosen) => {
     localStorage.setItem('photos.stack', JSON.stringify({ on: true, level: null }));
     localStorage.setItem('photos.theme', chosen);
   }, theme);
 
-  await page.goto(VAULT);
+  await page.goto(ADDRESS);
   await page.addStyleTag({ content: roomAtTheTop(view) });
 
   /* The vault keeps the sort nowhere, so it has to be pressed. A phone's sheet stays up until
