@@ -87,6 +87,25 @@ Five captures of the real map share a centre, each one and a half zoom levels in
 the last, and scale together. `FACTOR` in the component and `LEVELS` in
 `design/captures/shoot.mjs` have to agree.
 
+## Opening Book
+
+The app lights its model of a map by the side you pick, so the Section is a day on one map.
+Nine pictures from one camera, `sun-0` to `sun-8`, give way to each other as the sun crosses.
+
+- `SUN` in the component and in `design/captures/book-page.mjs` have to agree: it is how far
+  the sun has come in each picture.
+- **The nine are added together (`plus-lighter`) and not laid over each other**, or the soft
+  shadows round the model go dark twice on the way.
+- **They are kept drawn, and decoded at once.** Each has a tenth of a second, and a picture
+  that starts decoding when it is wanted leaves a gap where the model was. A screenshot of a
+  Rest does not show it: film a tick.
+- `throws` and `smoke` are only what the throws add, to lie on top of `sun-8`.
+- `places.json` is where the app puts its five best places to defend. The capture writes it.
+- It is dark on both themes, like everything under the first screen, so it uses the app's two
+  dark looks and not its light ones.
+- **The tablet's page is private.** The picture and the words show what the player gets, a
+  lineup for the moment, and nothing about how. Keep both that way, and this file too.
+
 ## Catalogue and Contact
 
 The Catalogue is two projects with a picture and the rest as a list. Contact is the

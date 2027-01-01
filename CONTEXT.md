@@ -32,6 +32,10 @@ app and stacks itself there.
 The restaurant map, shown as one fall from the whole of London to one
 table.
 
+**Opening Book**:
+The Counter-Strike site, shown as one day on one map: sunrise for the
+defenders, sunset for the attackers, and then the tablet.
+
 **Catalogue**:
 The other projects, two with a picture and the rest as a list.
 

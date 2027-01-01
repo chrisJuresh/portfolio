@@ -20,6 +20,7 @@
     { "source": "/portfolio/projects", "destination": "/portfolio" },
     { "source": "/portfolio/photo-gallery", "destination": "/portfolio" },
     { "source": "/portfolio/eater-map", "destination": "/portfolio" },
+    { "source": "/portfolio/opening-book", "destination": "/portfolio" },
     { "source": "/portfolio/catalogue", "destination": "/portfolio" },
     { "source": "/portfolio/contact", "destination": "/portfolio" }
   ],

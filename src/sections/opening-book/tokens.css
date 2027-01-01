@@ -1,0 +1,7 @@
+.opening-book {
+  /* How long the day on the map takes, from sunrise to the tablet. */
+  --opening-book-hold: 420svh;
+  /* The app's own ground for each side. */
+  --opening-book-sunrise: #14243a;
+  --opening-book-sunset: #2b1c1a;
+}

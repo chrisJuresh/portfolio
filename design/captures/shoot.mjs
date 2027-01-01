@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Photograph the four apps for the page, into design/work/. bake.py does the rest.
+ * Photograph the apps for the page, into design/work/. bake.py does the rest.
  *
- *   node design/captures/shoot.mjs [vault] [films] [tf2] [map]
+ *   node design/captures/shoot.mjs [vault] [films] [tf2] [map] [book]
  *
  * The vault has to be answering on this machine; the others are the public sites.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { book } from './book-page.mjs';
 import { VIEWS, choosePhotos, openVault, places } from './vault-page.mjs';
 
 const work = fileURLToPath(new URL('../work/', import.meta.url));
@@ -80,6 +81,7 @@ const SHOTS = {
   films: () => site('films', 'https://demo.films.chrisj.uk', '.topstrip'),
   tf2: () => site('tf2', 'https://tf2-cosm.vercel.app'),
   map,
+  book: () => book(work),
 };
 const asked = process.argv.slice(2);
 const names = asked.length > 0 ? asked : Object.keys(SHOTS);

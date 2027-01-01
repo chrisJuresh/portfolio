@@ -1,0 +1,820 @@
+---
+// One day on one map. The app lights its model by the side you pick, so the sun comes up on
+// the defenders, crosses, and goes down on the attackers, whose throws fly. One of them is
+// then shown as it was filmed, and last the tablet.
+import { content } from './content';
+import places from './places.json';
+import './tokens.css';
+
+/** How far the sun has come in each picture, which SUN in design/captures/book-page.mjs has
+ *  to agree with, and the part of the pinned scroll it crosses in. */
+const SUN = [0, 0.08, 0.18, 0.32, 0.5, 0.68, 0.82, 0.92, 1];
+const START = 0.03;
+const END = 0.28;
+
+const pct = (value: number) => `${Number((value * 100).toFixed(2))}%`;
+const at = (index: number) => pct(START + (SUN[index] ?? 0) * (END - START));
+
+/** Each picture of the light gives way to the next. The two are added together and not laid
+ *  one over the other, or the shadows round the model would be dark twice on the way. */
+const crossing = SUN.map((_, index) => {
+  const last = SUN.length - 1;
+  const before = index === 0 ? '0%{opacity:1}' : `0%,${at(index - 1)}{opacity:0}`;
+  const after = index === last ? '100%{opacity:1}' : `${at(index + 1)},100%{opacity:0}`;
+  return `@keyframes opening-book-sun-${index}{${before}${at(index)}{opacity:1}${after}}`;
+}).join('');
+
+const picture = (name: string, size: 'wide' | 'tall') => `/portfolio/img/book/${name}-${size}.avif`;
+---
+
+<section class="opening-book" id="opening-book" data-section="opening-book" data-rests="0 0.4 0.7 1" aria-labelledby="opening-book-title">
+  <div class="opening-book__stage">
+    <div class="opening-book__sky" aria-hidden="true">
+      <i class="opening-book__dusk"></i>
+      <i class="opening-book__glow opening-book__glow--sunrise"></i>
+      <i class="opening-book__glow opening-book__glow--sunset"></i>
+    </div>
+    <div class="opening-book__model opening-book__crossing" aria-hidden="true">
+      {
+        SUN.map((_, index) => (
+          <picture>
+            <source media="(max-aspect-ratio: 4/5)" srcset={picture(`sun-${index}`, 'tall')} width="960" height="675" />
+            <img
+              style={`animation-name:opening-book-sun-${index}`}
+              src={picture(`sun-${index}`, 'wide')}
+              width="1920"
+              height="1350"
+              alt=""
+              loading="lazy"
+              decoding="sync"
+              fetchpriority={index === 0 ? 'high' : undefined}
+            />
+          </picture>
+        ))
+      }
+    </div>
+    <div class="opening-book__shade" aria-hidden="true"></div>
+
+    <div class="opening-book__part">
+      <div class="opening-book__model opening-book__model--sunrise" role="img" aria-label={content.sunriseAlt}>
+        <picture class="opening-book__still">
+          <source media="(max-aspect-ratio: 4/5)" srcset={picture('sun-0', 'tall')} width="960" height="675" />
+          <img src={picture('sun-0', 'wide')} width="1920" height="1350" alt="" loading="lazy" decoding="async" />
+        </picture>
+        {
+          places.map(({ name, x, y, yaw }) => (
+            <span class="opening-book__mark" style={`left:${pct(x)};top:${pct(y)};--yaw:${yaw}deg`}>
+              <span class="opening-book__name">{name}</span>
+            </span>
+          ))
+        }
+      </div>
+      <div class="opening-book__words opening-book__words--first">
+        <h3 class="title opening-book__title" id="opening-book-title">{content.title}</h3>
+        <p class="prose">{content.copy}</p>
+        <p class="prose"><a href={content.link.href}>{content.link.text}</a></p>
+      </div>
+    </div>
+
+    <div class="opening-book__part">
+      <div class="opening-book__model opening-book__model--sunset" role="img" aria-label={content.sunsetAlt}>
+        <picture class="opening-book__still">
+          <source media="(max-aspect-ratio: 4/5)" srcset={picture('sun-8', 'tall')} width="960" height="675" />
+          <img src={picture('sun-8', 'wide')} width="1920" height="1350" alt="" loading="lazy" decoding="async" />
+        </picture>
+        <div class="opening-book__flight">
+          <picture class="opening-book__throws">
+            <source media="(max-aspect-ratio: 4/5)" srcset={picture('throws', 'tall')} width="960" height="675" />
+            <img src={picture('throws', 'wide')} width="1920" height="1350" alt="" loading="lazy" decoding="async" />
+          </picture>
+        </div>
+        <span class="opening-book__name opening-book__name--target">{content.target}</span>
+      </div>
+      <div class="opening-book__words opening-book__words--second">
+        <p class="opening-book__line">{content.sides}</p>
+        <p class="prose">{content.smokes}</p>
+      </div>
+    </div>
+
+    <div class="opening-book__part">
+      <picture class="opening-book__model opening-book__smoke" aria-hidden="true">
+        <source media="(max-aspect-ratio: 4/5)" srcset={picture('smoke', 'tall')} width="960" height="675" />
+        <img src={picture('smoke', 'wide')} width="1920" height="1350" alt="" loading="lazy" decoding="async" />
+      </picture>
+      <div class="opening-book__words opening-book__words--third">
+        <div class="opening-book__film">
+          <figure>
+            <div class="frame opening-book__aim">
+              <img src="/portfolio/img/book/aim.avif" width="960" height="540" alt={content.aim.alt} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>{content.aim.caption}</figcaption>
+          </figure>
+          <figure>
+            <div class="frame">
+              <img src="/portfolio/img/book/land.avif" width="640" height="360" alt={content.land.alt} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>{content.land.caption}</figcaption>
+          </figure>
+        </div>
+        <p class="opening-book__line">{content.film}</p>
+        <p class="prose">{content.check}</p>
+      </div>
+    </div>
+
+    <div class="opening-book__part">
+      <picture class="frame opening-book__tablet">
+        <source media="(max-aspect-ratio: 4/5)" srcset={picture('tablet', 'tall')} width="1000" height="1097" />
+        <img src={picture('tablet', 'wide')} width="1600" height="1120" alt={content.tabletAlt} loading="lazy" decoding="async" />
+      </picture>
+      <div class="opening-book__words opening-book__words--fourth">
+        <p class="opening-book__line">{content.tablet}</p>
+        <p class="prose">{content.voice}</p>
+      </div>
+    </div>
+    <p class="opening-book__credit">{content.credit}</p>
+  </div>
+</section>
+
+<style is:inline set:html={crossing} />
+
+<style>
+  .opening-book {
+    container-type: inline-size;
+    background: var(--dark);
+  }
+
+  /* Standing still: the same four things down the page, and the ground goes from one side's
+     colour to the other's on the way. --model is how wide the model is, and --words the
+     column beside it. */
+  .opening-book__stage {
+    --model: min(68cqw, 118svh);
+    --words: max(27cqw, min(31rem, 100cqw - var(--model) - var(--gutter) * 2));
+    position: relative;
+    overflow: clip;
+    padding-bottom: 2.5rem;
+    background: linear-gradient(
+      var(--dark),
+      var(--opening-book-sunrise) 9%,
+      var(--opening-book-sunrise) 20%,
+      var(--opening-book-sunset) 36%,
+      var(--opening-book-sunset) 90%,
+      var(--dark)
+    );
+  }
+
+  .opening-book__part {
+    display: grid;
+    grid-template-columns: var(--model) var(--words);
+    justify-content: center;
+    align-items: center;
+    padding: 6svh var(--gutter) 6svh 0;
+  }
+
+  .opening-book__model {
+    position: relative;
+    grid-area: 1 / 1;
+    aspect-ratio: 64 / 45;
+  }
+
+  .opening-book__model img {
+    width: 100%;
+    height: auto;
+  }
+
+  .opening-book__sky,
+  .opening-book__crossing,
+  .opening-book__shade,
+  .opening-book__smoke {
+    display: none;
+  }
+
+  .opening-book__words {
+    grid-area: 1 / 2;
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .opening-book__words .prose {
+    color: color-mix(in srgb, var(--dark-ink) 86%, transparent);
+  }
+
+  .opening-book__words .prose a {
+    color: var(--dark-ink);
+  }
+
+  .opening-book__words .opening-book__title {
+    font-size: clamp(2.2rem, 3.55cqw, 5.25rem);
+  }
+
+  .opening-book__line {
+    font: 400 clamp(1.5rem, 1.1rem + 1vw, 2.1rem) / 1.2 var(--face-display);
+    text-wrap: pretty;
+  }
+
+  /* Somebody standing there, and the way they look. */
+  .opening-book__mark {
+    position: absolute;
+    width: 0.7rem;
+    height: 0.7rem;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: #fbe6df;
+    box-shadow: 0 0 0 0.2rem rgb(13 24 43 / 0.84);
+  }
+
+  .opening-book__mark::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin-top: -0.35rem;
+    border: 0.35rem solid transparent;
+    border-right: 0;
+    border-left: 0.55rem solid #fbe6df;
+    transform: rotate(var(--yaw)) translateX(0.75rem);
+    transform-origin: 0 50%;
+  }
+
+  .opening-book__name {
+    position: absolute;
+    right: calc(100% + 0.6rem);
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0.3rem 0.55rem;
+    border-radius: 0.4rem;
+    background: rgb(13 24 43 / 0.84);
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .opening-book__flight {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+
+  .opening-book__throws {
+    display: block;
+  }
+
+  .opening-book__name--target {
+    right: auto;
+    left: 35.5%;
+    top: 47%;
+    translate: -50% 0;
+    background: rgb(33 17 20 / 0.84);
+  }
+
+  .opening-book__film {
+    --shot: min(100%, 38svh);
+    display: grid;
+    gap: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .opening-book__film .frame {
+    position: relative;
+    width: var(--shot);
+  }
+
+  .opening-book__film figcaption {
+    margin-top: 0.45rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: color-mix(in srgb, var(--dark-ink) 75%, transparent);
+  }
+
+  /* Standing still, the film has the place the model has in the rows above. */
+  @media (min-aspect-ratio: 4 / 5) {
+    .opening-book__words--third {
+      grid-area: 1 / 1 / 2 / 3;
+      grid-template: auto auto / var(--model) var(--words);
+      align-content: center;
+    }
+
+    .opening-book__words--third > * {
+      grid-column: 2;
+    }
+
+    .opening-book__words--third > .opening-book__line {
+      align-self: end;
+    }
+
+    .opening-book__words--third > .opening-book__film {
+      --shot: 100%;
+      grid-area: 1 / 1 / 3 / 2;
+      grid-template-columns: 1fr 1fr;
+      margin: 0 8% 0 11%;
+    }
+  }
+
+  /* The crosshair the app lays over the picture. */
+  .opening-book__aim::after {
+    --line: linear-gradient(#fff 0 0);
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    translate: -50% -50%;
+    background:
+      var(--line) 50% 0 / 1px 0.4rem,
+      var(--line) 50% 100% / 1px 0.4rem,
+      var(--line) 0 50% / 0.4rem 1px,
+      var(--line) 100% 50% / 0.4rem 1px;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0 0 1px #000);
+  }
+
+  .opening-book__tablet {
+    grid-area: 1 / 1;
+    justify-self: center;
+    width: 84%;
+  }
+
+  .opening-book__credit {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.75rem;
+    left: 1rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    text-align: right;
+    text-wrap: balance;
+    color: var(--dark-ink-soft);
+  }
+
+  @media (max-height: 820px) {
+    .opening-book__words {
+      gap: 0.9rem;
+    }
+
+    .opening-book__words .prose {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+  }
+
+  /* Upright windows: the model over the words. */
+  @media (max-aspect-ratio: 4 / 5) {
+    .opening-book__stage {
+      --model: min(118cqw, 60svh);
+      --words: min(100cqw - var(--gutter) * 2, 34rem);
+    }
+
+    .opening-book__part {
+      grid-template-columns: 100cqw;
+      justify-items: center;
+      row-gap: 1.5rem;
+      padding-inline: 0;
+    }
+
+    .opening-book__model {
+      width: var(--model);
+    }
+
+    .opening-book__words {
+      grid-area: 2 / 1;
+      width: var(--words);
+    }
+
+    .opening-book__tablet {
+      width: min(100cqw - var(--gutter) * 2, 40svh);
+    }
+
+    .opening-book__film {
+      grid-template-columns: 1fr 1fr;
+      --shot: 100%;
+    }
+  }
+
+  /* Five names have no room on a model this small, but the marks do. */
+  @media (max-width: 700px) {
+    .opening-book__mark {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
+
+    .opening-book__mark .opening-book__name {
+      display: none;
+    }
+  }
+
+  /* Landscape phones. */
+  @media (max-height: 520px) {
+    .opening-book__words .opening-book__title {
+      font-size: 1.9rem;
+    }
+
+    .opening-book__line {
+      font-size: 1.25rem;
+    }
+
+    .opening-book__words .prose {
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    .opening-book__film {
+      grid-template-columns: 1fr 1fr;
+      --shot: 100%;
+    }
+
+    .opening-book__mark .opening-book__name {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .opening-book {
+        height: calc(100svh + var(--opening-book-hold));
+        view-timeline: --opening-book block;
+      }
+
+      .opening-book__stage {
+        position: sticky;
+        top: 0;
+        display: grid;
+        grid-template-columns: var(--model) var(--words);
+        grid-template-rows: 100svh;
+        justify-content: center;
+        align-items: center;
+        height: 100svh;
+        padding: 0 var(--gutter) 0 0;
+        background: var(--opening-book-sunrise);
+      }
+
+      .opening-book__part {
+        display: contents;
+      }
+
+      .opening-book__still {
+        visibility: hidden;
+      }
+
+      .opening-book__words--third {
+        grid-area: 1 / 2;
+        grid-template: none;
+      }
+
+      .opening-book__words--third > *,
+      .opening-book__words--third > .opening-book__film {
+        grid-area: auto;
+        align-self: auto;
+      }
+
+      .opening-book__words--third > .opening-book__film {
+        --shot: min(100%, 38svh);
+        grid-template-columns: none;
+        margin: 0 0 0.4rem;
+      }
+
+      .opening-book__sky,
+      .opening-book__shade {
+        display: block;
+        position: absolute;
+        inset: 0;
+      }
+
+      .opening-book__crossing,
+      .opening-book__smoke {
+        display: block;
+      }
+
+      .opening-book__crossing {
+        isolation: isolate;
+      }
+
+      .opening-book__crossing img {
+        --from: 0%;
+        --to: 100%;
+        position: absolute;
+        inset: 0;
+        mix-blend-mode: plus-lighter;
+        /* Kept drawn while it cannot be seen: each has its moment for a tenth of a second,
+           which is too short to start decoding in. */
+        will-change: opacity;
+      }
+
+      .opening-book__dusk {
+        position: absolute;
+        inset: 0;
+        background: var(--opening-book-sunset);
+      }
+
+      /* The app's glow, on the side the sun is. */
+      .opening-book__glow {
+        position: absolute;
+        inset: 0 -130cqw;
+      }
+
+      .opening-book__glow--sunrise {
+        background:
+          radial-gradient(62vmax 46vmax at 62.8% -6%, rgb(255 176 160 / 0.24), transparent),
+          radial-gradient(110vmax 70vmax at 62.8% -10%, rgb(104 150 232 / 0.2), transparent);
+      }
+
+      .opening-book__glow--sunset {
+        background:
+          radial-gradient(62vmax 50vmax at 37.2% -6%, rgb(255 128 54 / 0.34), transparent),
+          radial-gradient(110vmax 70vmax at 37.2% -10%, rgb(178 62 92 / 0.2), transparent);
+      }
+
+      /* The Sections on either side are night. */
+      .opening-book__shade {
+        background:
+          linear-gradient(var(--dark), transparent 16%),
+          linear-gradient(transparent 84%, var(--dark));
+      }
+
+      .opening-book__words,
+      .opening-book__mark,
+      .opening-book__name--target,
+      .opening-book__crossing,
+      .opening-book__crossing img,
+      .opening-book__dusk,
+      .opening-book__glow,
+      .opening-book__flight,
+      .opening-book__throws,
+      .opening-book__model--sunset,
+      .opening-book__smoke,
+      .opening-book__tablet {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --opening-book;
+        animation-range-start: contain var(--from, 0%);
+        animation-range-end: contain var(--to, 100%);
+      }
+
+      .opening-book__mark {
+        --from: 2%;
+        --to: 7%;
+        animation-name: opening-book-fade;
+      }
+
+      .opening-book__dusk {
+        --from: 3%;
+        --to: 28%;
+        animation-name: opening-book-show;
+      }
+
+      .opening-book__glow--sunrise {
+        --from: 3%;
+        --to: 24%;
+        animation-name: opening-book-set;
+      }
+
+      .opening-book__glow--sunset {
+        --from: 7%;
+        --to: 28%;
+        animation-name: opening-book-come;
+      }
+
+      /* The throws fly from the right, so a window over them opens from there: the box
+         slides in and what it holds slides the other way. It is never quite shut, or the
+         picture in it would not start to load until it opened. */
+      .opening-book__flight {
+        --from: 26%;
+        --to: 37%;
+        animation-name: opening-book-open;
+      }
+
+      .opening-book__throws {
+        --from: 26%;
+        --to: 37%;
+        animation-name: opening-book-hold-still;
+      }
+
+      .opening-book__model--sunset {
+        --from: 45%;
+        --to: 51%;
+        overflow: clip;
+        animation-name: opening-book-fade;
+      }
+
+      .opening-book__name--target {
+        --from: 34%;
+        --to: 38%;
+        animation-name: opening-book-show;
+      }
+
+      .opening-book__smoke {
+        --from: 46%;
+        animation-name: opening-book-smoke;
+      }
+
+      .opening-book__crossing {
+        --from: 72%;
+        --to: 79%;
+        animation-name: opening-book-clear;
+      }
+
+      .opening-book__tablet {
+        --from: 76%;
+        --to: 94%;
+        animation-name: opening-book-rise;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .opening-book__words--first {
+        --from: 3%;
+        --to: 11%;
+        animation-name: opening-book-leave;
+      }
+
+      .opening-book__words--second {
+        --from: 27%;
+        --to: 47%;
+        animation-name: opening-book-pass;
+      }
+
+      .opening-book__words--third {
+        --from: 54%;
+        --to: 77%;
+        animation-name: opening-book-pass;
+      }
+
+      .opening-book__words--fourth {
+        --from: 84%;
+        --to: 94%;
+        animation-name: opening-book-arrive;
+      }
+
+      .opening-book__words:focus-within {
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+
+      @media (max-aspect-ratio: 4 / 5) {
+        .opening-book__stage {
+          grid-template: auto minmax(0, 1fr) / 100cqw;
+          align-items: start;
+          justify-items: center;
+          padding: 11svh 0 max(7svh, 3.4rem);
+        }
+
+        .opening-book__words {
+          grid-area: 2 / 1;
+          align-self: end;
+        }
+      }
+
+      @media (max-aspect-ratio: 4 / 5), (max-height: 520px) {
+        .opening-book__words--third > .opening-book__film {
+          --shot: 100%;
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    }
+  }
+
+  @keyframes opening-book-fade {
+    from {
+      opacity: 1;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  @keyframes opening-book-show {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes opening-book-clear {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes opening-book-set {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-45cqw);
+    }
+  }
+
+  @keyframes opening-book-come {
+    from {
+      opacity: 0;
+      transform: translateX(45cqw);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes opening-book-open {
+    from {
+      transform: translateX(99%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes opening-book-hold-still {
+    from {
+      transform: translateX(-99%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes opening-book-smoke {
+    from {
+      opacity: 0;
+      visibility: hidden;
+    }
+    18%,
+    50% {
+      opacity: 1;
+      visibility: visible;
+    }
+    68%,
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  @keyframes opening-book-rise {
+    from {
+      opacity: 0;
+      transform: translateY(24%) scale(0.94);
+      visibility: hidden;
+    }
+    20% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+    }
+  }
+
+  @keyframes opening-book-leave {
+    from {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-2rem);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes opening-book-pass {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+      visibility: hidden;
+    }
+    46%,
+    74% {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-2rem);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes opening-book-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+      visibility: hidden;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+    }
+  }
+</style>

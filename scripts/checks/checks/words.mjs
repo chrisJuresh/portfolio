@@ -17,6 +17,10 @@ const RESTS = [
   { section: 'photo-gallery', pinned: '.photo-gallery__sort', at: 1, words: '.photo-gallery__words', clear: '.photo-gallery__tile' },
   { section: 'eater-map', pinned: '.eater-map', at: 0, words: '.eater-map__words--first', seen: '.eater-map__level' },
   { section: 'eater-map', pinned: '.eater-map', at: 1, words: '.eater-map__words--third', clear: '.eater-map__stations', seen: '.eater-map__level' },
+  { section: 'opening-book', pinned: '.opening-book', at: 0, words: '.opening-book__words--first', seen: '.opening-book__crossing img' },
+  { section: 'opening-book', pinned: '.opening-book', at: 0.4, words: '.opening-book__words--second', seen: '.opening-book__crossing img' },
+  { section: 'opening-book', pinned: '.opening-book', at: 0.7, words: '.opening-book__words--third', seen: '.opening-book__crossing img' },
+  { section: 'opening-book', pinned: '.opening-book', at: 1, words: '.opening-book__words--fourth', clear: '.opening-book__tablet', seen: '.opening-book__tablet' },
 ];
 
 export const check = {
