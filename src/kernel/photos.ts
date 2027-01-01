@@ -59,8 +59,19 @@ function wanted(host: HTMLElement): Wanted | null {
   const contained = getComputedStyle(host).getPropertyValue('--photo-fit').trim() === 'contain';
   const [across, down] = [box.width, (box.height * w) / h];
   const width = Math.min(w, Math.ceil((contained ? Math.min(across, down) : Math.max(across, down)) * devicePixelRatio));
-  const visible = box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
-  return { host, name, width, pixels: ((width * width * h) / w) * planes, visible };
+  return { host, name, width, pixels: ((width * width * h) / w) * planes, visible: inSight(host, box) };
+}
+
+/** In the window, and not past the end of a strip that is. */
+function inSight(host: HTMLElement, box: DOMRect): boolean {
+  let { top, right, bottom, left } = box;
+  for (let at = host.parentElement; at && at !== document.body; at = at.parentElement) {
+    if (getComputedStyle(at).overflowX === 'visible') continue;
+    const clip = at.getBoundingClientRect();
+    [top, left] = [Math.max(top, clip.top), Math.max(left, clip.left)];
+    [right, bottom] = [Math.min(right, clip.right), Math.min(bottom, clip.bottom)];
+  }
+  return Math.min(right, innerWidth) > Math.max(left, 0) && Math.min(bottom, innerHeight) > Math.max(top, 0);
 }
 
 /** Puts photographs up to be asked for. Everything put up in one frame is asked for together. */
@@ -91,6 +102,7 @@ function next(): void {
   let room = ROOM;
   for (const one of all) {
     if (one.visible !== first || batch.length === TOGETHER || (batch.length > 0 && one.pixels > room)) continue;
+    if (first && one.pixels > 3 * (batch[0]?.pixels ?? one.pixels)) continue; // nor should the small wait for it
     room -= one.pixels;
     batch.push(one);
     queue.delete(one.host);
