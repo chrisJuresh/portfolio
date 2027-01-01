@@ -18,6 +18,9 @@ ROOT=pathlib.Path(__file__).parents[2]
 LIST=ROOT/'api'/'_photos'/'list.json'
 STORE_URL='https://portfolio-photo-store.vercel.app'
 PROJECT='portfolio-photo-store'
+# What is inside the encryption is whatever decodes fastest, because the function decodes it for
+# every visit: AVIF took five times as long. This is part of a version, so change it with the formats.
+CODEC=b'jpeg95 webp94'
 ONE=threading.Lock() # the model is asked for one picture at a time
 GIF=bytes.fromhex('47494638396101000100800000000000ffffff21f90401000000002c00000000010001000002024401003b')
 
@@ -50,13 +53,15 @@ def seal(image,name):
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     alpha=image.mode=='RGBA' and image.getchannel('A').getextrema()[0]<255
     image=image.convert('RGBA' if alpha else 'RGB')
-    version=hashlib.sha256(image.tobytes()).hexdigest()[:10]
+    version=hashlib.sha256(CODEC+image.tobytes()).hexdigest()[:10]
     master=key();to=store()/'s'/stored_as(master,name,version)
     said={'w':image.width,'h':image.height,'edge':max(image.size),**({'alpha':True} if alpha else {}),'v':version}
     if to.exists():return said
     out=pixelseal_on(image)
     if alpha:out.putalpha(image.getchannel('A'))
-    made=io.BytesIO();out.save(made,'AVIF',quality=86,speed=6,subsampling='4:4:4',exif=b'',xmp=b'',icc_profile=None)
+    made=io.BytesIO()
+    if alpha:out.save(made,'WEBP',quality=94,alpha_quality=95,method=6)
+    else:out.save(made,'JPEG',quality=95,subsampling=0,optimize=True)
     nonce=os.urandom(12);part=to.with_suffix('.part')
     part.write_bytes(nonce+AESGCM(trace.derive(master,'photo',to.name)).encrypt(nonce,made.getvalue(),None))
     part.replace(to)

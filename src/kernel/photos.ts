@@ -30,6 +30,8 @@ interface Wanted {
 const shown = new WeakMap<HTMLElement, Shown>();
 const queue = new Set<HTMLElement>();
 let busy = 0;
+/** Whether the first have come. They go alone: everything asked for at once is made on one processor. */
+let begun = false;
 let soon = false;
 
 /**
@@ -86,7 +88,7 @@ function ask(hosts: Iterable<HTMLElement>): void {
 }
 
 function next(): void {
-  if (busy >= AT_ONCE || queue.size === 0) return;
+  if (busy >= (begun ? AT_ONCE : 1) || queue.size === 0) return;
   const all: Wanted[] = [];
   for (const host of queue) {
     const one = wanted(host);
@@ -116,6 +118,7 @@ function next(): void {
       console.error('photographs:', error);
     })
     .finally(() => {
+      begun = true;
       busy -= 1;
       next();
     });
