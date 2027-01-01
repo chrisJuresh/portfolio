@@ -112,7 +112,7 @@ export const content = defineContent(schema, {
         'and see which ones you own. I couldn’t reuse the wiki’s pictures, so these are ' +
         'made in Blender from the game’s own models. AI agents wrote the code from a list ' +
         'of tasks. It’s a fan project and makes no money.',
-      link: { text: 'Live site', href: 'https://tf2-cosm.vercel.app' },
+      link: { text: 'Live site', href: 'https://tf2.chrisj.uk' },
       still: {
         file: 'tf2-cosmetics.webp',
         alt:
