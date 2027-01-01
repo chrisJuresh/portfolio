@@ -1,0 +1,85 @@
+# Films the photo wall again when a push to the photos app's `main` has changed how it looks, and puts it on `main` here,
+# which is what publishes it. Nothing of it runs on the author's computer. The interface is in the photos repository,
+# which is public. The photographs are the ones in design/censor/wall.sealed, never any others, and WALL_KEY opens that
+# file and nothing else. It is given to the one step that films, and no picture is kept or printed by a run.
+# On Windows because that is where the interface's own typeface is.
+name: Photo wall
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wall
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      interface: ${{ steps.main.outputs.interface }}
+      seen: ${{ steps.seen.outputs.cache-hit }}
+    steps:
+      - id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree=$(gh api repos/chrisJuresh/photos/git/trees/main:photolib --jq '.tree[] | select(.path == "static").sha')
+          test -n "$tree" && echo "interface=$tree" >> "$GITHUB_OUTPUT"
+      - id: seen
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: looked.txt
+          key: wall-${{ steps.main.outputs.interface }}
+          lookup-only: true
+
+  film:
+    needs: look
+    if: needs.look.outputs.seen != 'true' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: git clone --quiet --depth 1 --branch main https://github.com/chrisJuresh/photos "$RUNNER_TEMP/photos"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: |
+          npm install --global "$(node -p 'require("./package.json").packageManager')"
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install chromium
+          choco install ffmpeg --yes --no-progress
+      - name: Film it, if it looks different
+        env:
+          WALL_KEY: ${{ secrets.WALL_KEY }}
+        run: PHOTOS_REPO="$RUNNER_TEMP/photos" node design/censor/recapture.mjs "$RUNNER_TEMP/shots" --if-new
+      - name: Check it, and put it on main
+        run: |
+          git add portfolio/video src/sections/projects-panel/clip.ts
+          if git diff --cached --quiet; then exit 0; fi
+          pnpm check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --message "Film the photo wall again, as the photos app looks now"
+          git push origin HEAD:main
+          stamp=$(grep -oE "VERSION = '\?v=[0-9a-f]+" src/sections/projects-panel/clip.ts | grep -oE '[0-9a-f]{8}$')
+          for _ in $(seq 40); do
+            if curl --silent --max-time 15 https://chrisj.uk/portfolio | grep -q "$stamp"; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::On main, but https://chrisj.uk/portfolio does not show it yet"
+          exit 1
+      - run: echo "${{ needs.look.outputs.interface }}" > looked.txt
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: looked.txt
+          key: wall-${{ needs.look.outputs.interface }}

@@ -68,7 +68,7 @@ const RECORDING_BASE = '/portfolio/video/';
  * in the Kernel is: the Editor's business is a word the author chose, and this is
  * a digest a tool prints. Nothing here is authored.
  */
-const VERSION = '?v=338f62c7';
+const VERSION = '?v=6f780982';
 
 /**
  * The two recordings, and the one that is on a phone's screen. A phone is shown the app as a
@@ -76,18 +76,22 @@ const VERSION = '?v=338f62c7';
  * gives the Frame that shape at, and the two have to stay equal.
  *
  * The sizes are design/censor/capture-frame.mjs's. On the element they are an intrinsic ratio
- * for the layout before a frame has decoded.
+ * for the layout before a frame has decoded. `large` says there is a second cut of it with more
+ * pixels, `-2x` and a still `-4k`, for a window drawn at more than `width` of the screen's own.
  */
 export const RECORDINGS = {
-  wide: { file: 'photos-grid', width: 1440, height: 900 },
-  phone: { file: 'photos-phone', width: 780, height: 1688 },
+  wide: { file: 'photos-grid', width: 1440, height: 900, large: true },
+  phone: { file: 'photos-phone', width: 780, height: 1688, large: false },
 } as const;
 type Recording = (typeof RECORDINGS)[keyof typeof RECORDINGS];
 
 const NARROW = '(max-width: 640px)';
 
-const address = ({ file }: Recording, kind: 'webp' | 'webm' | 'mp4'): string =>
-  `${RECORDING_BASE}${file}.${kind}${VERSION}`;
+const address = ({ file }: Recording, kind: 'webp' | 'webm' | 'mp4', large = false): string =>
+  `${RECORDING_BASE}${file}${large ? (kind === 'webp' ? '-4k' : '-2x') : ''}.${kind}${VERSION}`;
+
+const wantsLarge = (clip: HTMLVideoElement, recording: Recording): boolean =>
+  recording.large && clip.offsetWidth * devicePixelRatio > recording.width;
 
 /**
  * The still the window shows before, and instead of, the recording. This one is the wide one
@@ -112,11 +116,11 @@ const DRIFT = 0.1;
 /** The media query both refusals are written from. */
 const STILL = '(prefers-reduced-motion: reduce)';
 
-function serve(clip: HTMLVideoElement, recording: Recording): void {
+function serve(clip: HTMLVideoElement, recording: Recording, large: boolean): void {
   clip.replaceChildren(
     ...KINDS.map((kind) => {
       const source = document.createElement('source');
-      source.src = address(recording, kind);
+      source.src = address(recording, kind, large);
       source.type = `video/${kind}`;
       /* Belt and braces with the check in `mountClip`: a browser that honours this
          cannot be talked into fetching by a stale matchMedia answer either. */
@@ -162,21 +166,22 @@ export function mountClip(): void {
      clip takes to start, and then catches up. That is the right way round. */
   const follow = (): void => {
     for (const clip of followers) {
-      serve(clip, shown());
+      serve(clip, shown(), wantsLarge(lead, shown()));
       clip.currentTime = lead.currentTime;
     }
   };
 
   const show = (): void => {
     const recording = shown();
+    const large = wantsLarge(lead, recording);
     for (const clip of clips) {
-      const poster = address(recording, 'webp');
+      const poster = address(recording, 'webp', large);
       if (clip.getAttribute('poster') !== poster) clip.poster = poster;
       clip.width = recording.width;
       clip.height = recording.height;
     }
     if (still) return;
-    serve(lead, recording);
+    serve(lead, recording, large);
     if (followers.length > 0) lead.addEventListener('loadeddata', follow, { once: true });
   };
 
