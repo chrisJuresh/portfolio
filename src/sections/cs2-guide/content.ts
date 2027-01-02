@@ -1,8 +1,8 @@
 import { defineContent, z } from '../../kernel/content';
 
 /**
- * The words of the Opening Book Section. NOTES.md has where each claim comes
- * from, and which numbers are Opening Book's own and will move with it.
+ * The words of the CS2 Guide Section. NOTES.md has where each claim comes
+ * from, and which numbers are CS2 Guide's own and will move with it.
  */
 const throwSchema = z.object({
   /** The throw the three pictures follow, named as the app names it. */
@@ -37,11 +37,11 @@ const schema = z.object({
   throws: z.object({ t: throwSchema, ct: throwSchema }),
 });
 
-export type OpeningBookContent = z.output<typeof schema>;
+export type Cs2GuideContent = z.output<typeof schema>;
 
 export const content = defineContent(schema, {
   masthead: 'Projects',
-  title: 'Opening Book',
+  title: 'CS2 Guide',
   game: 'for Counter-Strike 2',
   copy: [
     'Professional players throw the same grenades from the same spots, match after match. ' +

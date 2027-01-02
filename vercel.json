@@ -12,13 +12,14 @@
   "redirects": [
     { "source": "/projects", "destination": "/portfolio#projects", "permanent": true },
     { "source": "/projects/", "destination": "/portfolio#projects", "permanent": true },
-    { "source": "/projects/index.html", "destination": "/portfolio#projects", "permanent": true }
+    { "source": "/projects/index.html", "destination": "/portfolio#projects", "permanent": true },
+    { "source": "/portfolio/opening-book", "destination": "/portfolio/cs2-guide", "permanent": true }
   ],
   "rewrites": [
     { "source": "/portfolio/front-screen", "destination": "/portfolio" },
     { "source": "/portfolio/projects", "destination": "/portfolio" },
     { "source": "/portfolio/eater-map", "destination": "/portfolio" },
-    { "source": "/portfolio/opening-book", "destination": "/portfolio" },
+    { "source": "/portfolio/cs2-guide", "destination": "/portfolio" },
     { "source": "/portfolio/catalogue", "destination": "/portfolio" }
   ],
   "headers": [

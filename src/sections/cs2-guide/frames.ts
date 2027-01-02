@@ -77,7 +77,7 @@ export function mountFrames(model: HTMLElement, still: boolean): Frames {
       draw(last);
       return true;
     })().catch((error: unknown) => {
-      console.warn('opening-book: the steps between sunrise and sunset did not load', error);
+      console.warn('cs2-guide: the steps between sunrise and sunset did not load', error);
       return false;
     });
     return asked;

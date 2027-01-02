@@ -22,12 +22,12 @@ export function mountFilm(root: HTMLElement, still: boolean): { show(side: Side)
   const trails = new Map<Side, SVGPathElement>();
   for (const side of SIDES) {
     const clip = root.querySelector<HTMLVideoElement>(`[data-clip="${side}"]`);
-    const trail = root.querySelector<SVGPathElement>(`[data-of="${side}"] .opening-book__trail`);
+    const trail = root.querySelector<SVGPathElement>(`[data-of="${side}"] .cs2-guide__trail`);
     if (clip) clips.set(side, clip);
     if (trail) trails.set(side, trail);
   }
-  const box = root.querySelector<HTMLElement>('.opening-book__film');
-  const button = root.querySelector<HTMLButtonElement>('.opening-book__play');
+  const box = root.querySelector<HTMLElement>('.cs2-guide__film');
+  const button = root.querySelector<HTMLButtonElement>('.cs2-guide__play');
 
   let side: Side = 't';
   let visible = false;

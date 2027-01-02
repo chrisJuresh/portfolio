@@ -1,0 +1,53 @@
+/* The CS2 Guide Section's Tokens. Custom properties on the Section's own root
+   and nothing else; scripts/check-source.mjs fails the build otherwise.
+
+   THE COLOURS ARE THE APP'S OWN, copied from its two dark themes rather than
+   picked here: `-t-` is its sunset and `-ct-` its sunrise. If the app changes
+   its light, run design/cs2-guide/model.mjs and change these with it. */
+.cs2-guide {
+  /* The page out of the landing band, and the rhythm in both regimes. */
+  --cs2-guide-side: clamp(1.35rem, 1rem + 2.2vw, 3.5rem);
+  --cs2-guide-step: clamp(1rem, 0.6rem + 1.6vw, 1.8rem);
+
+  /* The words. */
+  --cs2-guide-title-size: clamp(2.3rem, 1.2rem + 2.5vw, 5.4rem);
+  --cs2-guide-title-weight: 400;
+  --cs2-guide-title-tracking: -0.04em;
+  --cs2-guide-title-leading: 1;
+  --cs2-guide-game-veil: 45%;
+  --cs2-guide-copy-size: clamp(0.95rem, 0.8rem + 0.4vw, 1.5rem);
+  --cs2-guide-copy-leading: 1.5;
+  --cs2-guide-copy-measure: 24em;
+  --cs2-guide-head-size: clamp(1.05rem, 0.85rem + 0.45vw, 1.7rem);
+  --cs2-guide-note-size: clamp(0.84rem, 0.74rem + 0.24vw, 1.25rem);
+  --cs2-guide-chip-size: clamp(0.62rem, 0.5rem + 0.28vw, 1rem);
+  --cs2-guide-veil: 32%;
+
+  /* The stage: how much of the composition's width the Model may have, and the
+     height of the row of two pictures under it. */
+  --cs2-guide-stage-share: 0.68;
+  --cs2-guide-foot: clamp(8.8rem, 24vh, 19rem);
+
+  /* The Sun. */
+  --cs2-guide-sun-size: clamp(1rem, 0.7rem + 0.7vw, 1.7rem);
+  --cs2-guide-day: 2.6s;
+  --cs2-guide-wash: 0.95;
+
+  /* Sunset. */
+  --cs2-guide-t-ground: #2b1c1a;
+  --cs2-guide-t-glow: #f07a30;
+  --cs2-guide-t-key: #ffb566;
+  --cs2-guide-t-text: #fbeee2;
+  --cs2-guide-t-mute: #cdb0a3;
+  --cs2-guide-t-strong: #ffd9ae;
+  --cs2-guide-t-chip: rgb(33 17 20 / 0.84);
+
+  /* Sunrise. */
+  --cs2-guide-ct-ground: #14243a;
+  --cs2-guide-ct-glow: #e0a08c;
+  --cs2-guide-ct-key: #ffdac0;
+  --cs2-guide-ct-text: #eaf1fb;
+  --cs2-guide-ct-mute: #b4c5dd;
+  --cs2-guide-ct-strong: #fbe6df;
+  --cs2-guide-ct-chip: rgb(13 24 43 / 0.84);
+}
