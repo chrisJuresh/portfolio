@@ -81,7 +81,7 @@ get wrong if you re-set the type from scratch.
 
 **The typeface is Latin Modern Roman 10**, the face in
 `fonts/lmroman10-regular.woff2`. The card predates the site's move to Sitka (see
-the main README's *Typography* section), which is why `fonts/` still carries it.
+the *Typography* section of [`docs/editing.md`](../../docs/editing.md#typography)), which is why `fonts/` still carries it.
 
 Matching on glyph *widths* alone is not sufficient — it points at Constantia,
 which is wrong. Ink *coverage* separates them cleanly. Rendering "systems" at the
