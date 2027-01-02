@@ -47,7 +47,7 @@ sequenceDiagram
 
 - **The sheet is scrambled.** Tiles from every photograph in the request are mixed into one JPEG, and each may be mirrored, turned upside down or made negative. The seed gives both sides the same shuffle and the key to the encryption.
 - **The canvas is locked by the browser itself.** Before drawing, the page puts one pixel from another origin on it. Browsers refuse to let a script read a canvas that has been touched by another site, so their own security rule does the work.
-- **Every copy is marked.** Nothing can stop a screenshot, so each copy carries three invisible marks: a public watermark with my name in it, a secret pattern, and a second pattern that records the moment the page was loaded. I can check a picture found elsewhere against them.
+- **Every copy is marked.** Nothing can stop a screenshot, so each copy carries three invisible marks: a public watermark that stands for my copyright line, a secret pattern, and a second pattern that records the moment the page was loaded. I can check a picture found elsewhere against them.
 
 The method comes from [landing](https://github.com/chrisJuresh/landing), which does it for one photograph at a time and tests how much editing the marks survive. Here it had to be quick for a whole strip. Photographs you can see are asked for first, and the rest as you get near them. The originals are sealed as JPEG, because the function decodes one for every visit and AVIF took five times as long.
 
