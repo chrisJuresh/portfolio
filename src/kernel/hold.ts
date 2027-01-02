@@ -33,11 +33,11 @@ import { measured } from './page-turn';
  * WHICH SECTIONS, ASKED RATHER THAN NAMED. A Section marks itself
  * `data-landing-word` when it stands the landing's word in its own masthead's
  * slot, and the hold runs from the FIRST such Section's resting place to the
- * LAST one's. Two Sections carry it today and the Catalogue deliberately does
+ * LAST one's. Every Showcase carries it and the Catalogue deliberately does
  * not — it is not a Showcase, its head is centred over its spine, and a PROJECTS
  * over a Section that is not a project would be a label on the wrong box
  * (`src/sections/catalogue/NOTES.md`, which asked for this decision by name). So
- * a third Showcase joins the hold by marking itself and nothing here learns its
+ * another Showcase joins the hold by marking itself and nothing here learns its
  * name, and the Catalogue stays out of it by saying nothing — which is the
  * property `data-turn` has and the reason this is an attribute rather than a
  * list of Sections in the Kernel.
@@ -67,8 +67,8 @@ import { measured } from './page-turn';
 const SLACK = 1;
 
 /**
- * The run the word is held across: from the landing to the resting place the
- * last Section that draws the word comes to rest on.
+ * The run the word is held across: every resting place of a Section that draws
+ * the word, from the landing to the last of them.
  *
  * `null` when there is nothing to hold across, and there are two ways for that
  * to be true rather than one. OUT OF THE BAND the document is an ordinary scroll
@@ -79,16 +79,14 @@ const SLACK = 1;
  * across, which is the page as it was before #191 gave the Eater Map the
  * Gallery's own box.
  */
-function run(): { from: number; to: number } | null {
+function run(): number[] | null {
   // The cached reading and not a live one: this runs on every scroll event, and
   // page-turn.ts's `measured()` says what asking live cost there.
   const { ports, of } = measured();
   if (ports.length < 2) return null;
   const words = [...document.querySelectorAll<HTMLElement>('[data-section][data-landing-word]')];
-  const first = words[0];
-  const last = words[words.length - 1];
-  if (!first || !last || first === last) return null;
-  return { from: of(first), to: of(last) };
+  if (words.length < 2) return null;
+  return words.map(of);
 }
 
 export function mountHold(): void {
@@ -103,21 +101,29 @@ export function mountHold(): void {
   /** The crossing's two ends already written, so a scroll writes neither. */
   let wroteFrom: number | null = null;
   let wroteTo: number | null = null;
+  /** And the two ends of the turn being taken, which change once per turn. */
+  let wroteLeg: string | null = null;
 
   const draw = (): void => {
-    const held = run();
-    if (!held) {
+    const rests = run();
+    const first = rests?.[0];
+    const last = rests?.at(-1);
+    if (!rests || first === undefined || last === undefined) {
       root.removeAttribute('data-landing-held');
       root.removeAttribute('data-landing-crossing');
       root.style.removeProperty('--landing-past');
       root.style.removeProperty('--landing-from');
       root.style.removeProperty('--landing-to');
+      root.style.removeProperty('--landing-leg-from');
+      root.style.removeProperty('--landing-leg-to');
+      wroteLeg = null;
       wrote = null;
       wroteFrom = null;
       wroteTo = null;
       return;
     }
 
+    const held = { from: first, to: last };
     const y = window.scrollY;
     const past = Math.max(0, y - held.to);
     /**
@@ -131,7 +137,7 @@ export function mountHold(): void {
     const on = y >= held.from - SLACK && past <= window.innerHeight;
     root.toggleAttribute('data-landing-held', on);
     /**
-     * AND THE ROOF IS UP ONLY BETWEEN THE TWO RESTING PLACES, which is the whole
+     * AND THE ROOF IS UP ONLY BETWEEN TWO RESTING PLACES, which is the whole
      * of why it is a second state rather than the same one.
      *
      * The roof hides what would otherwise pass through the letters, and at REST
@@ -145,12 +151,30 @@ export function mountHold(): void {
      * running from above the window's top edge, so a permanent roof puts a gap
      * in one and starts the other half way down the word.
      *
-     * Strictly between, so landing on either port takes it down — and there is
-     * nothing to see at either switch, because the roof is shaped out of
-     * `--landing-from` and `--landing-to` below so that it covers nothing at
-     * either end of the run and grows from the baseline as the page moves.
+     * Strictly between two NEIGHBOURING ports, so landing on any of them takes
+     * it down — with three Showcases the middle one is a resting place too, and
+     * a roof drawn across the whole run would stand on it. There is nothing to
+     * see at either switch, because the roof is shaped out of the two ends below
+     * so that it covers nothing at either end of a turn and grows from the
+     * baseline as the page moves.
      */
-    root.toggleAttribute('data-landing-crossing', on && y > held.from + SLACK && y < held.to - SLACK);
+    const next = rests.findIndex((port, i) => i > 0 && y > (rests[i - 1] ?? 0) + SLACK && y < port - SLACK);
+    const crossing = on && next > 0;
+    root.toggleAttribute('data-landing-crossing', crossing);
+
+    /**
+     * The turn being taken, for the roof alone: `--landing-from` and
+     * `--landing-to` are the whole run and stay so, because the corner pictures'
+     * lift and the word's release are measured from its two ends. Written when
+     * the turn changes and never while it is being taken, for the reason those
+     * two are below.
+     */
+    const leg = crossing ? `${rests[next - 1]}px ${rests[next]}px` : wroteLeg;
+    if (leg !== null && leg !== wroteLeg) {
+      wroteLeg = leg;
+      root.style.setProperty('--landing-leg-from', `${rests[next - 1]}px`);
+      root.style.setProperty('--landing-leg-to', `${rests[next]}px`);
+    }
 
     /**
      * AND ONLY WHERE THERE IS NO SCROLL TIMELINE, AND ONLY WHILE IT IS HELD.

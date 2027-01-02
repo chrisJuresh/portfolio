@@ -41,6 +41,7 @@ import { check as faces } from './checks/faces.mjs';
 import { check as frontScreen } from './checks/front-screen.mjs';
 import { check as ground } from './checks/ground.mjs';
 import { check as moments } from './checks/moments.mjs';
+import { check as openingBook } from './checks/opening-book.mjs';
 import { check as projectsPanel } from './checks/projects-panel.mjs';
 import { check as rail } from './checks/rail.mjs';
 import { check as sealed } from './checks/sealed.mjs';
@@ -59,6 +60,7 @@ const CHECKS = [
   frontScreen,
   projectsPanel,
   eaterMap,
+  openingBook,
   rail,
   ground,
   effectStack,

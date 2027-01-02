@@ -45,7 +45,7 @@ gone. `vercel git disconnect`, run in the store's folder, undoes it and asks a p
 - **The canvas is drawn on by a pixel from another origin first.** That is what makes it
   unreadable, so the store must not send CORS headers. The `sealed` Check tries.
 - **A picture is a file only if the `sealed` Check says so**: the projects as they run, the
-  textures, the outlines, and `1100328.jpg`, which a link to the page unfurls to. That one
+  textures, the outlines, Opening Book's renders and frames of a game, and `1100328.jpg`, which a link to the page unfurls to. That one
   carries the public mark.
 - **The photo wall's clips and stills are files too**, made by GitHub from `design/censor/wall.sealed`.
   Every photograph in that carries all three marks, and `check.py` reads them in a picture cut out of a

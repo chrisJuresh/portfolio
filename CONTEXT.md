@@ -50,6 +50,13 @@ column with the project's title under it, the Exploded View down the middle, and
 four numbered points down the right edge.
 _Avoid_: the map section, the third Section
 
+**Opening Book**:
+The Showcase for the Counter-Strike 2 grenade site: PROJECTS at the head of the
+left column with the project's title and words under it, the Model beside them
+with the Sun on its path over it, and one throw at the foot, in the game and on
+the tablet.
+_Avoid_: the CS2 section, the lineups page
+
 **Catalogue**:
 The last Section, presenting the Portfolio's other projects briefly — one Entry
 each, with one composition for all of them: a Still beside a few words,
@@ -107,6 +114,21 @@ The Exploded View's motion, from flat to raised. Raised is the state it rests in
 and flat is where the motion begins, so a reader who is shown neither still gets
 the Exploded View.
 _Avoid_: reveal, raise, rise, explode, the animation
+
+**Model**:
+The map in Opening Book: the app's own 3D map of Mirage, photographed from one
+angle under every light of the Day, with the throws drawn over it by the page.
+_Avoid_: scene, render, minimap, the 3D
+
+**Sun**:
+The light over the Model. It stands in the east for CT and in the west for T, and
+a reader can move it by either button or by hand.
+_Avoid_: toggle, slider, switch
+
+**Day**:
+Opening Book's motion, from the CT sunrise to the T sunset. Sunset is the state it
+rests in, and everything the Sun lights changes along it.
+_Avoid_: crossing (that is the page's), theme change, side switch
 
 **Entry**:
 One project's record in the Catalogue — its number, its Still, its title, the

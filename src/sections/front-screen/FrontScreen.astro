@@ -1119,10 +1119,10 @@ const listings = [
   @keyframes front-screen-roof-travel {
     from {
       --front-screen-roof-since: 0px;
-      --front-screen-roof-until: calc(var(--landing-to) - var(--landing-from));
+      --front-screen-roof-until: calc(var(--landing-leg-to) - var(--landing-leg-from));
     }
     to {
-      --front-screen-roof-since: calc(var(--landing-to) - var(--landing-from));
+      --front-screen-roof-since: calc(var(--landing-leg-to) - var(--landing-leg-from));
       --front-screen-roof-until: 0px;
     }
   }
@@ -2125,7 +2125,7 @@ const listings = [
         animation-timing-function: linear;
         animation-fill-mode: both;
         animation-timeline: scroll(root);
-        animation-range: var(--landing-from) var(--landing-to);
+        animation-range: var(--landing-leg-from) var(--landing-leg-to);
       }
 
       /* From the last port, over the screen the word is held for past it —

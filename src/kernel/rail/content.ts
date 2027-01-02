@@ -28,9 +28,8 @@ const schema = z.object({
    * An entry is a route if it holds a link, and that is the whole of the
    * machinery — the fragment already names the Section, so no attribute has to.
    * An entry with no `href` is one that is not built yet. There is none today:
-   * the third names the Catalogue, which is where a project without a Showcase
-   * of its own goes (ADR 0008), so the Rail is three links until a fourth
-   * Showcase is promised.
+   * the last names the Catalogue, which is where a project without a Showcase
+   * of its own goes (ADR 0008), and every one before it is a Showcase.
    */
   projects: z
     .array(
@@ -50,6 +49,7 @@ export const content = defineContent(schema, {
   projects: [
     { name: 'Photo Vault', href: '#projects' },
     { name: 'Eater Map', href: '#eater-map' },
+    { name: 'Opening Book', href: '#opening-book' },
     { name: 'Other Work', href: '#catalogue' },
   ],
 });
