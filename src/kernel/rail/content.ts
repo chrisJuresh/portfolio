@@ -49,7 +49,7 @@ export const content = defineContent(schema, {
   projects: [
     { name: 'Photo Vault', href: '#projects' },
     { name: 'Eater Map', href: '#eater-map' },
-    { name: 'Opening Book', href: '#opening-book' },
+    { name: 'CS2 Guide', href: '#cs2-guide' },
     { name: 'Other Work', href: '#catalogue' },
   ],
 });

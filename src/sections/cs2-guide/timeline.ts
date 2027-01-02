@@ -40,10 +40,10 @@ export default function mountDay(root: HTMLElement): gsap.core.Timeline | void {
   const one = <E extends Element>(selector: string) => root.querySelector<E>(selector);
   const all = <E extends Element>(selector: string) => [...root.querySelectorAll<E>(selector)];
 
-  const sun = one<HTMLElement>('.opening-book__sun');
-  const disc = one<HTMLElement>('.opening-book__disc');
-  const sheet = one<HTMLElement>('.opening-book__sheet');
-  const model = one<HTMLElement>('.opening-book__model');
+  const sun = one<HTMLElement>('.cs2-guide__sun');
+  const disc = one<HTMLElement>('.cs2-guide__disc');
+  const sheet = one<HTMLElement>('.cs2-guide__sheet');
+  const model = one<HTMLElement>('.cs2-guide__model');
   const sunrise = one<HTMLElement>('[data-model="ct"]');
   if (!sun || !disc || !sheet || !model || !sunrise) return;
 
@@ -71,14 +71,14 @@ export default function mountDay(root: HTMLElement): gsap.core.Timeline | void {
       .fromTo(going, { autoAlpha: 1 }, { autoAlpha: 0, duration: length, ease: 'none' }, from)
       .fromTo(coming, { autoAlpha: 0 }, { autoAlpha: 1, duration: length, ease: 'none' }, 1 - from - length);
   };
-  swap('.opening-book__wash', 0.2, 0.6);
-  swap('.opening-book__glow', 0.2, 0.6);
-  swap('.opening-book__places', 0, 0.14);
-  swap('.opening-book__said > div', 0.42, 0.08);
-  swap('.opening-book__ask > span', 0.42, 0.08);
+  swap('.cs2-guide__wash', 0.2, 0.6);
+  swap('.cs2-guide__glow', 0.2, 0.6);
+  swap('.cs2-guide__places', 0, 0.14);
+  swap('.cs2-guide__said > div', 0.42, 0.08);
+  swap('.cs2-guide__ask > span', 0.42, 0.08);
 
   // A picture gives way to the one under it, so the box never empties between them.
-  for (const selector of ['video', '.opening-book__tablet > img']) {
+  for (const selector of ['video', '.cs2-guide__tablet > img']) {
     day
       .fromTo(of('t', selector), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.001, ease: 'none' }, 0.42)
       .fromTo(of('ct', selector), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.14, ease: 'none' }, 0.43);
@@ -90,8 +90,8 @@ export default function mountDay(root: HTMLElement): gsap.core.Timeline | void {
     ['ct', 1, 0, 0],
     ['t', 0, 1, 0.68],
   ] as const) {
-    const group = of(side, '.opening-book__throws');
-    const paths = group.flatMap((g) => [...g.querySelectorAll('.opening-book__flight')]);
+    const group = of(side, '.cs2-guide__throws');
+    const paths = group.flatMap((g) => [...g.querySelectorAll('.cs2-guide__flight')]);
     const marks = group.flatMap((g) => [...g.querySelectorAll('circle')]);
     day
       .fromTo(
@@ -151,7 +151,7 @@ export default function mountDay(root: HTMLElement): gsap.core.Timeline | void {
     wanted = to;
     const from = day.progress();
     const distance = Math.abs(to - from);
-    const time = seconds(getComputedStyle(root).getPropertyValue('--opening-book-day'), 2.6);
+    const time = seconds(getComputedStyle(root).getPropertyValue('--cs2-guide-day'), 2.6);
     if (still || distance < SLACK || !(time > 0)) {
       put(to);
       return;
@@ -235,7 +235,7 @@ export default function mountDay(root: HTMLElement): gsap.core.Timeline | void {
     });
   };
 
-  const stage = one<HTMLElement>('.opening-book__stage') ?? root;
+  const stage = one<HTMLElement>('.cs2-guide__stage') ?? root;
   /** Is the Section a whole resting place, or a column being scrolled? Asked of the page and not of a breakpoint. */
   const held = () => getComputedStyle(document.documentElement).scrollSnapType.includes('mandatory');
   const here = (self: ScrollTrigger) => self.scroll() > self.start && self.scroll() < self.end;

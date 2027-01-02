@@ -1,12 +1,12 @@
 /**
- * The Opening Book Section's Model: one CS2 map lit from sunrise to sunset.
+ * The CS2 Guide Section's Model: one CS2 map lit from sunrise to sunset.
  *
- *   node design/opening-book/model.mjs <folder holding Opening Book's index.html>
+ *   node design/cs2-guide/model.mjs <folder holding CS2 Guide's index.html>
  *
  * Opens the app headless, holds its camera at one angle and walks its own sun
  * from the CT look to the T look, so every frame is the app's renderer and the
  * app's two themes rather than a tint laid over one picture. Writes into
- * src/sections/opening-book/assets/:
+ * src/sections/cs2-guide/assets/:
  *
  *   sunrise-<w>.avif, sunset-<w>.avif   the two ends, sharp
  *   sun/sun-00.avif … sun-NN.avif       the Day, smaller, in equal steps
@@ -24,10 +24,10 @@ import sharp from 'sharp';
 
 const APP = process.argv[2];
 if (!APP || !fs.existsSync(path.join(APP, 'index.html'))) {
-  console.error('usage: node design/opening-book/model.mjs <folder holding index.html>');
+  console.error('usage: node design/cs2-guide/model.mjs <folder holding index.html>');
   process.exit(2);
 }
-const OUT = path.resolve(import.meta.dirname, '../../src/sections/opening-book/assets');
+const OUT = path.resolve(import.meta.dirname, '../../src/sections/cs2-guide/assets');
 
 /** Lower than the app's own 47 degrees, so the map lies under a horizon a sun can cross. */
 const CAMERA = { az: 11, el: 37, fov: 23 };

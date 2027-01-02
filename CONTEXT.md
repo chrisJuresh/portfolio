@@ -50,7 +50,7 @@ column with the project's title under it, the Exploded View down the middle, and
 four numbered points down the right edge.
 _Avoid_: the map section, the third Section
 
-**Opening Book**:
+**CS2 Guide**:
 The Showcase for the Counter-Strike 2 grenade site: PROJECTS at the head of the
 left column with the project's title and words under it, the Model beside them
 with the Sun on its path over it, and one throw at the foot, in the game and on
@@ -116,7 +116,7 @@ the Exploded View.
 _Avoid_: reveal, raise, rise, explode, the animation
 
 **Model**:
-The map in Opening Book: the app's own 3D map of Mirage, photographed from one
+The map in CS2 Guide: the app's own 3D map of Mirage, photographed from one
 angle under every light of the Day, with the throws drawn over it by the page.
 _Avoid_: scene, render, minimap, the 3D
 
@@ -126,7 +126,7 @@ a reader can move it by either button or by hand.
 _Avoid_: toggle, slider, switch
 
 **Day**:
-Opening Book's motion, from the CT sunrise to the T sunset. Sunset is the state it
+CS2 Guide's motion, from the CT sunrise to the T sunset. Sunset is the state it
 rests in, and everything the Sun lights changes along it.
 _Avoid_: crossing (that is the page's), theme change, side switch
 

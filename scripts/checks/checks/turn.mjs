@@ -889,7 +889,7 @@ export const check = {
               document.querySelector('.front-screen__cut-word'),
               document.querySelector('.projects-panel__masthead'),
               document.querySelector('[data-eater-map-masthead]'),
-              document.querySelector('[data-opening-book-masthead]'),
+              document.querySelector('[data-cs2-guide-masthead]'),
             ].filter((el) => shown(el)).length,
           };
         };

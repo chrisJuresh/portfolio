@@ -1,7 +1,7 @@
 import { DESK, open, settle, withoutOrigin } from '../lib/page.mjs';
 
 /**
- * Opening Book, and whether the one idea in it holds: the Sun is on one side, and
+ * CS2 Guide, and whether the one idea in it holds: the Sun is on one side, and
  * everything it lights is on the same one.
  *
  * EVERY FAILURE HERE LOOKS FINE IN A STILL. A clip left on the other side plays,
@@ -14,7 +14,7 @@ import { DESK, open, settle, withoutOrigin } from '../lib/page.mjs';
  * Day takes are the author's. The waits below are on arrival and never on a time.
  *
  * ONE SCREEN, because this is a middle Section: the turn from it goes to the next
- * port whatever it hangs under its own (src/sections/opening-book/NOTES.md).
+ * port whatever it hangs under its own (src/sections/cs2-guide/NOTES.md).
  */
 
 /** The band's short corner, where the least room is. */
@@ -35,27 +35,27 @@ const MOVES = /\.mp4(\?|$)|\/sun-\d\d\.[\w-]+\.avif/;
 /** Everything in the Section that has a side, as it is on the screen now. */
 const read = (/** @type {import('playwright').Page} */ page) =>
   page.evaluate(() => {
-    const root = document.querySelector('.opening-book');
+    const root = document.querySelector('.cs2-guide');
     if (!(root instanceof HTMLElement)) return null;
     const seen = (/** @type {Element} */ element) => {
       const style = getComputedStyle(element);
       return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > 0.5;
     };
     const pairs = [
-      ['the throws on the Model', '.opening-book__throws'],
-      ['the places', '.opening-book__places'],
+      ['the throws on the Model', '.cs2-guide__throws'],
+      ['the places', '.cs2-guide__places'],
       ['the clip', 'video'],
-      ['the words beside it', '.opening-book__said > div'],
-      ['the tablet', '.opening-book__tablet > img'],
-      ['what to say to it', '.opening-book__ask > span'],
+      ['the words beside it', '.cs2-guide__said > div'],
+      ['the tablet', '.cs2-guide__tablet > img'],
+      ['what to say to it', '.cs2-guide__ask > span'],
     ].map(([what, selector]) => ({
       what,
       of: [...root.querySelectorAll(`${selector}[data-of]`)].filter(seen).map((e) => e.getAttribute('data-of')),
     }));
     const box = root.getBoundingClientRect();
-    const sheet = root.querySelector('.opening-book__sheet')?.getBoundingClientRect();
-    const disc = root.querySelector('.opening-book__disc')?.getBoundingClientRect();
-    const credit = root.querySelector('.opening-book__credit');
+    const sheet = root.querySelector('.cs2-guide__sheet')?.getBoundingClientRect();
+    const disc = root.querySelector('.cs2-guide__disc')?.getBoundingClientRect();
+    const credit = root.querySelector('.cs2-guide__credit');
     const line = credit?.getBoundingClientRect();
     return {
       credited:
@@ -79,7 +79,7 @@ const read = (/** @type {import('playwright').Page} */ page) =>
  * @param {string} where
  */
 function sided(seen, side, where) {
-  if (!seen) return [`${where}: there is no Opening Book on the page`];
+  if (!seen) return [`${where}: there is no CS2 Guide on the page`];
   const failures = [];
   if (seen.side !== side) failures.push(`${where}: the Section says it is on ${seen.side}, not ${side}`);
   if (seen.pressed.join() !== side) {
@@ -101,13 +101,13 @@ function sided(seen, side, where) {
 /** Wait for the Sun to come to rest on a side; the reading after it says what is wrong if it does not. */
 const rest = (/** @type {import('playwright').Page} */ page, /** @type {number} */ progress) =>
   page
-    .waitForFunction((at) => window.portfolio.timelines.get('opening-book')?.progress() === at, progress, {
+    .waitForFunction((at) => window.portfolio.timelines.get('cs2-guide')?.progress() === at, progress, {
       timeout: PATIENCE,
     })
     .catch(() => null);
 
 export const check = {
-  name: 'opening-book',
+  name: 'cs2-guide',
   title: 'one side at a time, in every place the Sun lights',
 
   /** @param {{ browser: import('playwright').Browser, origin: string }} ctx */
@@ -119,7 +119,7 @@ export const check = {
 
     const inTheBand = async (/** @type {{ width: number, height: number }} */ viewport) => {
       const size = `${viewport.width}x${viewport.height}`;
-      const { context, page } = await open(browser, origin, { viewport, path: '/portfolio/opening-book' });
+      const { context, page } = await open(browser, origin, { viewport, path: '/portfolio/cs2-guide' });
       try {
         // The arrival: the reader lands at sunrise and the Sun crosses once.
         await rest(page, 1);
@@ -139,12 +139,12 @@ export const check = {
           failures.push(...sided(await read(page), side, `${size}, the ${side} button`));
           // Both sides' words are laid out in one cell, so both have to fit it.
           const spilt = await page.evaluate((slack) => {
-            const root = document.querySelector('.opening-book');
+            const root = document.querySelector('.cs2-guide');
             if (!root) return ['the Section'];
             const fold = root.getBoundingClientRect().bottom;
-            const words = root.querySelector('.opening-book__words')?.getBoundingClientRect();
-            const foot = root.querySelector('.opening-book__foot')?.getBoundingClientRect();
-            const word = document.querySelector('.opening-book__masthead')?.getBoundingClientRect();
+            const words = root.querySelector('.cs2-guide__words')?.getBoundingClientRect();
+            const foot = root.querySelector('.cs2-guide__foot')?.getBoundingClientRect();
+            const word = document.querySelector('.cs2-guide__masthead')?.getBoundingClientRect();
             const out = [...root.querySelectorAll('p, h2, h3, a, button')]
               .filter((e) => {
                 const box = e.getBoundingClientRect();
@@ -160,7 +160,7 @@ export const check = {
 
         // A hand on the Sun: taken most of the way and let go, it finishes the Day itself.
         const at = await read(page);
-        const sheet = await page.locator('.opening-book__sheet').boundingBox();
+        const sheet = await page.locator('.cs2-guide__sheet').boundingBox();
         if (at?.disc && sheet) {
           await page.mouse.move(at.disc.x, at.disc.y);
           await page.mouse.down();
@@ -179,7 +179,7 @@ export const check = {
     const still = async () => {
       const { context, page, record } = await open(browser, origin, {
         reducedMotion: 'reduce',
-        path: '/portfolio/opening-book',
+        path: '/portfolio/cs2-guide',
       });
       try {
         failures.push(...(await settle(page)).map((why) => `reduced motion: ${why}`));
@@ -194,7 +194,7 @@ export const check = {
           );
         }
         const clip = page.waitForResponse((r) => r.url().includes('.mp4'), { timeout: PATIENCE }).catch(() => null);
-        await page.click('.opening-book__play');
+        await page.click('.cs2-guide__play');
         if (!(await clip)) failures.push('reduced motion: the play button fetches no clip');
         notes.push('reduced motion: both sides at once, nothing fetched that moves until play is pressed');
       } finally {
@@ -206,7 +206,7 @@ export const check = {
       const { context, page } = await open(browser, origin, { javaScriptEnabled: false });
       try {
         const shown = await page.evaluate(() =>
-          [...document.querySelectorAll('.opening-book [data-of]')]
+          [...document.querySelectorAll('.cs2-guide [data-of]')]
             .filter((e) => getComputedStyle(e).display !== 'none')
             .map((e) => e.getAttribute('data-of')),
         );
@@ -220,7 +220,7 @@ export const check = {
     };
 
     const onAPhone = async (/** @type {{ width: number, height: number }} */ viewport) => {
-      const { context, page } = await open(browser, origin, { viewport, path: '/portfolio/opening-book' });
+      const { context, page } = await open(browser, origin, { viewport, path: '/portfolio/cs2-guide' });
       try {
         failures.push(...(await settle(page)).map((why) => `${viewport.width}px: ${why}`));
         await page.click('[data-choose="t"]');

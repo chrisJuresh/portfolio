@@ -4,7 +4,7 @@ import model from './assets/model.json';
  * The stage's geometry, in one set of units: the Model's picture is a thousand
  * tall, and everything drawn on or round it is stated against that.
  *
- * design/opening-book/model.mjs projects the throws and the places through the
+ * design/cs2-guide/model.mjs projects the throws and the places through the
  * camera the picture was taken with, so a line here lands on the floor it
  * belongs to at every size the picture is drawn at.
  */

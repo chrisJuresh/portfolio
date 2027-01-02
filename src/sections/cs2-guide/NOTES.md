@@ -1,9 +1,9 @@
-# Opening Book
+# CS2 Guide
 
 One CS2 map with the sun going over it, and one throw shown in three places: on
 the map, in the game and on the tablet.
 
-Opening Book lights a side rather than colouring it. CT is a sunrise in the east
+CS2 Guide lights a side rather than colouring it. CT is a sunrise in the east
 of the map and T a sunset in its west, and changing side moves the sun. So that
 is the whole idea of this Section: one thing moves, and what it lights follows.
 
@@ -26,7 +26,7 @@ the playhead should be; the transport lets go of it if something else has seeked
 
 ## The Model is pictures
 
-`design/opening-book/model.mjs <folder>` opens a copy of the app, holds its camera
+`design/cs2-guide/model.mjs <folder>` opens a copy of the app, holds its camera
 at one angle and moves the app's own light in 28 equal steps. Two ends are kept
 sharp and stand as `<img>`s. The steps are smaller and are drawn on a canvas that
 is only up while the Sun is moving. Drawing step n+1 over step n at a part opacity
@@ -56,7 +56,7 @@ are there, and nothing is fetched until it is pressed.
 
 ## The wash
 
-`.opening-book__air` is the app's own page colour standing behind the Model. It is
+`.cs2-guide__air` is the app's own page colour standing behind the Model. It is
 masked to nothing at the Section's top and foot, because a Section paints no
 ground here (the Projects Panel's NOTES.md has the banding that causes). It uses
 the app's two dark looks in both of the page's themes, because the page is black
@@ -87,7 +87,7 @@ has a foot no reader can turn to.
 | the credit | the app's own About |
 | what the tablet shows, and what it can be asked | the author's own description of it |
 
-These move only if Opening Book's data is rebuilt.
+These move only if CS2 Guide's data is rebuilt.
 
 **About the tablet, say what the player gets and stop.** Not how it works, not how
 it is made, in the words, a picture, a comment or a commit message, and no claim
