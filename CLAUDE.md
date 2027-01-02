@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-Agent-facing notes for this repo. Human-facing docs are in [README.md](README.md).
+Agent-facing notes for this repo. [README.md](README.md) tells a visitor what the site is, and
+[`docs/editing.md`](docs/editing.md) is for running and editing it.
 
 ## How work happens here
 
