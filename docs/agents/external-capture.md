@@ -95,9 +95,8 @@ picture rather than to the site:
   full size reads as compression noise. `?fx=` used to do this; the flip left
   nothing in `src/` reading `searchParams`, so the query is inert and the capture
   does it itself — which is the right side of the boundary for it to be done on
-  either way. (`README.md` still offers `?fx=film paper` to a reader, and
-  `astro.config.mjs` still preserves the query for it. Both are #141's debt and
-  neither is this page's to settle: whether that switch comes back is the
+  either way. (`astro.config.mjs` still preserves the query for it. That is #141's
+  debt and not this page's to settle: whether that switch comes back is the
   author's.)
 - **GitHub's paper and ink are forced over the theme's** — `--paper`,
   `--paper-ink`, `--paper-ink-soft`, and `--turn` pinned to 0. Those three plus the
